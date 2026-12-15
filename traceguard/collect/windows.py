@@ -81,7 +81,9 @@ class WindowAggregator:
                 continue
             w = (s.end_ns // self.window_ns) * self.window_ns
             if self._next_window is None:
-                self._next_window = w
+                # start one lateness-period back so spans that arrive out of order at startup fit
+                first = s.end_ns - self.lateness_ns
+                self._next_window = (first // self.window_ns) * self.window_ns
             if w < self._next_window:
                 self.dropped_late += 1
                 continue

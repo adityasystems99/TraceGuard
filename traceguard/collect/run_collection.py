@@ -1,0 +1,126 @@
+"""Collection orchestrator: runs the span consumer and a randomized fault schedule together.
+
+The schedule alternates normal periods (4-8 min) with fault episodes. Rules:
+- Only SEEN fault types are used during the first `unseen_after` fraction of the run, so the
+  held-out (UNSEEN) fault types can never leak into the training period.
+- About a third of episodes stop the ramp early. Those faults may never breach the SLO,
+  so the model has to learn "is this going to break?", not just "is a fault active?".
+- Before each episode we wait until every deployment is ready again (clean recovery).
+
+Usage:
+  python -m traceguard.collect.run_collection --hours 0.5 --run short
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from traceguard.faults.injector import (
+    FAULTS,
+    SEEN_TYPES,
+    TARGETS,
+    UNSEEN_TYPES,
+    cleanup_all,
+    kubectl,
+    run_episode,
+)
+
+
+def plan_episode(rng: random.Random, progress: float, unseen_after: float) -> dict:
+    """Pick the next fault type, target, number of stages and hold time."""
+    if progress >= unseen_after and rng.random() < 0.5:
+        fault = rng.choice(UNSEEN_TYPES)
+    else:
+        fault = rng.choice(SEEN_TYPES)
+    n = len(FAULTS[fault].stages)
+    stages = n if rng.random() > 0.33 else rng.randint(max(1, n // 2 - 1), max(1, n - 2))
+    return {"fault": fault, "target": rng.choice(TARGETS), "stages": stages,
+            "hold": rng.choice([0, 30, 60])}
+
+
+def wait_until_healthy(timeout_s: int = 300) -> bool:
+    try:
+        kubectl(["wait", "--for=condition=Available", "deployment", "--all", "-n", "default",
+                 f"--timeout={timeout_s}s"])
+        return True
+    except RuntimeError as e:
+        print("cluster not healthy:", e, flush=True)
+        return False
+
+
+def start_consumer(out: Path, log: Path) -> subprocess.Popen:
+    f = log.open("a")
+    return subprocess.Popen([sys.executable, "-m", "traceguard.collect.consumer", "--out", str(out),
+                             "--flush-every", "6"],
+                            stdout=f, stderr=subprocess.STDOUT)
+
+
+def main() -> None:
+    p = argparse.ArgumentParser()
+    p.add_argument("--hours", type=float, required=True)
+    p.add_argument("--run", default="full")
+    p.add_argument("--seed", type=int, default=7)
+    p.add_argument("--unseen-after", type=float, default=0.7)
+    p.add_argument("--gap-min", type=int, default=240)
+    p.add_argument("--gap-max", type=int, default=480)
+    a = p.parse_args()
+
+    run_dir = Path("data") / a.run
+    run_dir.mkdir(parents=True, exist_ok=True)
+    fault_log = run_dir / "faults.jsonl"
+    consumer_log = Path("logs") / f"{a.run}-consumer.log"
+    consumer_log.parent.mkdir(exist_ok=True)
+    rng = random.Random(a.seed)
+    duration = a.hours * 3600
+    started = time.time()
+    meta = {"run": a.run, "hours": a.hours, "seed": a.seed, "unseen_after": a.unseen_after,
+            "seen": SEEN_TYPES, "unseen": UNSEEN_TYPES, "start": started}
+    (run_dir / "meta.json").write_text(json.dumps(meta, indent=2))
+
+    cleanup_all()
+    consumer = start_consumer(run_dir / "windows", consumer_log)
+    print(f"run {a.run}: {a.hours} h, consumer pid {consumer.pid}", flush=True)
+    episode = 0
+    try:
+        while time.time() - started < duration:
+            gap = rng.randint(a.gap_min, a.gap_max)
+            time.sleep(min(gap, max(0, duration - (time.time() - started))))
+            if time.time() - started >= duration - 120:
+                break
+            if consumer.poll() is not None:
+                print("consumer died; restarting", flush=True)
+                consumer = start_consumer(run_dir / "windows", consumer_log)
+            if not wait_until_healthy():
+                continue
+            ep = plan_episode(rng, (time.time() - started) / duration, a.unseen_after)
+            episode += 1
+            ep_id = f"{a.run}{episode:03d}"
+            print(f"{time.strftime('%H:%M:%S')} episode {ep_id}: {ep}", flush=True)
+            try:
+                run_episode(ep["fault"], ep["target"], ep_id, fault_log,
+                            max_stages=ep["stages"], hold_seconds=ep["hold"])
+            except RuntimeError as e:
+                print(f"episode {ep_id} failed: {e}", flush=True)
+                cleanup_all()
+        time.sleep(60)  # let the last windows finish
+    finally:
+        cleanup_all()
+        consumer.terminate()
+        try:
+            consumer.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            consumer.kill()
+        meta["end"] = time.time()
+        meta["episodes"] = episode
+        (run_dir / "meta.json").write_text(json.dumps(meta, indent=2))
+        print(f"done: {episode} episodes", flush=True)
+
+
+if __name__ == "__main__":
+    main()

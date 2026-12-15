@@ -42,7 +42,8 @@ def windows_to_rows(windows: list[dict]) -> list[dict]:
     for w in windows:
         for kind, group in (("svc", w["services"]), ("edge", w["edges"])):
             for name, stats in group.items():
-                rows.append({"window_start": w["window_start"], "kind": kind, "name": name, **stats})
+                row = {"window_start": w["window_start"], "kind": kind, "name": name}
+                rows.append(row | stats)
     return rows
 
 

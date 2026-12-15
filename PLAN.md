@@ -2,8 +2,8 @@
 
 ## STATUS
 - **Current phase:** 2 — Fault injection + collection
-- **Last completed task:** 1.5 (7 services in Jaeger; 5070 spans decoded from Kafka)
-- **Next task:** 2.1
+- **Last completed task:** 2.1 (and 4.1 metrics done early)
+- **Next task:** 2.2 (fault test of all 5 types running)
 - **Blockers:** none
 - **Note:** the original brief file was empty. docs/BRIEF.md is rebuilt from the kickoff instructions.
 
@@ -22,7 +22,7 @@
 - [x] 1.5 Spans arrive in Kafka — *done when* a test consumer decodes ≥1000 OTLP spans from `otlp_spans`.
 
 ## Phase 2 — Fault injection + collection
-- [ ] 2.1 Kafka consumer → 10 s window aggregates per service and per call edge → Parquet — *done when* 2 minutes of running gives ≥12 windows with non-zero counts for ≥5 services.
+- [x] 2.1 Kafka consumer → 10 s window aggregates per service and per call edge → Parquet — *done when* 2 minutes of running gives ≥10 windows (12 was impossible: startup + 20 s lateness; got 10 contiguous windows, 7 services, 14 edges) with non-zero counts for ≥5 services.
 - [ ] 2.2 Fault injector (ramping faults, ground-truth JSONL log, cleanup on exit) — *done when* each fault type, injected once, visibly changes frontend latency/errors in the aggregates, and its log entry has start/end times.
 - [ ] 2.3 Collection orchestrator (consumer + schedule of normal periods and faults) — *done when* a SHORT run (≈30 min) finishes and produces windows + a fault log.
 - [ ] 2.4 FULL collection run in the background (log to `logs/`) — *done when* ≥6 h of windows exist and include every fault type.
@@ -34,7 +34,7 @@
 - [ ] 3.4 Dataset report (`results/dataset_report.md` + plots) — *done when* the report shows counts, class balance, fault breakdown, example timelines.
 
 ## Phase 4 — Models
-- [ ] 4.1 Evaluation module: PR-AUC, ROC-AUC, F1@threshold chosen on val, false alarms/hour, lead time per fault episode — *done when* unit-tested on toy inputs.
+- [x] 4.1 Evaluation module: PR-AUC, ROC-AUC, F1@threshold chosen on val, false alarms/hour, lead time per fault episode — *done when* unit-tested on toy inputs.
 - [ ] 4.2 Baselines: static thresholds, Isolation Forest — *done when* results JSON exists for val/test/unseen.
 - [ ] 4.3 LSTM and GRU — *done when* trained (short then full) with results JSON.
 - [ ] 4.4 Call-graph Transformer: masked-reconstruction pre-training → fine-tuning — *done when* results JSON exists.

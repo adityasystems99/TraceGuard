@@ -153,3 +153,8 @@ patches:
                   - {name: ENABLE_TRACING, value: "1"}
                   - {name: COLLECTOR_SERVICE_ADDR, value: "opentelemetrycollector:4317"}
                   - {name: OTEL_SERVICE_NAME, value: "paymentservice"}
+  - target: {kind: Deployment, name: loadgenerator}
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/env/1/value
+        value: "30"
