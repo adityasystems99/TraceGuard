@@ -15,8 +15,8 @@
 - [x] 0.3 Pinned Python deps (`requirements.in` → `requirements.lock`) + package skeleton — *done when* `python -c "import torch, sklearn, confluent_kafka, fastapi"` succeeds in the venv.
 
 ## Phase 1 — Platform (traces flowing)
-- [ ] 1.1 kind cluster `traceguard` (config in `deploy/kind/`) — *done when* `kubectl get nodes` shows Ready.
-- [ ] 1.2 Compose stack: Kafka (KRaft), Jaeger, Prometheus, Grafana on the `kind` network — *done when* all containers are healthy and Kafka lists topic `otlp_spans`.
+- [x] 1.1 kind cluster `traceguard` (config in `deploy/kind/`) — *done when* `kubectl get nodes` shows Ready.
+- [x] 1.2 Compose stack: Kafka (KRaft), Jaeger, Prometheus, Grafana on the `kind` network — *done when* all containers are healthy and Kafka lists topic `otlp_spans`.
 - [ ] 1.3 OpenTelemetry Collector in kind → Jaeger + Kafka — *done when* the collector pod is Running with no export errors in its logs.
 - [ ] 1.4 Online Boutique with tracing enabled + loadgenerator — *done when* every pod is Running and Jaeger lists ≥5 services with traces.
 - [ ] 1.5 Spans arrive in Kafka — *done when* a test consumer decodes ≥1000 OTLP spans from `otlp_spans`.

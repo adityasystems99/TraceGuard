@@ -1,0 +1,6 @@
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: traceguard-api
+    static_configs:
+      - targets: ["traceguard-api:8000"]
