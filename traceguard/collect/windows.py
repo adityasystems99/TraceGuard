@@ -65,9 +65,23 @@ class WindowAggregator:
         self.known_services: set[str] = set()
         self.known_edges: set[str] = set()
         self.dropped_late = 0
+        self.max_end_ns: int | None = None  # latest span end time seen (event time)
+
+    def clock(self, now_ns: int, caught_up: bool) -> int:
+        """Reference time for closing windows.
+
+        While a consumer is still catching up on a backlog, windows must close on *span* time,
+        or they would be emitted before their spans arrive. Once caught up (Kafka has nothing
+        more for us), wall-clock time is used, so a real outage with no spans at all still
+        produces (empty) windows."""
+        if caught_up or self.max_end_ns is None:
+            return now_ns
+        return min(now_ns, self.max_end_ns)
 
     def add(self, spans: list[Span]) -> None:
         for s in spans:
+            if self.max_end_ns is None or s.end_ns > self.max_end_ns:
+                self.max_end_ns = s.end_ns
             if is_ignored(s.name):
                 continue
             if s.kind == SPAN_KIND_SERVER:

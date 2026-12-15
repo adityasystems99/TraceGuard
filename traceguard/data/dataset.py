@@ -306,12 +306,17 @@ def main() -> None:
     p.add_argument("--run", default="full")
     p.add_argument("--horizon", type=int, default=DatasetConfig.horizon)
     p.add_argument("--slo-p99-ms", type=float, default=None)
+    p.add_argument("--lookback", type=int, default=DatasetConfig.lookback)
+    p.add_argument("--splits", type=float, nargs=3, default=None,
+                   help="train/val/test time fractions (default 0.55 0.15 0.30)")
     a = p.parse_args()
     run_dir = Path("data") / a.run
     meta_path = run_dir / "meta.json"
     meta = (json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists()
             else {"seen": [], "unseen": []})
-    cfg = DatasetConfig(horizon=a.horizon, slo_p99_ms=a.slo_p99_ms)
+    cfg = DatasetConfig(horizon=a.horizon, slo_p99_ms=a.slo_p99_ms, lookback=a.lookback)
+    if a.splits:
+        cfg.split_fractions = tuple(a.splits)
     ds = build(run_dir, cfg, meta["seen"], meta["unseen"])
     save(ds, run_dir)
     print("SLO:", ds["slo"])

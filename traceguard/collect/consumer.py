@@ -71,7 +71,8 @@ def peek(bootstrap: str, n: int, timeout_s: float = 120) -> None:
 
 def run(bootstrap: str, out: Path, window_s: int, flush_every: int, max_minutes: float | None):
     out.mkdir(parents=True, exist_ok=True)
-    c = make_consumer(bootstrap, group=f"tg-collect-{out.name}")
+    # a fresh group per process: always start at the live end of the topic, never replay
+    c = make_consumer(bootstrap, group=f"tg-collect-{out.parent.name}-{int(time.time())}")
     agg = WindowAggregator(window_s=window_s)
     buffer: list[dict] = []
     part = len(list(out.glob("part-*.parquet")))
@@ -81,6 +82,7 @@ def run(bootstrap: str, out: Path, window_s: int, flush_every: int, max_minutes:
     started = time.time()
     last_pop = 0.0
     n_spans = 0
+    caught_up = False
 
     def flush():
         nonlocal part, buffer
@@ -93,6 +95,8 @@ def run(bootstrap: str, out: Path, window_s: int, flush_every: int, max_minutes:
         if max_minutes and time.time() - started > max_minutes * 60:
             break
         msg = c.poll(0.5)
+        caught_up = msg is None or (msg.error() is not None
+                                    and msg.error().code() == KafkaError._PARTITION_EOF)
         if msg is not None:
             if msg.error():
                 if msg.error().code() != KafkaError._PARTITION_EOF:
@@ -104,7 +108,7 @@ def run(bootstrap: str, out: Path, window_s: int, flush_every: int, max_minutes:
         now = time.time()
         if now - last_pop >= 2:
             last_pop = now
-            ready = agg.pop_ready(int(now * 1e9))
+            ready = agg.pop_ready(agg.clock(int(now * 1e9), caught_up))
             buffer.extend(ready)
             for w in ready:
                 fe = w["services"].get("frontend", {})

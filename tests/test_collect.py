@@ -76,3 +76,12 @@ def test_late_spans_are_dropped():
     agg.pop_ready(int(1030 * NS))
     agg.add([span("frontend", SPAN_KIND_SERVER, "GET", 1001)])
     assert agg.dropped_late == 1
+
+
+def test_clock_uses_span_time_while_catching_up():
+    agg = WindowAggregator(window_s=10, lateness_s=5)
+    agg.add([span("frontend", SPAN_KIND_SERVER, "GET", 1001)])
+    now = int(5000 * NS)  # wall clock far ahead: we are replaying a backlog
+    assert agg.clock(now, caught_up=False) == agg.max_end_ns
+    assert agg.pop_ready(agg.clock(now, caught_up=False)) == []  # nothing closed early
+    assert agg.clock(now, caught_up=True) == now

@@ -79,13 +79,15 @@ def consume_loop(bootstrap: str) -> None:
     agg = WindowAggregator(window_s=state.predictor.bundle["window_s"])
     while not state.stop.is_set():
         try:
-            c = Consumer({"bootstrap.servers": bootstrap, "group.id": "traceguard-serve",
+            group = f"traceguard-serve-{int(time.time())}"  # fresh group: start at live end
+            c = Consumer({"bootstrap.servers": bootstrap, "group.id": group,
                           "auto.offset.reset": "latest", "enable.auto.commit": True})
             c.subscribe(["otlp_spans"])
             state.kafka_ok = True
             last_pop = 0.0
             while not state.stop.is_set():
                 msg = c.poll(0.5)
+                caught_up = msg is None
                 if msg is not None and not msg.error():
                     spans = decode_traces(msg.value())
                     SPANS.inc(len(spans))
@@ -93,7 +95,7 @@ def consume_loop(bootstrap: str) -> None:
                 now = time.time()
                 if now - last_pop >= 1.0:
                     last_pop = now
-                    for w in agg.pop_ready(int(now * 1e9)):
+                    for w in agg.pop_ready(agg.clock(int(now * 1e9), caught_up)):
                         WINDOWS.inc()
                         state.last_window_at = now
                         pred = state.predictor.push(w)

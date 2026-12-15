@@ -106,3 +106,14 @@ The patterns `data/` and `models/` matched at any depth, so `traceguard/data/` a
 .gitignore. The patterns are now anchored (`/data/`, `/models/`, `/logs/`). Separately, Python's
 Windows default encoding (cp1252) crashed when writing "→"/"±". All text file I/O now passes
 `encoding="utf-8"`.
+
+## 2026-12-15 — Bug: consumer group reuse replayed old spans (fixed before the full run)
+The consumer's Kafka group id came from the output folder name (`windows`), so the short-run
+mem-stress top-up joined the same group as the short run and resumed from its old offset.
+Windows were closed on wall-clock time while the backlog was still being read, which produced
+incomplete windows and 11,393 late-dropped spans. Fixes: (1) a fresh group id per consumer
+process (collector and API), always starting at the live end of the topic; (2) windows close on
+*span* time while the consumer is catching up and on wall-clock time only once it is caught up,
+so real outages still produce empty windows. The affected replay range of the short run
+(window_start 1797350960–1797351520, before the mem-stress fault started) was deleted from
+`data/short`. The full run uses the fixed code.
