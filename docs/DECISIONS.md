@@ -23,3 +23,16 @@ data plane easy to restart without touching the app.
 ## 2026-12-15 — CPU-only, small models
 There is no NVIDIA GPU (AMD Radeon 780M iGPU), so all training runs on the CPU. The models stay
 small (well under 1M parameters) and the dataset uses 10 s windows.
+
+## 2026-12-15 — Fault ramps tuned from a real test (all 5 types, productcatalogservice)
+Measured frontend p95 (normal ≈160 ms): net-delay 25 ms already gave 381 ms and 50 ms gave
+594 ms, which leaves too little precursor, so the delay ramp now starts at 5 ms
+(5→320 ms, 40 s stages). cpu-stress only reached about 1.3× p95 until its last stage, so its
+stages are stronger now (up to 8 workers). net-loss ramps smoothly (256 ms → 15 s, then
+errors). mem-stress OOM-kills the pod at 128 MB: an abrupt failure with no trace precursor.
+It is kept as a hard held-out case. pod-failure gives about 87% errors at once.
+Faults on productcatalogservice under heavy delay also trigger liveness-probe restarts, a
+realistic cascade.
+
+## 2026-12-15 — Port 8080 unavailable
+Windows refused to bind host port 8080, so the shop is exposed on localhost:18080.

@@ -38,10 +38,10 @@ class FaultType:
 # Seen fault types are used in train/val/test. Unseen ones only appear in the held-out test set.
 FAULTS: dict[str, FaultType] = {
     "net-delay": FaultType("net-delay", "NetworkChaos",
-                           [{"latency": f"{ms}ms"} for ms in (25, 50, 100, 200, 400, 800)], 45),
+                           [{"latency": f"{ms}ms"} for ms in (5, 10, 20, 40, 80, 160, 320)], 40),
     "cpu-stress": FaultType("cpu-stress", "StressChaos",
                             [{"workers": w, "load": ld}
-                             for w, ld in ((1, 30), (1, 60), (2, 60), (2, 90), (4, 100))], 50),
+                             for w, ld in ((1, 50), (2, 80), (4, 100), (6, 100), (8, 100))], 50),
     "pod-failure": FaultType("pod-failure", "PodChaos", [{}], 75),
     # --- unseen (held out) ---
     "net-loss": FaultType("net-loss", "NetworkChaos",

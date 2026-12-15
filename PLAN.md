@@ -2,8 +2,8 @@
 
 ## STATUS
 - **Current phase:** 2 — Fault injection + collection
-- **Last completed task:** 2.1 (and 4.1 metrics done early)
-- **Next task:** 2.2 (fault test of all 5 types running)
+- **Last completed task:** 2.2 (all 5 faults verified to change frontend p95/errors)
+- **Next task:** 2.3 short collection run
 - **Blockers:** none
 - **Note:** the original brief file was empty. docs/BRIEF.md is rebuilt from the kickoff instructions.
 
@@ -23,7 +23,7 @@
 
 ## Phase 2 — Fault injection + collection
 - [x] 2.1 Kafka consumer → 10 s window aggregates per service and per call edge → Parquet — *done when* 2 minutes of running gives ≥10 windows (12 was impossible: startup + 20 s lateness; got 10 contiguous windows, 7 services, 14 edges) with non-zero counts for ≥5 services.
-- [ ] 2.2 Fault injector (ramping faults, ground-truth JSONL log, cleanup on exit) — *done when* each fault type, injected once, visibly changes frontend latency/errors in the aggregates, and its log entry has start/end times.
+- [x] 2.2 Fault injector (ramping faults, ground-truth JSONL log, cleanup on exit) — *done when* each fault type, injected once, visibly changes frontend latency/errors in the aggregates, and its log entry has start/end times.
 - [ ] 2.3 Collection orchestrator (consumer + schedule of normal periods and faults) — *done when* a SHORT run (≈30 min) finishes and produces windows + a fault log.
 - [ ] 2.4 FULL collection run in the background (log to `logs/`) — *done when* ≥6 h of windows exist and include every fault type.
 
