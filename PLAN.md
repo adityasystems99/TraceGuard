@@ -1,9 +1,9 @@
 # TraceGuard — Plan
 
 ## STATUS
-- **Current phase:** 1 — Platform
-- **Last completed task:** 0.3
-- **Next task:** 1.1
+- **Current phase:** 2 — Fault injection + collection
+- **Last completed task:** 1.5 (7 services in Jaeger; 5070 spans decoded from Kafka)
+- **Next task:** 2.1
 - **Blockers:** none
 - **Note:** the original brief file was empty. docs/BRIEF.md is rebuilt from the kickoff instructions.
 
@@ -17,9 +17,9 @@
 ## Phase 1 — Platform (traces flowing)
 - [x] 1.1 kind cluster `traceguard` (config in `deploy/kind/`) — *done when* `kubectl get nodes` shows Ready.
 - [x] 1.2 Compose stack: Kafka (KRaft), Jaeger, Prometheus, Grafana on the `kind` network — *done when* all containers are healthy and Kafka lists topic `otlp_spans`.
-- [ ] 1.3 OpenTelemetry Collector in kind → Jaeger + Kafka — *done when* the collector pod is Running with no export errors in its logs.
-- [ ] 1.4 Online Boutique with tracing enabled + loadgenerator — *done when* every pod is Running and Jaeger lists ≥5 services with traces.
-- [ ] 1.5 Spans arrive in Kafka — *done when* a test consumer decodes ≥1000 OTLP spans from `otlp_spans`.
+- [x] 1.3 OpenTelemetry Collector in kind → Jaeger + Kafka — *done when* the collector pod is Running with no export errors in its logs.
+- [x] 1.4 Online Boutique with tracing enabled + loadgenerator — *done when* every pod is Running and Jaeger lists ≥5 services with traces.
+- [x] 1.5 Spans arrive in Kafka — *done when* a test consumer decodes ≥1000 OTLP spans from `otlp_spans`.
 
 ## Phase 2 — Fault injection + collection
 - [ ] 2.1 Kafka consumer → 10 s window aggregates per service and per call edge → Parquet — *done when* 2 minutes of running gives ≥12 windows with non-zero counts for ≥5 services.

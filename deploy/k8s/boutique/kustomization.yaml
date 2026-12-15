@@ -1,0 +1,155 @@
+# Online Boutique v0.10.7 (vendored release manifest) with OpenTelemetry tracing switched on
+# and the frontend exposed on NodePort 30080 (mapped to localhost:18080 by kind).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - online-boutique-v0.10.7.yaml
+patches:
+  - target: {kind: Service, name: frontend-external}
+    patch: |-
+      - op: replace
+        path: /spec/type
+        value: NodePort
+      - op: add
+        path: /spec/ports/0/nodePort
+        value: 30080
+  - target: {kind: Deployment, name: adservice}
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: adservice}
+      spec:
+        template:
+          spec:
+            containers:
+              - name: server
+                env:
+                  - {name: ENABLE_TRACING, value: "1"}
+                  - {name: COLLECTOR_SERVICE_ADDR, value: "opentelemetrycollector:4317"}
+                  - {name: OTEL_SERVICE_NAME, value: "adservice"}
+  - target: {kind: Deployment, name: shippingservice}
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: shippingservice}
+      spec:
+        template:
+          spec:
+            containers:
+              - name: server
+                env:
+                  - {name: ENABLE_TRACING, value: "1"}
+                  - {name: COLLECTOR_SERVICE_ADDR, value: "opentelemetrycollector:4317"}
+                  - {name: OTEL_SERVICE_NAME, value: "shippingservice"}
+  - target: {kind: Deployment, name: checkoutservice}
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: checkoutservice}
+      spec:
+        template:
+          spec:
+            containers:
+              - name: server
+                env:
+                  - {name: ENABLE_TRACING, value: "1"}
+                  - {name: COLLECTOR_SERVICE_ADDR, value: "opentelemetrycollector:4317"}
+                  - {name: OTEL_SERVICE_NAME, value: "checkoutservice"}
+  - target: {kind: Deployment, name: currencyservice}
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: currencyservice}
+      spec:
+        template:
+          spec:
+            containers:
+              - name: server
+                env:
+                  - {name: ENABLE_TRACING, value: "1"}
+                  - {name: COLLECTOR_SERVICE_ADDR, value: "opentelemetrycollector:4317"}
+                  - {name: OTEL_SERVICE_NAME, value: "currencyservice"}
+  - target: {kind: Deployment, name: emailservice}
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: emailservice}
+      spec:
+        template:
+          spec:
+            containers:
+              - name: server
+                env:
+                  - {name: ENABLE_TRACING, value: "1"}
+                  - {name: COLLECTOR_SERVICE_ADDR, value: "opentelemetrycollector:4317"}
+                  - {name: OTEL_SERVICE_NAME, value: "emailservice"}
+  - target: {kind: Deployment, name: productcatalogservice}
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: productcatalogservice}
+      spec:
+        template:
+          spec:
+            containers:
+              - name: server
+                env:
+                  - {name: ENABLE_TRACING, value: "1"}
+                  - {name: COLLECTOR_SERVICE_ADDR, value: "opentelemetrycollector:4317"}
+                  - {name: OTEL_SERVICE_NAME, value: "productcatalogservice"}
+  - target: {kind: Deployment, name: frontend}
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: frontend}
+      spec:
+        template:
+          spec:
+            containers:
+              - name: server
+                env:
+                  - {name: ENABLE_TRACING, value: "1"}
+                  - {name: COLLECTOR_SERVICE_ADDR, value: "opentelemetrycollector:4317"}
+                  - {name: OTEL_SERVICE_NAME, value: "frontend"}
+  - target: {kind: Deployment, name: recommendationservice}
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: recommendationservice}
+      spec:
+        template:
+          spec:
+            containers:
+              - name: server
+                env:
+                  - {name: ENABLE_TRACING, value: "1"}
+                  - {name: COLLECTOR_SERVICE_ADDR, value: "opentelemetrycollector:4317"}
+                  - {name: OTEL_SERVICE_NAME, value: "recommendationservice"}
+  - target: {kind: Deployment, name: cartservice}
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: cartservice}
+      spec:
+        template:
+          spec:
+            containers:
+              - name: server
+                env:
+                  - {name: ENABLE_TRACING, value: "1"}
+                  - {name: COLLECTOR_SERVICE_ADDR, value: "opentelemetrycollector:4317"}
+                  - {name: OTEL_SERVICE_NAME, value: "cartservice"}
+  - target: {kind: Deployment, name: paymentservice}
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: paymentservice}
+      spec:
+        template:
+          spec:
+            containers:
+              - name: server
+                env:
+                  - {name: ENABLE_TRACING, value: "1"}
+                  - {name: COLLECTOR_SERVICE_ADDR, value: "opentelemetrycollector:4317"}
+                  - {name: OTEL_SERVICE_NAME, value: "paymentservice"}
