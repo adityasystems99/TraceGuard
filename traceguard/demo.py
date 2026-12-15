@@ -92,7 +92,7 @@ def main() -> None:
                     first_breach = w
                     tag.append("FIRST SLO BREACH")
                 print(f"  window {w}  p(fail)={pred['failure_probability']:.2f} "
-                      f"alert={int(pred['alert'])} p95={pred['frontend_p95_ms']:.0f}ms "
+                      f"alert={int(pred['alert'])} p99={pred['frontend_p99_ms']:.0f}ms "
                       f"err={pred['frontend_error_rate']:.2f} breach={int(pred['slo_breach_now'])}"
                       f"  {' '.join(tag)}", flush=True)
             time.sleep(2)

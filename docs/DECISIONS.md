@@ -36,3 +36,43 @@ realistic cascade.
 
 ## 2026-12-15 — Port 8080 unavailable
 Windows refused to bind host port 8080, so the shop is exposed on localhost:18080.
+
+## 2026-12-15 — Trace coverage: 7 of 10 app services emit their own spans
+Checked against the Online Boutique v0.10.7 source:
+
+| service | language | own spans? | why |
+|---|---|---|---|
+| frontend, checkout, productcatalog | Go | yes | OTel SDK in code (ENABLE_TRACING=1) |
+| currency, payment | Node.js | yes | OTel SDK in code |
+| email, recommendation | Python | yes | OTel SDK in code |
+| shippingservice | Go | **no** | `initTracing()` is a `// TODO Implement OpenTelemetry tracing` stub |
+| adservice | Java | **no** | `initTracing()` is a TODO stub |
+| cartservice | C# (.NET 10) | **no** | no tracing code at all |
+| loadgenerator, redis-cart | Python/Redis | no | traffic generator / datastore (not app services) |
+
+This is not caused by sampling or the collector config: the collector receives everything that
+is sent (no sampler is configured).
+
+**Fixes considered:**
+- adservice: the OpenTelemetry Java agent (init container + `JAVA_TOOL_OPTIONS`) would add
+  server spans with no code change. **Pending the owner's approval:** the change to the
+  running cluster was blocked by the permission system.
+- cartservice: built as a trimmed, self-contained single file with `DOTNET_EnableDiagnostics=0`,
+  so .NET auto-instrumentation (CLR profiler + startup hooks) cannot attach. It would need a
+  rebuilt image, so this is out of scope.
+- shippingservice: Go has no runtime agent. It would need a code change or a privileged eBPF
+  sidecar, so this is out of scope.
+
+**Mitigation in the model:** all three stay as graph nodes. Their features come from the
+callers' CLIENT spans (the `in_*` features: call count, error rate, p50/p95 as seen by the
+caller, network included), and the callee is parsed from the gRPC method name. In the fault
+test, cart/shipping were seen through callers in 100% of windows and adservice in 75%.
+
+## 2026-12-15 — Failure label uses frontend p99 (owner's requirement)
+Failure onset = frontend p99 > SLO, or frontend error rate > 5%, sustained for 2 or more
+windows (20 s). The p99 SLO is fitted on fault-free training windows: max(3 × median p99,
+1.5 × the 99.9th percentile of p99), rounded up to 50 ms. In the fault test, normal p99 had a
+median of 198 ms and a max of 290 ms, which gives a 600 ms SLO.
+One rule was added beyond p99/errors: **traffic collapse** (frontend requests < 40% of the
+normal median). If the frontend itself is down, it emits no spans, so p99 and error rate would
+wrongly look healthy.

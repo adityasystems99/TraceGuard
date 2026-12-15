@@ -69,7 +69,7 @@ panels = [
                 {"color": "red", "value": 0.6}]),
     stat(2, "TraceGuard alert", "traceguard_alert", 6, 4, mappings=ok_alert),
     stat(3, "Frontend SLO", "traceguard_slo_breach", 10, 4, mappings=ok_breach),
-    stat(4, "Frontend p95", "traceguard_frontend_p95_ms", 14, 4, unit="ms"),
+    stat(4, "Frontend p99", "traceguard_frontend_p99_ms", 14, 4, unit="ms"),
     stat(5, "Frontend req/s", "traceguard_frontend_rps", 18, 3, decimals=1),
     stat(6, "Inference p95", "histogram_quantile(0.95, sum(rate(traceguard_inference_seconds_bucket"
          "[5m])) by (le))", 21, 3, unit="s"),
@@ -82,9 +82,9 @@ panels = [
         target("traceguard_failure_probability", "failure probability", "A"),
         target("traceguard_alert_threshold", "alert threshold", "B")], 12, 5, 12, 8,
         unit="percentunit", overrides=[dashed("alert threshold", "red")]),
-    series(9, "Frontend p95 latency vs SLO", [
-        target("traceguard_frontend_p95_ms", "frontend p95", "A"),
-        target("traceguard_slo_p95_ms", "SLO", "B")], 0, 13, 12, 8, unit="ms",
+    series(9, "Frontend p99 latency vs SLO", [
+        target("traceguard_frontend_p99_ms", "frontend p99", "A"),
+        target("traceguard_slo_p99_ms", "SLO", "B")], 0, 13, 12, 8, unit="ms",
         overrides=[dashed("SLO", "red")]),
     series(10, "Per-service p95 latency", [
         target("traceguard_service_p95_ms", "{{service}}", "A")], 12, 13, 12, 8, unit="ms"),

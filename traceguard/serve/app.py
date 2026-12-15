@@ -32,10 +32,10 @@ PROB = Gauge("traceguard_failure_probability", "Predicted probability of an SLO 
 ALERT = Gauge("traceguard_alert", "1 if failure probability >= alert threshold")
 THRESH = Gauge("traceguard_alert_threshold", "Alert threshold chosen on validation data")
 SLO_BREACH = Gauge("traceguard_slo_breach", "1 if the frontend SLO is breached in this window")
-FE_P95 = Gauge("traceguard_frontend_p95_ms", "Frontend p95 latency (ms) in the last window")
+FE_P99 = Gauge("traceguard_frontend_p99_ms", "Frontend p99 latency (ms) in the last window")
 FE_ERR = Gauge("traceguard_frontend_error_rate", "Frontend error rate in the last window")
 FE_RPS = Gauge("traceguard_frontend_rps", "Frontend requests/second in the last window")
-SLO_P95 = Gauge("traceguard_slo_p95_ms", "Frontend p95 latency SLO (ms)")
+SLO_P99 = Gauge("traceguard_slo_p99_ms", "Frontend p99 latency SLO (ms)")
 SVC_P95 = Gauge("traceguard_service_p95_ms", "Per-service p95 latency (ms)", ["service"])
 SUSPECT = Gauge("traceguard_suspect_service", "Service suggested for mitigation (value=1)",
                 ["service", "symptom", "suggestion"])
@@ -60,7 +60,7 @@ def record(pred: dict) -> None:
     PROB.set(pred["failure_probability"])
     ALERT.set(1.0 if pred["alert"] else 0.0)
     SLO_BREACH.set(1.0 if pred["slo_breach_now"] else 0.0)
-    FE_P95.set(pred["frontend_p95_ms"])
+    FE_P99.set(pred["frontend_p99_ms"])
     FE_ERR.set(pred["frontend_error_rate"])
     FE_RPS.set(pred["frontend_rps"])
     for s, v in pred["service_p95_ms"].items():
@@ -111,7 +111,7 @@ async def lifespan(app: FastAPI):
     bundle = Path(os.environ.get("TG_BUNDLE", "models/serve/bundle.pt"))
     state.predictor = Predictor(bundle)
     THRESH.set(state.predictor.threshold)
-    SLO_P95.set(state.predictor.slo["p95_ms"])
+    SLO_P99.set(state.predictor.slo["p99_ms"])
     if os.environ.get("TG_CONSUME", "1") == "1":
         t = threading.Thread(target=consume_loop,
                              args=(os.environ.get("TG_KAFKA", "kafka:9092"),), daemon=True)

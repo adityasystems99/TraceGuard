@@ -220,7 +220,7 @@
     {
       "id": 4,
       "type": "stat",
-      "title": "Frontend p95",
+      "title": "Frontend p99",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -237,8 +237,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "traceguard_frontend_p95_ms",
-          "legendFormat": "Frontend p95",
+          "expr": "traceguard_frontend_p99_ms",
+          "legendFormat": "Frontend p99",
           "refId": "A"
         }
       ],
@@ -559,7 +559,7 @@
     {
       "id": 9,
       "type": "timeseries",
-      "title": "Frontend p95 latency vs SLO",
+      "title": "Frontend p99 latency vs SLO",
       "description": "",
       "datasource": {
         "type": "prometheus",
@@ -577,8 +577,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "traceguard_frontend_p95_ms",
-          "legendFormat": "frontend p95",
+          "expr": "traceguard_frontend_p99_ms",
+          "legendFormat": "frontend p99",
           "refId": "A"
         },
         {
@@ -586,7 +586,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "traceguard_slo_p95_ms",
+          "expr": "traceguard_slo_p99_ms",
           "legendFormat": "SLO",
           "refId": "B"
         }

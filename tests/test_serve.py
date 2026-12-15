@@ -9,7 +9,7 @@ from traceguard.models.neural import CallGraphTransformer
 from traceguard.serve.predictor import Predictor, export_bundle, suggest_mitigation
 
 N, F, L = len(SERVICES), len(FEATURES), 4
-SLO = {"p95_ms": 500.0, "error_rate": 0.05, "min_count": 20.0}
+SLO = {"p99_ms": 500.0, "error_rate": 0.05, "min_count": 20.0}
 
 
 @pytest.fixture()
@@ -37,7 +37,7 @@ def test_predictor_buffers_then_predicts(bundle):
     assert outs[:-1] == [None] * (L - 1)
     pred = outs[-1]
     assert 0.0 <= pred["failure_probability"] <= 1.0
-    assert pred["frontend_p95_ms"] == 100.0 and not pred["slo_breach_now"]
+    assert pred["frontend_p99_ms"] == 100.0 and not pred["slo_breach_now"]
     assert pred["inference_seconds"] > 0
 
 

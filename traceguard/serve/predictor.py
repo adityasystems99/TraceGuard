@@ -101,16 +101,16 @@ class Predictor:
         last_raw = raw[-1]
         last_norm = apply_scaler(transform(raw[-1:]), self.med, self.scale)[0]
         fe = SERVICES.index("frontend")
-        p95 = float(last_raw[fe, FI["srv_p95"]])
+        p99 = float(last_raw[fe, FI["srv_p99"]])
         err = float(last_raw[fe, FI["srv_err"]])
         cnt = float(last_raw[fe, FI["srv_count"]])
-        breaching = (p95 > self.slo["p95_ms"] or err > self.slo["error_rate"]
+        breaching = (p99 > self.slo["p99_ms"] or err > self.slo["error_rate"]
                      or cnt < self.slo["min_count"])
         self.latest = {
             "window_start": int(window["window_start"]), "failure_probability": prob,
             "alert": prob >= self.threshold, "threshold": self.threshold,
             "horizon_s": self.bundle["horizon"] * self.bundle["window_s"],
-            "frontend_p95_ms": p95, "frontend_error_rate": err,
+            "frontend_p99_ms": p99, "frontend_error_rate": err,
             "frontend_rps": cnt / self.bundle["window_s"], "slo_breach_now": bool(breaching),
             "service_p95_ms": {s: float(last_raw[i, FI["srv_p95"]] or last_raw[i, FI["in_p95"]])
                                for i, s in enumerate(SERVICES)},

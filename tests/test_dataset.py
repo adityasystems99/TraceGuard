@@ -68,12 +68,12 @@ def test_slo_derivation_and_breach():
     T = 200
     X = np.zeros((T, len(D.SERVICES), len(D.FEATURES)), dtype=np.float32)
     fe = D.SERVICES.index("frontend")
-    X[:, fe, D.FEATURES.index("srv_p95")] = 100
+    X[:, fe, D.FEATURES.index("srv_p99")] = 100
     X[:, fe, D.FEATURES.index("srv_count")] = 50
-    X[150, fe, D.FEATURES.index("srv_p95")] = 5000    # slow
+    X[150, fe, D.FEATURES.index("srv_p99")] = 5000    # slow
     X[160, fe, D.FEATURES.index("srv_count")] = 0     # traffic collapse
     slo = D.derive_slo(X, np.arange(T) < 100, D.DatasetConfig())
-    assert slo["p95_ms"] == 300  # 3 x median 100
+    assert slo["p99_ms"] == 300  # 3 x median 100
     b = D.breach(X, slo)
     assert b[150] and b[160] and b.sum() == 2
 

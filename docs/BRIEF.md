@@ -32,3 +32,48 @@ Show the alert live on a Grafana dashboard.
 - Never invent numbers, results or citations. Report it honestly if a baseline wins.
 - Mitigations are suggestions only. Don't claim they prevent failures unless that is tested.
 - Keep code simple and readable.
+
+---
+
+## Kickoff instructions (verbatim from the owner, 2026-12-15)
+
+### Quality bar (definition of DONE for the whole project)
+- `make up` brings up the whole system from a clean clone; `make demo` injects a fault and
+  shows the model's alert firing on the Grafana dashboard before the failure.
+- Labeled dataset with a dataset report; time-based train/val/test splits with gaps; a held-out
+  set of unseen fault types.
+- Baselines (thresholds, Isolation Forest, LSTM, GRU) and the pre-trained + fine-tuned
+  Transformer, with ablations (no pre-training, no call-graph attention), all evaluated on the
+  same splits.
+- Live FastAPI inference service reading from Kafka, with /health, /predict and /metrics;
+  latency measured.
+- Unit tests, GitHub Actions CI passing, pinned dependencies, no secrets in the repo.
+- README.md: problem in one paragraph, Mermaid architecture diagram, quickstart, results table,
+  limitations, future work. RESULTS.md with real numbers and plots. docs/INTERVIEW_NOTES.md
+  explaining every design choice in simple language so I can defend it in interviews.
+- 4 resume bullets in RESULTS.md using ONLY measured numbers.
+
+### Non-negotiable rules
+- Never invent numbers, results or citations. If the Transformer loses to a baseline, report
+  it honestly and explain why.
+- Mitigation actions are shown as suggestions only; don't claim they prevent failures unless
+  tested.
+- Keep code simple and readable; explain each new concept to me in 2–3 plain sentences in
+  INTERVIEW_NOTES.md.
+
+### How to work (summary)
+- Execute PLAN.md top to bottom: implement → run → verify the "done when" test → tick →
+  update STATUS → commit.
+- Verify for real; never mark something done because the code "should" work.
+- After 3 failed approaches on one problem, take the simplest working alternative and record
+  why in docs/DECISIONS.md.
+- Long jobs: a SHORT run first (15–30 min of data, 1–2 epochs), then the full run in the
+  background with logs in logs/.
+- Only stop to ask for admin rights, manual installs, passwords, or money/cloud resources.
+- Defaults: Online Boutique on kind. Size everything to the machine.
+
+### Follow-up requirements (owner, 2026-12-15)
+- Failure onset label = threshold on **frontend p99 latency or error rate**. Onset must come
+  after the fault starts; report the lead-time window that is actually available.
+- Missing trace coverage must be explained. Uninstrumented services stay in the call graph as
+  nodes inferred from client-side spans.
