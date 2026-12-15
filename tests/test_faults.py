@@ -33,3 +33,17 @@ def test_run_episode_logs_stages_and_cleans_up(tmp_path, monkeypatch):
     events = [json.loads(line) for line in log.read_text().splitlines()]
     assert [e["event"] for e in events] == ["episode_start", "stage", "stage", "episode_end"]
     assert calls[-1] == ("delete", "tg-e1-s1")  # last stage always removed
+
+
+def test_cycle_covers_all_types_and_respects_unseen_cutoff():
+    import random
+
+    from traceguard.collect.run_collection import plan_episode
+
+    rng = random.Random(0)
+    early = {plan_episode(rng, 0.1, 0.7, i)["fault"] for i in range(6)}
+    late = {plan_episode(rng, 0.9, 0.7, i)["fault"] for i in range(6)}
+    assert early == set(SEEN_TYPES)  # unseen types never before the cutoff
+    assert set(UNSEEN_TYPES) <= late
+    # random mode also never picks unseen types early
+    assert all(plan_episode(rng, 0.2, 0.7)["fault"] in SEEN_TYPES for _ in range(200))

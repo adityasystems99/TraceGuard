@@ -105,7 +105,7 @@ def main() -> None:
     if first_alert and first_breach:
         summary["warning_lead_s"] = first_breach - first_alert
     (out_dir / f"{stamp}.json").write_text(json.dumps(
-        {"summary": summary, "timeline": timeline}, indent=2))
+        {"summary": summary, "timeline": timeline}, indent=2), encoding="utf-8")
     print("\n=== demo summary ===")
     print(json.dumps(summary, indent=2))
     if first_alert and first_breach and first_alert < first_breach:

@@ -110,5 +110,5 @@ dashboard = {
 
 if __name__ == "__main__":
     out = Path(__file__).resolve().parents[1] / "deploy/grafana/dashboards/traceguard.json"
-    out.write_text(json.dumps(dashboard, indent=2))
+    out.write_text(json.dumps(dashboard, indent=2), encoding="utf-8")
     print("wrote", out)

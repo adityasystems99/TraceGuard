@@ -32,9 +32,17 @@ from traceguard.faults.injector import (
 )
 
 
-def plan_episode(rng: random.Random, progress: float, unseen_after: float) -> dict:
-    """Pick the next fault type, target, number of stages and hold time."""
-    if progress >= unseen_after and rng.random() < 0.5:
+def plan_episode(rng: random.Random, progress: float, unseen_after: float,
+                 cycle_index: int | None = None) -> dict:
+    """Pick the next fault type, target, number of stages and hold time.
+
+    With cycle_index (short runs), fault types rotate in a fixed order so every type appears:
+    seen types before the unseen cutoff, then unseen and seen alternately."""
+    if cycle_index is not None:
+        pool = SEEN_TYPES if progress < unseen_after else [
+            x for pair in zip(UNSEEN_TYPES, SEEN_TYPES, strict=False) for x in pair]
+        fault = pool[cycle_index % len(pool)]
+    elif progress >= unseen_after and rng.random() < 0.5:
         fault = rng.choice(UNSEEN_TYPES)
     else:
         fault = rng.choice(SEEN_TYPES)
@@ -69,6 +77,7 @@ def main() -> None:
     p.add_argument("--unseen-after", type=float, default=0.7)
     p.add_argument("--gap-min", type=int, default=240)
     p.add_argument("--gap-max", type=int, default=480)
+    p.add_argument("--cycle", action="store_true", help="rotate fault types (short runs)")
     a = p.parse_args()
 
     run_dir = Path("data") / a.run
@@ -81,12 +90,13 @@ def main() -> None:
     started = time.time()
     meta = {"run": a.run, "hours": a.hours, "seed": a.seed, "unseen_after": a.unseen_after,
             "seen": SEEN_TYPES, "unseen": UNSEEN_TYPES, "start": started}
-    (run_dir / "meta.json").write_text(json.dumps(meta, indent=2))
+    (run_dir / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
     cleanup_all()
     consumer = start_consumer(run_dir / "windows", consumer_log)
     print(f"run {a.run}: {a.hours} h, consumer pid {consumer.pid}", flush=True)
     episode = 0
+    cycle_pos = {"early": 0, "late": 0}  # rotation position before / after the unseen cutoff
     try:
         while time.time() - started < duration:
             gap = rng.randint(a.gap_min, a.gap_max)
@@ -98,7 +108,11 @@ def main() -> None:
                 consumer = start_consumer(run_dir / "windows", consumer_log)
             if not wait_until_healthy():
                 continue
-            ep = plan_episode(rng, (time.time() - started) / duration, a.unseen_after)
+            progress = (time.time() - started) / duration
+            phase = "late" if progress >= a.unseen_after else "early"
+            ep = plan_episode(rng, progress, a.unseen_after,
+                              cycle_index=cycle_pos[phase] if a.cycle else None)
+            cycle_pos[phase] += 1
             episode += 1
             ep_id = f"{a.run}{episode:03d}"
             print(f"{time.strftime('%H:%M:%S')} episode {ep_id}: {ep}", flush=True)
@@ -118,7 +132,7 @@ def main() -> None:
             consumer.kill()
         meta["end"] = time.time()
         meta["episodes"] = episode
-        (run_dir / "meta.json").write_text(json.dumps(meta, indent=2))
+        (run_dir / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
         print(f"done: {episode} episodes", flush=True)
 
 

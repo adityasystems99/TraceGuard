@@ -1,10 +1,10 @@
-data/
+/data/
 *.parquet
-models/
+/models/
 .venv/
 .env
 kubeconfig
-logs/
+/logs/
 __pycache__/
 *.pyc
 .pytest_cache/
