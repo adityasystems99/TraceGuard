@@ -37,7 +37,7 @@ realistic cascade.
 ## 2026-12-15 — Port 8080 unavailable
 Windows refused to bind host port 8080, so the shop is exposed on localhost:18080.
 
-## 2026-12-15 — Trace coverage: 7 of 10 app services emit their own spans
+## 2026-12-15 — Trace coverage: 7 of 10 app services emit their own spans (8 after the adservice fix)
 Checked against the Online Boutique v0.10.7 source:
 
 | service | language | own spans? | why |
@@ -54,9 +54,13 @@ This is not caused by sampling or the collector config: the collector receives e
 is sent (no sampler is configured).
 
 **Fixes considered:**
-- adservice: the OpenTelemetry Java agent (init container + `JAVA_TOOL_OPTIONS`) would add
-  server spans with no code change. **Pending the owner's approval:** the change to the
-  running cluster was blocked by the permission system.
+- adservice: **fixed (owner approved, 2026-12-15).** The OpenTelemetry Java agent v2.33.1 is
+  downloaded by an init container and attached with `JAVA_TOOL_OPTIONS`, exporting OTLP/HTTP
+  to the collector. It needs no code change. Verified: adservice appears in Jaeger and its
+  server spans are in Kafka. The agent slows JVM start-up past the original 20 s liveness delay
+  (one probe kill was observed), so adservice got a startup probe (up to 3 min). Memory limit
+  raised 300→512 Mi for the agent. The init container needs internet access to GitHub at
+  pod start.
 - cartservice: built as a trimmed, self-contained single file with `DOTNET_EnableDiagnostics=0`,
   so .NET auto-instrumentation (CLR profiler + startup hooks) cannot attach. It would need a
   rebuilt image, so this is out of scope.

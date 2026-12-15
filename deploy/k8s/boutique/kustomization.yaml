@@ -158,3 +158,40 @@ patches:
       - op: replace
         path: /spec/template/spec/containers/0/env/1/value
         value: "30"
+  # adservice (Java) has no tracing in its source (TODO stub). Attach the OpenTelemetry Java
+  # agent, which auto-instruments the gRPC server with no code change.
+  - target: {kind: Deployment, name: adservice}
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: adservice}
+      spec:
+        template:
+          spec:
+            initContainers:
+              - name: fetch-otel-agent
+                image: curlimages/curl:8.11.1
+                command: ["sh", "-c", "curl -fsSL --retry 5 -o /otel/opentelemetry-javaagent.jar https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/download/v2.33.1/opentelemetry-javaagent.jar"]
+                volumeMounts: [{name: otel-agent, mountPath: /otel}]
+            containers:
+              - name: server
+                env:
+                  - {name: JAVA_TOOL_OPTIONS, value: "-javaagent:/otel/opentelemetry-javaagent.jar"}
+                  - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://opentelemetrycollector:4318"}
+                  - {name: OTEL_EXPORTER_OTLP_PROTOCOL, value: "http/protobuf"}
+                  - {name: OTEL_METRICS_EXPORTER, value: "none"}
+                  - {name: OTEL_LOGS_EXPORTER, value: "none"}
+                # the agent slows JVM start-up; give it up to 3 minutes before liveness applies
+                startupProbe:
+                  grpc: {port: 9555}
+                  periodSeconds: 5
+                  failureThreshold: 36
+                resources:
+                  requests: {memory: 256Mi}
+                  limits: {memory: 512Mi, cpu: 500m}
+                volumeMounts:
+                  - {name: otel-agent, mountPath: /otel}
+                  - {name: tmp, mountPath: /tmp}
+            volumes:
+              - {name: otel-agent, emptyDir: {}}
+              - {name: tmp, emptyDir: {}}
