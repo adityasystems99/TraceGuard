@@ -1,9 +1,9 @@
 # TraceGuard — Plan
 
 ## STATUS
-- **Current phase:** 0 — Setup
-- **Last completed task:** 0.1
-- **Next task:** 0.2
+- **Current phase:** 1 — Platform
+- **Last completed task:** 0.3
+- **Next task:** 1.1
 - **Blockers:** none
 - **Note:** the original brief file was empty. docs/BRIEF.md is rebuilt from the kickoff instructions.
 
@@ -11,8 +11,8 @@
 
 ## Phase 0 — Setup
 - [x] 0.1 CLAUDE.md, docs/BRIEF.md, PLAN.md, docs/DECISIONS.md, .gitignore, first commit — *done when* `git log` shows the commit on `main`.
-- [ ] 0.2 Machine check + tool install (helm, make, Python 3.12 venv) — *done when* `helm version`, `make --version`, `.venv/Scripts/python -V` all work and the hardware is recorded in CLAUDE.md.
-- [ ] 0.3 Pinned Python deps (`requirements.in` → `requirements.lock`) + package skeleton — *done when* `python -c "import torch, sklearn, confluent_kafka, fastapi"` succeeds in the venv.
+- [x] 0.2 Machine check + tool install (helm, make, Python 3.12 venv) — *done when* `helm version`, `make --version`, `.venv/Scripts/python -V` all work and the hardware is recorded in CLAUDE.md.
+- [x] 0.3 Pinned Python deps (`requirements.in` → `requirements.lock`) + package skeleton — *done when* `python -c "import torch, sklearn, confluent_kafka, fastapi"` succeeds in the venv.
 
 ## Phase 1 — Platform (traces flowing)
 - [ ] 1.1 kind cluster `traceguard` (config in `deploy/kind/`) — *done when* `kubectl get nodes` shows Ready.
