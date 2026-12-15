@@ -83,3 +83,19 @@ def test_scaler_uses_training_rows_only():
     Z[:, 0, 0] = [1, 2, 3, 100]
     med, scale = D.fit_scaler(Z, np.array([True, True, True, False]))
     assert med[0, 0] == 2
+
+
+def test_report_split_ranges_detect_overlap():
+    import pytest
+
+    from traceguard.data.report import split_time_ranges
+
+    times = np.arange(0, 1000, 10)
+    s = D.time_splits(100, (0.55, 0.15, 0.30), gap=5)
+    ranges, gaps = split_time_ranges({"times": times, "split_ranges": s}, 10)
+    assert all(g > 0 for g in gaps.values())
+    bad = dict(s)
+    bad["val"] = s["train"].copy()
+    bad["val"][40:60] = True
+    with pytest.raises(AssertionError):
+        split_time_ranges({"times": times, "split_ranges": bad}, 10)

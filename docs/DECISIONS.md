@@ -95,3 +95,10 @@ Every onset comes after its fault starts. The precursor actually available (faul
 onset, with latency climbing in the stages before the breach) is about 80–200 s for the ramping
 faults, enough for the 60 s horizon. It is about 0 s for pod-failure, and for mem-stress, whose
 latency does not rise before the OOM kill. Early warning is not expected for those two.
+
+## 2026-12-15 — Bug found and fixed: .gitignore hid two packages
+The patterns `data/` and `models/` matched at any depth, so `traceguard/data/` and
+`traceguard/models/` were never committed, and ruff skipped them because it honours
+.gitignore. The patterns are now anchored (`/data/`, `/models/`, `/logs/`). Separately, Python's
+Windows default encoding (cp1252) crashed when writing "→"/"±". All text file I/O now passes
+`encoding="utf-8"`.
