@@ -1,0 +1,56 @@
+# TraceGuard — Plan
+
+## STATUS
+- **Current phase:** 0 — Setup
+- **Last completed task:** 0.1
+- **Next task:** 0.2
+- **Blockers:** none
+- **Note:** the original brief file was empty. docs/BRIEF.md is rebuilt from the kickoff instructions.
+
+---
+
+## Phase 0 — Setup
+- [x] 0.1 CLAUDE.md, docs/BRIEF.md, PLAN.md, docs/DECISIONS.md, .gitignore, first commit — *done when* `git log` shows the commit on `main`.
+- [ ] 0.2 Machine check + tool install (helm, make, Python 3.12 venv) — *done when* `helm version`, `make --version`, `.venv/Scripts/python -V` all work and the hardware is recorded in CLAUDE.md.
+- [ ] 0.3 Pinned Python deps (`requirements.in` → `requirements.lock`) + package skeleton — *done when* `python -c "import torch, sklearn, confluent_kafka, fastapi"` succeeds in the venv.
+
+## Phase 1 — Platform (traces flowing)
+- [ ] 1.1 kind cluster `traceguard` (config in `deploy/kind/`) — *done when* `kubectl get nodes` shows Ready.
+- [ ] 1.2 Compose stack: Kafka (KRaft), Jaeger, Prometheus, Grafana on the `kind` network — *done when* all containers are healthy and Kafka lists topic `otlp_spans`.
+- [ ] 1.3 OpenTelemetry Collector in kind → Jaeger + Kafka — *done when* the collector pod is Running with no export errors in its logs.
+- [ ] 1.4 Online Boutique with tracing enabled + loadgenerator — *done when* every pod is Running and Jaeger lists ≥5 services with traces.
+- [ ] 1.5 Spans arrive in Kafka — *done when* a test consumer decodes ≥1000 OTLP spans from `otlp_spans`.
+
+## Phase 2 — Fault injection + collection
+- [ ] 2.1 Kafka consumer → 10 s window aggregates per service and per call edge → Parquet — *done when* 2 minutes of running gives ≥12 windows with non-zero counts for ≥5 services.
+- [ ] 2.2 Fault injector (ramping faults, ground-truth JSONL log, cleanup on exit) — *done when* each fault type, injected once, visibly changes frontend latency/errors in the aggregates, and its log entry has start/end times.
+- [ ] 2.3 Collection orchestrator (consumer + schedule of normal periods and faults) — *done when* a SHORT run (≈30 min) finishes and produces windows + a fault log.
+- [ ] 2.4 FULL collection run in the background (log to `logs/`) — *done when* ≥6 h of windows exist and include every fault type.
+
+## Phase 3 — Dataset
+- [ ] 3.1 Feature tensor `[time, service, feature]` + call-graph adjacency from spans — *done when* shapes are checked by a unit test.
+- [ ] 3.2 Labels: failure = frontend SLO breach (thresholds from normal data); target = breach within horizon H and not already breaching — *done when* unit tests cover the label edge cases.
+- [ ] 3.3 Time-based train/val/test splits with gaps + held-out unseen-fault-type test set — *done when* a test asserts no overlap or leakage and the gaps hold.
+- [ ] 3.4 Dataset report (`results/dataset_report.md` + plots) — *done when* the report shows counts, class balance, fault breakdown, example timelines.
+
+## Phase 4 — Models
+- [ ] 4.1 Evaluation module: PR-AUC, ROC-AUC, F1@threshold chosen on val, false alarms/hour, lead time per fault episode — *done when* unit-tested on toy inputs.
+- [ ] 4.2 Baselines: static thresholds, Isolation Forest — *done when* results JSON exists for val/test/unseen.
+- [ ] 4.3 LSTM and GRU — *done when* trained (short then full) with results JSON.
+- [ ] 4.4 Call-graph Transformer: masked-reconstruction pre-training → fine-tuning — *done when* results JSON exists.
+- [ ] 4.5 Ablations: no pre-training, no call-graph attention (full attention) — *done when* results JSON exists.
+- [ ] 4.6 Results table + plots (`results/`, `docs/figures/`) from one script — *done when* `make results` regenerates the table from JSON.
+
+## Phase 5 — Serving + demo
+- [ ] 5.1 FastAPI service: Kafka consumer thread → rolling windows → model; `/health`, `/predict`, `/metrics` — *done when* tests pass and the live container answers all 3 endpoints.
+- [ ] 5.2 Inference latency measured — *done when* p50/p95 latency is written to `results/latency.json`.
+- [ ] 5.3 Grafana dashboard (failure probability, alert threshold, frontend p95 / error rate, suggested mitigation) — *done when* provisioned automatically and shows live data.
+- [ ] 5.4 `make up` from a clean clone; `make demo` injects a fault and the alert fires before the SLO breach — *done when* a real demo run logs alert time < breach time.
+
+## Phase 6 — Quality + docs
+- [ ] 6.1 Unit tests for collect/data/models/serve; ruff clean — *done when* `make test` and `make lint` pass.
+- [ ] 6.2 GitHub Actions CI (lint + tests on CPU, no cluster) — *done when* the workflow passes locally via the same commands (and on GitHub if a remote exists).
+- [ ] 6.3 README.md (problem, Mermaid diagram, quickstart, results, limitations, future work) — *done when* written with numbers taken from `results/`.
+- [ ] 6.4 RESULTS.md (real numbers, plots, honest analysis, 4 resume bullets) — *done when* every number traces back to a results file.
+- [ ] 6.5 docs/INTERVIEW_NOTES.md (every design choice explained simply) — *done when* it covers every component and each concept named in the code.
+- [ ] 6.6 Final secret scan + clean-clone check — *done when* no secrets are found and `make up` works from a fresh clone.
