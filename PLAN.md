@@ -2,7 +2,7 @@
 
 ## STATUS
 - **Current phase:** 2 — Fault injection + collection
-- **Last completed task:** 2.2 (all 5 faults verified to change frontend p95/errors)
+- **Last completed task:** owner checks: fault signal (all STRONG after tuning), trace coverage documented, brief restored, label → p99
 - **Next task:** 2.3 short collection run
 - **Blockers:** none
 - **Note:** the original brief file was empty. docs/BRIEF.md is rebuilt from the kickoff instructions.

@@ -76,3 +76,22 @@ median of 198 ms and a max of 290 ms, which gives a 600 ms SLO.
 One rule was added beyond p99/errors: **traffic collapse** (frontend requests < 40% of the
 normal median). If the frontend itself is down, it emits no spans, so p99 and error rate would
 wrongly look healthy.
+
+## 2026-12-15 — Fault signal check (frontend p99 / error rate; target productcatalogservice)
+Normal baseline: frontend p99 median ≈200–220 ms. "Onset" = first window of a ≥20 s breach of
+p99 > SLO (600–700 ms on these small normal samples), error rate > 5%, or a traffic collapse.
+
+| fault | p99 during (median / max) | max error | onset after fault start | verdict |
+|---|---|---|---|---|
+| net-delay, old ramp 25→800 ms | 792 / 5425 ms | 89% | 44 s | STRONG, too abrupt |
+| **net-delay, new ramp 5→320 ms** | 656 / 4678 ms | 0% | **161 s** | STRONG, gradual |
+| cpu-stress, old stages | 292 / 595 ms | 0% | none | **WEAK** |
+| **cpu-stress, new stages (to 8 workers)** | 499 / 930 ms | 1% | **207 s** | STRONG, gradual |
+| pod-failure | 23 / 59 ms (error pages) | 90% | 7 s | STRONG, abrupt |
+| net-loss (unseen) | 2514 / 31087 ms | 84% | 79 s | STRONG, gradual |
+| mem-stress (unseen) | 160 / 659 ms | 91% | 150 s | STRONG, abrupt (OOM kill) |
+
+Every onset comes after its fault starts. The precursor actually available (fault start to
+onset, with latency climbing in the stages before the breach) is about 80–200 s for the ramping
+faults, enough for the 60 s horizon. It is about 0 s for pod-failure, and for mem-stress, whose
+latency does not rise before the OOM kill. Early warning is not expected for those two.
