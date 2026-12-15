@@ -76,6 +76,18 @@ services:
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
     networks: [kind]
 
+  traceguard-api:
+    build: {context: .., dockerfile: Dockerfile}
+    image: traceguard-api:latest
+    container_name: traceguard-api
+    hostname: traceguard-api
+    ports: ["8000:8000"]
+    environment:
+      TG_KAFKA: kafka:9092
+    depends_on:
+      kafka: {condition: service_healthy}
+    networks: [kind]
+
 networks:
   kind:
     external: true
