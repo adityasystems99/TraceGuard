@@ -78,9 +78,25 @@ sends CORS headers, and `TG_CORS_ORIGINS` can restrict them to your Vercel domai
 Live tab has a box to paste an API URL; the recorded tabs need no backend.
 
 ## Results
-See [RESULTS.md](RESULTS.md) for the full tables, plots and an honest discussion.
+8.0 h of traces, 51 injected fault episodes, 40 SLO incidents. Test = the last, held-out part of
+the run (time-based split). Mean ± std over 3 seeds, from `results/full/results_table.md`.
 
-*(The headline table is filled in from `results/full/results_table.md` once the full run finishes.)*
+| model | test AUPRC (seen faults) | F1 | incidents warned | false alarms / h | AUPRC (unseen faults) |
+|---|---|---|---|---|---|
+| Static SLO-proximity rule | 0.349 | 0.426 | 100% | 13.6 | 0.153 |
+| Isolation Forest | 0.434 ± 0.021 | 0.447 ± 0.018 | 75% | 16.6 | 0.143 ± 0.005 |
+| LSTM | 0.429 ± 0.040 | 0.231 ± 0.131 | 33% | 2.0 | 0.131 ± 0.032 |
+| GRU | 0.337 ± 0.079 | 0.131 ± 0.133 | 25% | 1.0 | 0.090 ± 0.021 |
+| **Transformer (pre-trained + fine-tuned)** | **0.569 ± 0.058** | **0.540 ± 0.071** | 67% | 6.5 | **0.197 ± 0.051** |
+| ablation: no pre-training | 0.579 ± 0.039 | 0.485 ± 0.118 | 67% | 11.5 | 0.137 ± 0.038 |
+| ablation: no call-graph attention | 0.488 ± 0.056 | 0.352 ± 0.079 | 50% | 5.5 | 0.092 ± 0.034 |
+
+The call-graph Transformer is the best model on seen fault types. Pre-training made no
+measurable difference there (a tie with the ablation). On fault types never seen in training,
+every model is weak: the Transformer warns before only 8% of those incidents. Serving: 3.8 ms
+p50 model inference, 54 ms p50 for a full `POST /predict` (`results/latency.json`). The test
+period holds only 4 incidents, so treat small differences as noise. Details, the live demo and
+the before/after of the training fix are in [RESULTS.md](RESULTS.md).
 
 ## Repository map
 | path | what |
@@ -98,8 +114,14 @@ See [RESULTS.md](RESULTS.md) for the full tables, plots and an honest discussion
 - One app, one laptop-sized cluster and synthetic load: patterns may not carry over to
   production traffic without retraining.
 - Faults are injected and ramp by design. Real incidents can be more abrupt or slower.
-- 3 of 10 app services (cart, shipping, ad) emit no spans of their own in Online Boutique
-  v0.10.7. They are observed only through their callers' client spans.
+- 2 of 10 app services (cart, shipping) emit no spans of their own in Online Boutique v0.10.7
+  (adservice was fixed with the OTel Java agent). They are observed only through their
+  callers' client spans.
+- Small evaluation: the seen-fault test period holds 4 SLO incidents and the unseen-fault one
+  8, so per-incident numbers move in steps of 25% / 12.5% and differences between close models
+  are within noise.
+- Fault types never seen in training (packet loss, memory pressure) are mostly missed by every
+  model: this is a detector of familiar failure patterns, not a general one.
 - Abrupt failures (pod crash, OOM kill) give little or no trace precursor, so early warning is
   often impossible for them.
 - Mitigation suggestions are heuristics for a human. They are not automated and not tested to
@@ -108,8 +130,9 @@ See [RESULTS.md](RESULTS.md) for the full tables, plots and an honest discussion
 ## Future work
 - Add metrics and logs (CPU, memory, restarts) alongside traces. Memory-leak failures are
   invisible in traces until the crash.
-- Instrument the missing services (Java agent for adservice; rebuild cart/shipping with OTel).
-- Root-cause ranking: which service to blame, evaluated against the fault log.
+- Instrument the missing services (rebuild cart/shipping with OTel).
+- Better root-cause ranking: the current "suspected service" heuristic is evaluated against the
+  fault log but on very few incidents.
 - Test mitigations in closed loop (e.g. auto-scale on alert) and measure whether breaches are
   actually avoided.
 - Train on multiple apps (e.g. DeathStarBench) to test cross-application transfer.

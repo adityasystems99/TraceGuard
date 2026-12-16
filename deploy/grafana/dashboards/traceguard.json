@@ -17,7 +17,7 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "Failure probability (next 60 s)",
+      "title": "Failure risk (x alert threshold)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -34,14 +34,14 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "traceguard_failure_probability",
-          "legendFormat": "Failure probability (next 60 s)",
+          "expr": "traceguard_failure_probability / traceguard_alert_threshold",
+          "legendFormat": "Failure risk (x alert threshold)",
           "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percentunit",
+          "unit": "none",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -51,16 +51,16 @@
               },
               {
                 "color": "orange",
-                "value": 0.3
+                "value": 0.5
               },
               {
                 "color": "red",
-                "value": 0.6
+                "value": 1
               }
             ]
           },
           "mappings": [],
-          "decimals": 0
+          "decimals": 1
         },
         "overrides": []
       },
@@ -473,7 +473,7 @@
       "id": 8,
       "type": "timeseries",
       "title": "Failure probability vs alert threshold",
-      "description": "",
+      "description": "Log scale: the model's raw probabilities are small; what matters is crossing the dashed threshold.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -511,7 +511,11 @@
             "lineWidth": 2,
             "fillOpacity": 10,
             "showPoints": "never",
-            "spanNulls": true
+            "spanNulls": true,
+            "scaleDistribution": {
+              "type": "log",
+              "log": 10
+            }
           }
         },
         "overrides": [

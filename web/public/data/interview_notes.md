@@ -188,3 +188,41 @@ manifests render. Nothing in CI needs a cluster, so it is fast and deterministic
 **Fault injection with Chaos Mesh.** A Kubernetes-native chaos tool: you apply a custom resource
 (`NetworkChaos`, `StressChaos`, `PodChaos`) and its daemon applies `tc` netem rules or stress
 processes inside the target pods. Every stage is logged with timestamps as ground truth.
+
+**Static web dashboard with recorded data.** Vercel serves static files; it cannot reach Kafka on
+a laptop. So a script exports the real result files into JSON, and the React app only draws what
+is in that JSON, each file tagged with its source run. Live mode is a separate tab that polls the
+API directly when one is reachable.
+
+**Laptop sleep is a data-quality bug.** When the machine sleeps, the cluster sleeps too, and the
+empty windows would look exactly like a traffic outage. Recorded suspend periods are therefore
+masked as missing data before labelling, so a sleep can never become a fake incident.
+
+**Forward-chaining cross-validation.** For time series you cannot shuffle: a model must never
+train on the future. So the training period is cut into time blocks, and each fold trains on the
+blocks before a validation block (with a gap). Averaging over several folds gives a much steadier
+signal than one small validation split, which is how the number of epochs and the alert
+threshold are picked.
+
+**Signal-free labels.** If a pod is killed at 12:00:05, the window at 11:59:50 is labelled "will
+fail within 60 s", but nothing in its traces can know that. Training on such windows only teaches
+noise, so they are left out of the training loss. They are still counted in evaluation, so the
+reported numbers stay honest.
+
+**Train/serve skew test.** Features computed offline (dataset) and online (live API) come from
+different code paths. An integration test feeds the same windows through both and checks the
+model gives the same probability, so the deployed model sees exactly what it was trained on.
+
+**Risk as a multiple of the threshold.** The alert threshold is learned (from cross-validation),
+so it can be 0.006 or 0.4 depending on the model. Showing "probability ÷ threshold" means 1.0
+always means "alerting", whichever model is deployed, so dashboard colours never lie.
+
+**Three ways to measure a demo's warning time.** The first alert can be a one-window flicker,
+so it flatters the model. The sustained alert (it stays on until the failure) is what a pager
+rule with a short hold-down would see, and the confident alert (p ≥ 0.5) is the most
+conservative. Reporting all three stops one lucky window from becoming the headline.
+
+**Latency: model time vs round trip.** Inside the container the model takes a few
+milliseconds; a full POST with 18×10×12 numbers as JSON takes ~50 ms, mostly encoding and
+Docker Desktop networking. Dashboards read the latest cached prediction with a cheap GET, so
+the model runs once per 10 s window, not once per viewer.

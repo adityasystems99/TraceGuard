@@ -18,3 +18,6 @@ export const numFmt = (digits = 3, unit = "") => (v: unknown) =>
 
 /** Legend formatter: series identity comes from the swatch; text stays in the text colour. */
 export const legendText = (value: unknown) => <span style={{ color: "#191919" }}>{String(value)}</span>;
+
+/** Probability as a percentage with two significant digits (raw model scores can be tiny). */
+export const fmtProb = (p: number) => `${(p * 100).toPrecision(2)}%`;

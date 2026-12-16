@@ -212,3 +212,17 @@ reported numbers stay honest.
 **Train/serve skew test.** Features computed offline (dataset) and online (live API) come from
 different code paths. An integration test feeds the same windows through both and checks the
 model gives the same probability, so the deployed model sees exactly what it was trained on.
+
+**Risk as a multiple of the threshold.** The alert threshold is learned (from cross-validation),
+so it can be 0.006 or 0.4 depending on the model. Showing "probability ÷ threshold" means 1.0
+always means "alerting", whichever model is deployed, so dashboard colours never lie.
+
+**Three ways to measure a demo's warning time.** The first alert can be a one-window flicker,
+so it flatters the model. The sustained alert (it stays on until the failure) is what a pager
+rule with a short hold-down would see, and the confident alert (p ≥ 0.5) is the most
+conservative. Reporting all three stops one lucky window from becoming the headline.
+
+**Latency: model time vs round trip.** Inside the container the model takes a few
+milliseconds; a full POST with 18×10×12 numbers as JSON takes ~50 ms, mostly encoding and
+Docker Desktop networking. Dashboards read the latest cached prediction with a cheap GET, so
+the model runs once per 10 s window, not once per viewer.

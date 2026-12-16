@@ -1,14 +1,16 @@
 # TraceGuard — Plan
 
 ## STATUS
-- **Current phase:** 4 — full training RUNNING in the background (`logs/train-full.log`; 8 models × 3 seeds)
-- **Last completed:** 2.4 full collection — 8.02 h, 51 episodes, all 5 fault types, 0 suspends, 226 late
-  spans (of millions). Dataset + report rebuilt for `full` (`results/full/dataset_report.md`): 2886 windows,
-  40 incidents; split changed to 0.50/0.20/0.30 before training because val held only 2 incidents
-  (test period unchanged; see DECISIONS). Phase 7 (web dashboard) done earlier.
-- **Next:** `make results RUN=full` → `scripts/export_bundle.py --run full` → rebuild API image → live check +
-  latency (5.2) → `make demo` (5.4) → re-export dashboard data → RESULTS.md / README results → final checks.
-- **Blockers:** none. Keep the laptop plugged in with the lid open while training runs.
+- **Current phase:** 6 — final checks (clean-clone check 6.6, demo-from-clean-clone part of 5.4)
+- **Last completed (2026-12-17):** training protocol v2 (cross-validated epochs/thresholds) run in full:
+  8 models × 3 seeds, `results/full/results_table.md`. Transformer test AUPRC 0.569 ± 0.058 (v1 0.480);
+  unseen fault types still weak for every model (reported honestly in RESULTS.md). Serving bundle =
+  Transformer seed 2 (best CV AUPRC), committed at `deploy/model/bundle.pt`; live API verified
+  (/health, /predict, /metrics), Grafana shows live data, latency in `results/latency.json`.
+  `make demo` ran twice: alert sustained 120 s and 70 s before the SLO breach (`results/demo/`).
+  52 tests pass, ruff clean, web lint + build pass, gitleaks: no leaks in 23 commits.
+- **Next:** clean-clone check (`git clone` → `make up` → `make demo`), then tick 5.4 / 6.6.
+- **Blockers:** none. No GitHub remote exists, so CI is verified locally with the same commands.
 - **Note:** the original brief file was empty. docs/BRIEF.md is rebuilt from the kickoff instructions.
 
 ---
@@ -39,26 +41,26 @@
 
 ## Phase 4 — Models
 - [x] 4.1 Evaluation module: PR-AUC, ROC-AUC, F1@threshold chosen on val, false alarms/hour, lead time per fault episode — *done when* unit-tested on toy inputs.
-- [ ] 4.2 Baselines: static thresholds, Isolation Forest — *done when* results JSON exists for val/test/unseen.
-- [ ] 4.3 LSTM and GRU — *done when* trained (short then full) with results JSON.
-- [ ] 4.4 Call-graph Transformer: masked-reconstruction pre-training → fine-tuning — *done when* results JSON exists.
-- [ ] 4.5 Ablations: no pre-training, no call-graph attention (full attention) — *done when* results JSON exists.
-- [ ] 4.6 Results table + plots (`results/`, `docs/figures/`) from one script — *done when* `make results` regenerates the table from JSON.
+- [x] 4.2 Baselines: static thresholds, Isolation Forest — *done when* results JSON exists for val/test/unseen.
+- [x] 4.3 LSTM and GRU — *done when* trained (short then full) with results JSON.
+- [x] 4.4 Call-graph Transformer: masked-reconstruction pre-training → fine-tuning — *done when* results JSON exists.
+- [x] 4.5 Ablations: no pre-training, no call-graph attention (full attention) — *done when* results JSON exists.
+- [x] 4.6 Results table + plots (`results/`, `docs/figures/`) from one script — *done when* `make results` regenerates the table from JSON.
 
-- [ ] 4.7 Extra metrics: time-to-failure error (TTF regression head vs a naive baseline), root-cause ("downstream risk") accuracy of the suspected service vs the fault-log target, per-model inference latency and training time — *done when* they appear in the results JSON and table.
+- [x] 4.7 Extra metrics: time-to-failure error (TTF regression head vs a naive baseline), root-cause ("downstream risk") accuracy of the suspected service vs the fault-log target, per-model inference latency and training time — *done when* they appear in the results JSON and table.
 
 ## Phase 5 — Serving + demo
-- [ ] 5.1 FastAPI service: Kafka consumer thread → rolling windows → model; `/health`, `/predict`, `/metrics` — *done when* tests pass and the live container answers all 3 endpoints.
-- [ ] 5.2 Inference latency measured — *done when* p50/p95 latency is written to `results/latency.json`.
-- [ ] 5.3 Grafana dashboard (failure probability, alert threshold, frontend p95 / error rate, suggested mitigation) — *done when* provisioned automatically and shows live data.
+- [x] 5.1 FastAPI service: Kafka consumer thread → rolling windows → model; `/health`, `/predict`, `/metrics` — *done when* tests pass and the live container answers all 3 endpoints.
+- [x] 5.2 Inference latency measured — *done when* p50/p95 latency is written to `results/latency.json`.
+- [x] 5.3 Grafana dashboard (failure probability, alert threshold, frontend p95 / error rate, suggested mitigation) — *done when* provisioned automatically and shows live data.
 - [ ] 5.4 `make up` from a clean clone; `make demo` injects a fault and the alert fires before the SLO breach — *done when* a real demo run logs alert time < breach time.
 
 ## Phase 6 — Quality + docs
 - [x] 6.1 Unit tests for collect/data/models/serve; ruff clean — *done when* `make test` and `make lint` pass.
-- [ ] 6.2 GitHub Actions CI (lint + tests on CPU, no cluster) — *done when* the workflow passes locally via the same commands (and on GitHub if a remote exists).
-- [ ] 6.3 README.md (problem, Mermaid diagram, quickstart, results, limitations, future work) — *done when* written with numbers taken from `results/`.
-- [ ] 6.4 RESULTS.md (real numbers, plots, honest analysis, 4 resume bullets) — *done when* every number traces back to a results file.
-- [ ] 6.5 docs/INTERVIEW_NOTES.md (every design choice explained simply) — *done when* it covers every component and each concept named in the code.
+- [x] 6.2 GitHub Actions CI (lint + tests on CPU, no cluster) — *done when* the workflow passes locally via the same commands (and on GitHub if a remote exists).
+- [x] 6.3 README.md (problem, Mermaid diagram, quickstart, results, limitations, future work) — *done when* written with numbers taken from `results/`.
+- [x] 6.4 RESULTS.md (real numbers, plots, honest analysis, 4 resume bullets) — *done when* every number traces back to a results file.
+- [x] 6.5 docs/INTERVIEW_NOTES.md (every design choice explained simply) — *done when* it covers every component and each concept named in the code.
 - [ ] 6.6 Final secret scan + clean-clone check — *done when* no secrets are found and `make up` works from a fresh clone.
 
 ## Phase 7 — Vercel dashboard (web/)

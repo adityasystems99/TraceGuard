@@ -1,0 +1,201 @@
+# TraceGuard results
+
+Every number here is copied from a file in `results/` that a script wrote:
+
+- model metrics: `results/full/results_table.md` (from `python -m traceguard.results --run full`, built from `results/full/*_s*.json`)
+- dataset: `results/full/dataset_report.md` and `dataset_stats.json`
+- serving latency: `results/latency.json` (from `scripts/measure_latency.py`)
+- demo: `results/demo/*.json` (from `make demo`)
+- the superseded first protocol, kept for comparison: `results/full-v1/results_table.md`
+
+Mean ± std is over 3 seeds. The two rules are deterministic, so they have one run.
+
+## Setup in one paragraph
+
+Online Boutique runs on a local kind cluster under synthetic load (10 instrumented services).
+Spans go from the OpenTelemetry Collector to Kafka and are aggregated into 10 s per-service
+windows (12 features per service). Chaos Mesh injected **51 ramping fault episodes over 8.02 h**:
+- 5 fault types: network delay, CPU stress, pod failure, packet loss, memory stress.
+- The frontend p99 breached the SLO (1200 ms, or 5% errors, or a traffic collapse) in **40 incidents**.
+
+Task: from the last 180 s of traces, predict whether the frontend breaches the SLO within the next 60 s.
+
+Splits are by time, with 240 s gaps between them:
+- train: 3.9 h
+- val: 1.5 h
+- test: 2.4 h
+
+Packet loss and memory stress appear only after 70% of the run, in a separate **unseen-fault test set**.
+
+## Protocol
+
+All models are scored on the same windows.
+
+1. **Cross-validation inside train+val.** Forward-chaining cross-validation (3 folds, each
+   trained on earlier data only) chooses the number of epochs for the neural models.
+2. **Threshold.** Each model's alert threshold is the max-F1 point on the out-of-fold
+   predictions, then frozen.
+3. **Final fit and test.** The final model is refit on all of train+val, then scored once on test.
+
+Nothing was tuned on test numbers. A short smoke run was used only to check that the code ran.
+
+## Main result: test period, seen fault types
+
+24 positive windows, 4 SLO incidents, 0.66 monitored hours.
+
+| model | AUPRC | AUROC | F1 | incidents warned | median lead (s) | false alarms / h |
+|---|---|---|---|---|---|---|
+| Static SLO-proximity rule | 0.349 | 0.727 | 0.426 | 100% | 35 | 13.6 |
+| Static z-score rule | 0.243 | 0.707 | 0.328 | 50% | 60 | 16.6 |
+| Isolation Forest | 0.434 ± 0.021 | 0.787 ± 0.005 | 0.447 ± 0.018 | 75% ± 0% | 60 ± 0 | 16.6 ± 1.2 |
+| LSTM | 0.429 ± 0.040 | 0.758 ± 0.011 | 0.231 ± 0.131 | 33% ± 12% | 27 ± 12 | 2.0 ± 1.9 |
+| GRU | 0.337 ± 0.079 | 0.704 ± 0.034 | 0.131 ± 0.133 | 25% ± 20% | 22 ± 12 | 1.0 ± 1.4 |
+| **Transformer (pre-trained + fine-tuned)** | **0.569 ± 0.058** | 0.777 ± 0.081 | **0.540 ± 0.071** | 67% ± 12% | 60 ± 0 | 6.5 ± 1.9 |
+| ablation: no pre-training | 0.579 ± 0.039 | 0.799 ± 0.036 | 0.485 ± 0.118 | 67% ± 12% | 57 ± 5 | 11.5 ± 9.1 |
+| ablation: no call-graph attention | 0.488 ± 0.056 | 0.739 ± 0.072 | 0.352 ± 0.079 | 50% ± 0% | 43 ± 6 | 5.5 ± 7.8 |
+
+The base rate (the AUPRC of a random scorer) is 0.100. The 60 s lead time is the cap set by the prediction horizon.
+
+![AUPRC per model](docs/figures/full_pr_auc.png)
+![PR curves](docs/figures/full_pr_curves.png)
+![Test timeline](docs/figures/full_test_timeline.png)
+
+### Other measured outputs
+
+These are from the same table, test period, seen fault types.
+
+| model | time-to-failure MAE (s) | naive TTF MAE (s) | root-cause accuracy (n) | inference p50 / p95 (ms) | train time (s) | params |
+|---|---|---|---|---|---|---|
+| Isolation Forest | - | - | 33% (3) | 37.33 / 60.30 | 4.1 | - |
+| LSTM | - | - | 0% (1) | 0.76 / 2.42 | 56.2 | 41089 |
+| GRU | - | - | 0% (0) | 1.51 / 2.88 | 89.4 | 32769 |
+| Transformer | 52 ± 3 | 74 | 22% ± 16% (3) | 2.76 / 5.81 | 1053.1 | 31694 |
+
+Notes on the columns:
+- Train time includes the cross-validation fits and, for the Transformer, pre-training, on 8 CPU threads.
+- Root-cause accuracy asks whether the "suspected service" at the first alert is the injected
+  target. Chance is 10%, but n = 3 incidents is far too few to support a claim.
+
+## Unseen fault types (packet loss, memory stress)
+
+35 positive windows, 8 incidents. The base rate is 0.078.
+
+| model | AUPRC | AUROC | F1 | incidents warned | false alarms / h |
+|---|---|---|---|---|---|
+| Static SLO-proximity rule | 0.153 | 0.558 | 0.189 | 38% | 8.8 |
+| Isolation Forest | 0.143 ± 0.005 | 0.587 ± 0.004 | 0.166 ± 0.014 | 38% ± 0% | 9.8 ± 1.9 |
+| LSTM | 0.131 ± 0.032 | 0.553 ± 0.023 | 0.000 | 0% | 0.0 |
+| GRU | 0.090 ± 0.021 | 0.491 ± 0.062 | 0.000 | 0% | 0.0 |
+| Transformer | 0.197 ± 0.051 | 0.628 ± 0.040 | 0.054 ± 0.044 | 8% ± 6% | 0.3 ± 0.4 |
+| ablation: no pre-training | 0.137 ± 0.038 | 0.562 ± 0.049 | 0.063 ± 0.055 | 17% ± 16% | 12.0 ± 16.4 |
+| ablation: no call-graph attention | 0.092 ± 0.034 | 0.472 ± 0.048 | 0.000 | 0% | 5.9 ± 8.3 |
+
+**This is a failure, and it should be read as one.** No model generalises well to fault types it
+has never seen:
+- The Transformer has the best ranking (AUPRC 0.197, about 2.5× the base rate), but at its frozen
+  threshold it warns before only 8% of these incidents.
+- The simple SLO-proximity rule warns before 38%, because it does not depend on learned patterns.
+- The Transformer's time-to-failure error is worse than the naive baseline here: 88 ± 10 s
+  against 70 s.
+
+## Serving
+
+Measured against the live Docker container on this laptop (`results/latency.json`, n = 300 after
+a 20-request warm-up, client on the same machine):
+
+| path | p50 (ms) | p95 (ms) | p99 (ms) |
+|---|---|---|---|
+| model inference inside the container | 3.77 | 9.26 | 21.60 |
+| `POST /predict` round trip (18 windows × 10 services × 12 features as JSON) | 54.36 | 62.84 | 75.21 |
+| `GET /predict` (latest live prediction, what the dashboards poll) | 3.22 | 5.65 | 7.46 |
+
+Most of the POST time is JSON encoding and Docker Desktop's network path on Windows, not the model.
+
+## Live demo
+
+`make demo` injects a ramping network delay into productcatalogservice (a fault type seen in
+training) while the deployed model scores live traffic. Two real runs (`results/demo/20261217-000116.json`,
+`results/demo/20261217-001034.json`):
+
+| run | first SLO breach (window) | sustained alert lead | confident alert lead (p ≥ 0.5) |
+|---|---|---|---|
+| 1 | 1797446130 | 120 s | 60 s |
+| 2 | 1797446680 | 70 s | 60 s |
+
+Sustained means the alert stayed on without a gap until the breach. In run 1 the alert also
+flickered on and off earlier, at probabilities just above the low threshold. The first version of
+the demo script counted that flicker, plus one window from before the fault was applied, as a
+210 s lead. That was wrong, and the script was fixed before these numbers were written down
+(the summary is recomputed from the unchanged timeline). Two runs of one familiar fault type are a
+demonstration, not a measurement: the test-set table above is the measurement.
+
+## Before and after the training fix
+
+The first training protocol (`results/full-v1/`) had a real flaw:
+- It early-stopped on a single validation split that held only a few incidents, with a 3.1% positive rate.
+- So the neural models were effectively kept at their first epoch.
+
+Protocol v2 (cross-validated epochs and thresholds, signal-free labels dropped from the training
+loss, light augmentation) was designed without looking at test numbers. Seen-fault test results:
+
+| model | AUPRC v1 → v2 | F1 v1 → v2 | false alarms / h v1 → v2 |
+|---|---|---|---|
+| Transformer | 0.480 → 0.569 | 0.447 → 0.540 | 10.0 → 6.5 |
+| no pre-training | 0.385 → 0.579 | 0.341 → 0.485 | see tables |
+| no call-graph attention | 0.452 → 0.488 | 0.375 → 0.352 | see tables |
+| LSTM | 0.371 → 0.429 | 0.418 → 0.231 | 9.0 → 2.0 |
+| GRU | 0.324 → 0.337 | 0.306 → 0.131 | 15.6 → 1.0 |
+
+Not everything improved:
+- The Transformer's AUROC fell from 0.806 to 0.777.
+- LSTM and GRU rank better (higher AUPRC), but their cross-validated thresholds are conservative
+  on the test period, so their F1 and incident recall dropped.
+
+Picking thresholds on test would hide this, so they were left as chosen.
+
+## Honest reading
+
+1. **The call-graph Transformer is the best model on seen fault types.** Its AUPRC is 0.569 against
+   0.434 for the best classical baseline (Isolation Forest) and 0.349 for a static SLO rule, with
+   the best F1 (0.540) and fewer false alarms than every baseline that warns as often.
+2. **Pre-training did not measurably help on seen faults.** The no-pre-training ablation scored
+   0.579 ± 0.039 against 0.569 ± 0.058, a statistical tie. It may help a little on unseen faults
+   (0.197 vs 0.137 AUPRC), but with 8 incidents and 3 seeds that is a hint, not a result.
+   - Why: masked reconstruction on 5.4 h (train+val) of mostly normal traffic teaches the model what normal
+     looks like. The supervised task has enough labels (127 positive windows) to learn that too.
+3. **Call-graph attention helped.** Removing it dropped AUPRC on both test sets (0.569 → 0.488 seen,
+   0.197 → 0.092 unseen). On the seen set the gap is about 1.4 seed standard deviations: consistent,
+   but not conclusive.
+4. **Some failures cannot be predicted from traces.**
+   - Pod failure reaches the first breach in a median of 6 s (dataset report), so there is no
+     precursor to see.
+   - Memory pressure is invisible in latency until the process is killed.
+   - Both need metrics (memory, restarts), not only traces.
+5. **The test set is small.** There are 4 incidents in the seen-fault test period and 8 in the
+   unseen one.
+   - Incident-level numbers move in 25% / 12.5% steps.
+   - The false-alarm rate is measured over only 0.66 h.
+   - Treat differences smaller than about one standard deviation as noise.
+6. **Scope.** This is one demo app on one laptop under synthetic load. The model (31,694 parameters)
+   learns this system's patterns. It is not a general-purpose failure predictor and would need
+   retraining for another system.
+
+Mitigations shown on the dashboards are **suggestions only**. They are heuristics for a human,
+are never executed automatically, and were never tested to prevent failures.
+
+## Resume bullets (measured numbers only)
+
+- Built an end-to-end microservice failure-prediction pipeline (kind + Online Boutique →
+  OpenTelemetry → Kafka → 10 s trace windows). Collected 8.0 h of traces with 51 Chaos Mesh fault
+  episodes and 40 labelled SLO incidents, using time-based splits and a held-out set of unseen fault types.
+- Designed a call-graph-masked Transformer (31.7k parameters, masked-reconstruction pre-training)
+  that reached test AUPRC 0.569 ± 0.058 vs 0.434 for Isolation Forest and 0.349 for a static SLO rule
+  (3 seeds). It warned before 67% of incidents with a 60 s median lead, and ablations quantified the
+  value of call-graph attention.
+- Found and fixed a training-protocol flaw (early stopping on a tiny validation split kept models
+  at their first epoch) with forward-chaining cross-validation. Transformer test AUPRC went from
+  0.480 to 0.569 and false alarms from 10.0 to 6.5 per hour, without tuning on test data.
+- Served the model live with FastAPI reading Kafka (3.8 ms p50 model inference, 3.2 ms p50 for the
+  latest prediction), with Prometheus/Grafana and a React dashboard. In 2 live fault-injection demos the
+  alert held 120 s and 70 s before the SLO breach, and a train/serve skew test checks that live and
+  offline scores agree within 1e-4.

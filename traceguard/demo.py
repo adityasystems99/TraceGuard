@@ -34,6 +34,39 @@ def wait_ready(api: str, timeout_s: int = 600) -> dict:
     raise SystemExit("API never produced a prediction; is `make up` finished and traffic flowing?")
 
 
+def summarize(timeline: list[dict], fault_start: float | None, window_s: int = 10) -> dict:
+    """When did TraceGuard warn, relative to the first SLO breach after the fault started?
+
+    Only windows that end after the fault started count (an alert on pre-fault traffic is not
+    a warning about this fault). Three answers, from most to least generous:
+      first_alert: any alerting window before the breach (can be a one-window flicker);
+      sustained:   the start of the alert run that stays on, without a gap, until the breach;
+      confident:   the first window with probability >= 0.5.
+    """
+    if fault_start is None:
+        return {}
+    tl = sorted((p for p in timeline if p["window_start"] + window_s > fault_start),
+                key=lambda p: p["window_start"])
+    breach = next((p["window_start"] for p in tl if p["slo_breach_now"]), None)
+    out: dict = {"first_breach_window": breach}
+    if breach is None:
+        return out
+    before = [p for p in tl if p["window_start"] < breach]
+    first = next((p["window_start"] for p in before if p["alert"]), None)
+    sustained = None
+    for p in reversed(before):  # walk back from the breach while the alert stays on
+        if not p["alert"]:
+            break
+        sustained = p["window_start"]
+    confident = next((p["window_start"] for p in before if p["failure_probability"] >= 0.5),
+                     None)
+    for name, w in (("first_alert", first), ("sustained_alert", sustained),
+                    ("confident_alert", confident)):
+        out[f"{name}_window"] = w
+        out[f"{name}_lead_s"] = breach - w if w is not None else None
+    return out
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--api", default="http://localhost:8000")
@@ -85,10 +118,11 @@ def main() -> None:
                 seen.add(w)
                 timeline.append(pred)
                 tag = []
-                if pred["alert"] and first_alert is None and fault_start:
+                after_start = fault_start is not None and w + 10 > fault_start
+                if pred["alert"] and first_alert is None and after_start:
                     first_alert = w
                     tag.append("FIRST ALERT")
-                if pred["slo_breach_now"] and first_breach is None and fault_start:
+                if pred["slo_breach_now"] and first_breach is None and after_start:
                     first_breach = w
                     tag.append("FIRST SLO BREACH")
                 print(f"  window {w}  p(fail)={pred['failure_probability']:.2f} "
@@ -100,20 +134,19 @@ def main() -> None:
         cleanup_all()
 
     summary = {"fault": a.fault, "target": a.target, "fault_start": fault_start,
-               "fault_end": fault_end, "first_alert_window": first_alert,
-               "first_breach_window": first_breach}
-    if first_alert and first_breach:
-        summary["warning_lead_s"] = first_breach - first_alert
+               "fault_end": fault_end, **summarize(timeline, fault_start)}
     (out_dir / f"{stamp}.json").write_text(json.dumps(
         {"summary": summary, "timeline": timeline}, indent=2), encoding="utf-8")
     print("\n=== demo summary ===")
     print(json.dumps(summary, indent=2))
-    if first_alert and first_breach and first_alert < first_breach:
-        print(f"TraceGuard alerted {first_breach - first_alert} s BEFORE the SLO breach.")
-    elif first_breach is None:
+    lead = summary.get("sustained_alert_lead_s")
+    if summary.get("first_breach_window") is None:
         print("The SLO was not breached during this run.")
+    elif lead:
+        print(f"TraceGuard's alert was on continuously for {lead} s before the SLO breach "
+              f"(confident p>=0.5: {summary.get('confident_alert_lead_s')} s before).")
     else:
-        print("No early warning this time (alert came at or after the breach).")
+        print("No early warning this time (no alert held until the breach).")
 
 
 if __name__ == "__main__":

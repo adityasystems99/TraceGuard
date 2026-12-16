@@ -175,3 +175,17 @@ A synthetic sanity test also showed batch 64 / lr 1e-3 learned an easy rule far 
   a learnability sanity check, and an end-to-end integration test (collector-format windows →
   dataset → CV training → bundle → live Predictor → FastAPI) asserting the live probability for a
   window equals the offline score (no train/serve skew).
+
+## 2026-12-17 — Serving bundle committed; alert display relative to the threshold
+- `deploy/model/bundle.pt` (141 KiB: weights, scaler, call graph, threshold) is committed so a
+  clean clone can `make up` without training first. It contains no data and no secrets.
+  `models/` (all checkpoints) stays ignored. It is the Transformer seed with the best
+  *cross-validation* AUPRC (seed 2), not the best test seed, so test data never picked it.
+- The cross-validated threshold of that seed is 0.0057: the model's raw probabilities are
+  small except near failures. Grafana's stat panel now shows risk as a multiple of the alert
+  threshold (orange at 0.5×, red at 1×), the probability chart uses a log scale, and the web
+  live view prints 2 significant digits. This keeps the colours correct after any retrain.
+- `make demo` used to report "first alert" counting a window that ended before the fault was
+  applied, and a one-window flicker. The summary now counts only windows that end after the
+  fault starts and reports three leads: first alert, sustained alert (on without a gap until
+  the breach) and confident alert (p ≥ 0.5). RESULTS.md quotes the sustained and confident ones.

@@ -30,8 +30,10 @@ def stat(pid, title, expr, x, w, unit="none", steps=None, mappings=None, decimal
 
 
 def series(pid, title, targets, x, y, w, h, unit="none", step=False, overrides=None,
-           description=""):
+           description="", log=False):
     custom = {"lineWidth": 2, "fillOpacity": 10, "showPoints": "never", "spanNulls": True}
+    if log:
+        custom["scaleDistribution"] = {"type": "log", "log": 10}
     if step:
         custom["lineInterpolation"] = "stepAfter"
     return {"id": pid, "type": "timeseries", "title": title, "description": description,
@@ -63,10 +65,12 @@ ok_breach = [{"type": "value", "options": {
     "1": {"text": "SLO BREACHED", "color": "red", "index": 1}}}]
 
 panels = [
-    stat(1, "Failure probability (next 60 s)", "traceguard_failure_probability", 0, 6,
-         unit="percentunit", decimals=0,
-         steps=[{"color": "green", "value": None}, {"color": "orange", "value": 0.3},
-                {"color": "red", "value": 0.6}]),
+    # Risk relative to the alert threshold, so the colours stay right after any retrain
+    # (the threshold is chosen on cross-validation and can be far from 0.5).
+    stat(1, "Failure risk (x alert threshold)",
+         "traceguard_failure_probability / traceguard_alert_threshold", 0, 6, decimals=1,
+         steps=[{"color": "green", "value": None}, {"color": "orange", "value": 0.5},
+                {"color": "red", "value": 1}]),
     stat(2, "TraceGuard alert", "traceguard_alert", 6, 4, mappings=ok_alert),
     stat(3, "Frontend SLO", "traceguard_slo_breach", 10, 4, mappings=ok_breach),
     stat(4, "Frontend p99", "traceguard_frontend_p99_ms", 14, 4, unit="ms"),
@@ -81,7 +85,9 @@ panels = [
     series(8, "Failure probability vs alert threshold", [
         target("traceguard_failure_probability", "failure probability", "A"),
         target("traceguard_alert_threshold", "alert threshold", "B")], 12, 5, 12, 8,
-        unit="percentunit", overrides=[dashed("alert threshold", "red")]),
+        unit="percentunit", log=True, overrides=[dashed("alert threshold", "red")],
+        description="Log scale: the model's raw probabilities are small; what matters is "
+                    "crossing the dashed threshold."),
     series(9, "Frontend p99 latency vs SLO", [
         target("traceguard_frontend_p99_ms", "frontend p99", "A"),
         target("traceguard_slo_p99_ms", "SLO", "B")], 0, 13, 12, 8, unit="ms",

@@ -62,9 +62,32 @@ function Overview({ data }: { data: Recorded }) {
           </tbody>
         </table>
       </Card>
+      {data.demos.runs.length > 0 && (
+        <Card title="Live demo runs (make demo)" note="A ramping fault injected into the running system while the deployed model scored live traffic. Sustained = the alert stayed on without a gap until the breach; confident = probability of at least 50%.">
+          <table>
+            <thead><tr><th>fault → target</th><th>first SLO breach</th><th>sustained alert lead</th><th>confident alert lead</th></tr></thead>
+            <tbody>
+              {data.demos.runs.map((r, i) => {
+                const m = r.summary as Record<string, number | string | null>;
+                const lead = (k: string) => (typeof m[k] === "number" ? `${m[k]} s before` : "none");
+                return (
+                  <tr key={i}>
+                    <td>{String(m.fault)} → {String(m.target)}</td>
+                    <td>{typeof m.first_breach_window === "number" ? new Date(m.first_breach_window * 1000).toLocaleString() : "no breach"}</td>
+                    <td>{lead("sustained_alert_lead_s")}</td>
+                    <td>{lead("confident_alert_lead_s")}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </Card>
+      )}
       {(
         <Card title="Honest caveats">
           <ul>
+            <li>Small test set: 4 SLO incidents in the seen-fault test period and 8 in the unseen one, so per-incident percentages move in big steps.</li>
+            <li>Fault types never seen in training (packet loss, memory pressure) are mostly missed by every model.</li>
             <li>Mitigations shown in the live view are suggestions for a human, not automatic actions, and were not tested to prevent failures.</li>
             <li>One cluster, one app, one load pattern: results may not transfer to other systems without retraining.</li>
           </ul>

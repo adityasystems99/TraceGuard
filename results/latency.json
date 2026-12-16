@@ -1,0 +1,28 @@
+{
+  "api": "http://localhost:8000",
+  "model": "transformer_s2 (full run)",
+  "lookback_windows": 18,
+  "measured_at": "2026-12-17T00:00:47+0530",
+  "host": "Windows AMD64, client on the same machine",
+  "post_predict_roundtrip": {
+    "n": 300,
+    "p50_ms": 54.363,
+    "p95_ms": 62.837,
+    "p99_ms": 75.206,
+    "mean_ms": 55.301
+  },
+  "model_inference_in_container": {
+    "n": 300,
+    "p50_ms": 3.77,
+    "p95_ms": 9.259,
+    "p99_ms": 21.596,
+    "mean_ms": 4.733
+  },
+  "get_predict_roundtrip": {
+    "n": 300,
+    "p50_ms": 3.218,
+    "p95_ms": 5.652,
+    "p99_ms": 7.462,
+    "mean_ms": 3.432
+  }
+}

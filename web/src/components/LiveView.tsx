@@ -4,6 +4,7 @@ import { defaultApiUrl, fetchHealth, fetchPrediction } from "../data";
 import type { LivePrediction } from "../types";
 import { CRITICAL, SERIES, TEXT2, fmtTime } from "../theme";
 import { Card, StatTile } from "./common";
+import { fmtProb } from "../format";
 
 export function LiveView() {
   const [api, setApi] = useState(defaultApiUrl());
@@ -66,21 +67,21 @@ export function LiveView() {
       {latest && (
         <>
           <div className="tiles">
-            <StatTile label={`failure probability (next ${latest.horizon_s} s)`} value={`${(latest.failure_probability * 100).toFixed(0)}%`} sub={`alert threshold ${(latest.threshold * 100).toFixed(0)}%`} />
+            <StatTile label={`failure probability (next ${latest.horizon_s} s)`} value={fmtProb(latest.failure_probability)} sub={`alert threshold ${fmtProb(latest.threshold)} · ${(latest.failure_probability / latest.threshold).toFixed(1)}× threshold`} />
             <StatTile label="TraceGuard alert" value={latest.alert ? "ALERT" : "OK"} sub={latest.estimated_seconds_to_failure != null ? `est. ~${latest.estimated_seconds_to_failure.toFixed(0)} s to failure` : undefined} />
             <StatTile label="frontend SLO now" value={latest.slo_breach_now ? "BREACHED" : "within SLO"} sub={`p99 ${latest.frontend_p99_ms.toFixed(0)} ms Â· ${latest.frontend_rps.toFixed(1)} req/s`} />
             <StatTile label="inference time" value={`${(latest.inference_seconds * 1000).toFixed(1)} ms`} sub={`window ${fmtTime(latest.window_start)}`} />
           </div>
-          <Card title="Failure probability (live)">
+          <Card title="Failure probability (live, log scale)" note="The raw probabilities are small; what matters is crossing the dashed alert threshold, which was chosen by cross-validation.">
             <ResponsiveContainer width="100%" height={220}>
-              <LineChart data={history.map((h) => ({ t: h.window_start, p: h.failure_probability, breach: h.slo_breach_now ? 1 : 0 }))}>
+              <LineChart data={history.map((h) => ({ t: h.window_start, p: Math.max(1e-4, h.failure_probability), breach: h.slo_breach_now ? 1 : null }))}>
                 <CartesianGrid stroke="#eee" vertical={false} />
                 <XAxis dataKey="t" type="number" domain={["dataMin", "dataMax"]} tickFormatter={fmtTime} stroke={TEXT2} fontSize={11} minTickGap={40} />
-                <YAxis domain={[0, 1]} stroke={TEXT2} fontSize={11} />
+                <YAxis scale="log" domain={[1e-4, 1]} allowDataOverflow tickFormatter={(v: number) => fmtProb(v)} stroke={TEXT2} fontSize={11} width={56} />
                 <Tooltip labelFormatter={(t) => fmtTime(Number(t))} />
                 <ReferenceLine y={latest.threshold} stroke={CRITICAL} strokeDasharray="6 4" />
                 <Line dataKey="p" name="failure probability" stroke={SERIES[0]} dot={false} strokeWidth={2} isAnimationActive={false} />
-                <Line dataKey="breach" name="SLO breach (1 = yes)" stroke={CRITICAL} dot={false} strokeWidth={1.5} type="stepAfter" isAnimationActive={false} />
+                <Line dataKey="breach" name="SLO breached (at 100%)" stroke={CRITICAL} dot={false} strokeWidth={3} type="stepAfter" isAnimationActive={false} />
               </LineChart>
             </ResponsiveContainer>
           </Card>
