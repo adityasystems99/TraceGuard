@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, ErrorBar, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { Recorded } from "../types";
 import { MODEL_LABELS, SERIES, TEXT2 } from "../theme";
-import { Card, fmtStat, isStat, numFmt, legendText } from "./common";
+import { Card } from "./common";
+import { fmtStat, isStat, numFmt, legendText } from "../format";
 
 const SPLITS = { test: "Test (seen fault types)", test_unseen: "Test (unseen fault types)", val: "Validation" } as const;
 type SplitKey = keyof typeof SPLITS;

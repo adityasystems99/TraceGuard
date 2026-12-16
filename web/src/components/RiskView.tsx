@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { Recorded } from "../types";
 import { CRITICAL, FAULT_COLORS, TEXT2, WARNING, fmtTime } from "../theme";
-import { Card, numFmt } from "./common";
+import { Card } from "./common";
+import { numFmt } from "../format";
 
 // Sequential single-hue ramp (light -> dark blue) for the heatmap.
 const RAMP = ["#f4f8fe", "#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"];

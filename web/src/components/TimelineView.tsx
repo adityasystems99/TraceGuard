@@ -5,7 +5,8 @@ import {
 } from "recharts";
 import type { Recorded } from "../types";
 import { CRITICAL, FAULT_COLORS, MODEL_LABELS, MODEL_ORDER, TEXT2, fmtTime, modelColor } from "../theme";
-import { Card, numFmt, legendText } from "./common";
+import { Card } from "./common";
+import { numFmt, legendText } from "../format";
 
 /** Runs of consecutive true values -> [startIndex, endIndex] pairs. */
 function runs(mask: boolean[]): [number, number][] {
