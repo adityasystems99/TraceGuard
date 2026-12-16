@@ -1,19 +1,14 @@
 # TraceGuard — Plan
 
 ## STATUS
-- **Current phase:** 2.4 full collection RUNNING (restart #3), plus non-blocking work (Vercel dashboard, docs)
-- **Full collection:** restarted 2026-12-16 ≈09:00, **expected finish ≈17:05** (8 h + wind-down).
-  Log: `logs/full-collection.log`; data: `data/full/`. The run at 06:05 was lost to Modern Standby
-  (the display timed out → standby, 960/1023 empty windows); see DECISIONS. Now `keep_awake` also holds
-  the display on, and `scripts/keep_awake.py` runs alongside (log `logs/keep-awake.log`).
-- **Last completed:** 7.1–7.3 web dashboard (builds; every tab rendered and checked in headless Edge with
-  the short-run export).
-- **Phase 7 done:** live mode verified against the local API (Kafka → windows → model → `/predict`, `/health`, `/metrics`; CORS OK) using a temporary short-run bundle that is not committed or reported. `scripts/export_bundle.py` (best seed by **val** PR-AUC) is ready for the full run.
-- **After the full run finishes:** `make dataset report RUN=full` → `make train RUN=full` (3 seeds) →
-  `make results RUN=full` → export serving bundle → rebuild API image → `make demo` → re-export the
-  dashboard data (`--run full`) → fill RESULTS.md/README.
-- **Blockers:** none. **Owner: please keep the lid open and the laptop plugged in until ≈17:05**
-  (closing the lid suspends the machine; suspends are now masked out of the dataset but lose data).
+- **Current phase:** 4 — full training RUNNING in the background (`logs/train-full.log`; 8 models × 3 seeds)
+- **Last completed:** 2.4 full collection — 8.02 h, 51 episodes, all 5 fault types, 0 suspends, 226 late
+  spans (of millions). Dataset + report rebuilt for `full` (`results/full/dataset_report.md`): 2886 windows,
+  40 incidents; split changed to 0.50/0.20/0.30 before training because val held only 2 incidents
+  (test period unchanged; see DECISIONS). Phase 7 (web dashboard) done earlier.
+- **Next:** `make results RUN=full` → `scripts/export_bundle.py --run full` → rebuild API image → live check +
+  latency (5.2) → `make demo` (5.4) → re-export dashboard data → RESULTS.md / README results → final checks.
+- **Blockers:** none. Keep the laptop plugged in with the lid open while training runs.
 - **Note:** the original brief file was empty. docs/BRIEF.md is rebuilt from the kickoff instructions.
 
 ---
@@ -34,7 +29,7 @@
 - [x] 2.1 Kafka consumer → 10 s window aggregates per service and per call edge → Parquet — *done when* 2 minutes of running gives ≥10 windows (12 was impossible: startup + 20 s lateness; got 10 contiguous windows, 7 services, 14 edges) with non-zero counts for ≥5 services.
 - [x] 2.2 Fault injector (ramping faults, ground-truth JSONL log, cleanup on exit) — *done when* each fault type, injected once, visibly changes frontend latency/errors in the aggregates, and its log entry has start/end times.
 - [x] 2.3 Collection orchestrator (consumer + schedule of normal periods and faults) — *done when* a SHORT run (≈30 min) finishes and produces windows + a fault log. ✔ 6 episodes, all 5 types.
-- [ ] 2.4 FULL collection run in the background (log to `logs/`) — *done when* ≥6 h of windows exist and include every fault type.
+- [x] 2.4 FULL collection run in the background (log to `logs/`) — *done when* ≥6 h of windows exist and include every fault type.
 
 ## Phase 3 — Dataset
 - [x] 3.1 Feature tensor `[time, service, feature]` + call-graph adjacency from spans — *done when* shapes are checked by a unit test.

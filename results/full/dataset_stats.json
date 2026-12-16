@@ -1,0 +1,106 @@
+{
+  "windows": 2886,
+  "hours": 8.016666666666667,
+  "present_fraction": 1.0,
+  "failing_windows": 376,
+  "incidents": 40,
+  "raw_breach_windows": 396,
+  "episodes": 51,
+  "slo": {
+    "p99_ms": 1200.0,
+    "error_rate": 0.05,
+    "min_count": 32.400001525878906,
+    "normal_median_p99_ms": 192.22140502929688,
+    "normal_median_count": 81.0
+  },
+  "lookback_s": 180,
+  "horizon_s": 60,
+  "splits": {
+    "train": {
+      "samples": 1212,
+      "positives": 111,
+      "negatives": 1101,
+      "positive_rate": 0.09158415841584158,
+      "hours_span": 3.8944444444444444
+    },
+    "val": {
+      "samples": 519,
+      "positives": 16,
+      "negatives": 503,
+      "positive_rate": 0.030828516377649325,
+      "hours_span": 1.5361111111111112
+    },
+    "test": {
+      "samples": 239,
+      "positives": 24,
+      "negatives": 215,
+      "positive_rate": 0.100418410041841,
+      "hours_span": 2.388888888888889
+    },
+    "test_unseen": {
+      "samples": 451,
+      "positives": 35,
+      "negatives": 416,
+      "positive_rate": 0.07760532150776053,
+      "hours_span": 1.9666666666666666
+    }
+  },
+  "per_fault": [
+    {
+      "fault": "cpu-stress",
+      "episodes": 8,
+      "with_incident": 2,
+      "median_s_to_first_breach": 120.8853588104248
+    },
+    {
+      "fault": "mem-stress",
+      "episodes": 6,
+      "with_incident": 4,
+      "median_s_to_first_breach": 109.58971464633942
+    },
+    {
+      "fault": "net-delay",
+      "episodes": 16,
+      "with_incident": 11,
+      "median_s_to_first_breach": 213.847962141037
+    },
+    {
+      "fault": "net-loss",
+      "episodes": 3,
+      "with_incident": 2,
+      "median_s_to_first_breach": 98.35573244094849
+    },
+    {
+      "fault": "pod-failure",
+      "episodes": 18,
+      "with_incident": 11,
+      "median_s_to_first_breach": 6.131731033325195
+    }
+  ],
+  "incidents_by_cause": {
+    "none (no fault active)": 2,
+    "net-delay": 14,
+    "pod-failure": 11,
+    "cpu-stress": 4,
+    "net-loss": 2,
+    "mem-stress": 7
+  },
+  "split_time_ranges": {
+    "train": {
+      "start": 1797391630,
+      "end": 1797405820
+    },
+    "val": {
+      "start": 1797406060,
+      "end": 1797411590
+    },
+    "test": {
+      "start": 1797411830,
+      "end": 1797420490
+    }
+  },
+  "split_gaps_s": {
+    "train->val": 240,
+    "val->test": 240
+  }
+}

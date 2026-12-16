@@ -40,7 +40,7 @@ class DatasetConfig:
     horizon: int = 6              # predict failure within the next H windows (1 minute)
     min_incident_windows: int = 2  # a breach must last >= 20 s to count as an incident
     recovery_s: int = 180         # windows this long after a fault ends still belong to it
-    split_fractions: tuple = (0.55, 0.15, 0.30)  # train / val / test, by time
+    split_fractions: tuple = (0.50, 0.20, 0.30)  # train / val / test, by time (see DECISIONS)
     # SLO thresholds; None = derived from normal training windows (see derive_slo)
     slo_p99_ms: float | None = None
     slo_error_rate: float = 0.05
@@ -324,7 +324,7 @@ def main() -> None:
     p.add_argument("--slo-p99-ms", type=float, default=None)
     p.add_argument("--lookback", type=int, default=DatasetConfig.lookback)
     p.add_argument("--splits", type=float, nargs=3, default=None,
-                   help="train/val/test time fractions (default 0.55 0.15 0.30)")
+                   help="train/val/test time fractions (default 0.50 0.20 0.30)")
     a = p.parse_args()
     run_dir = Path("data") / a.run
     meta_path = run_dir / "meta.json"

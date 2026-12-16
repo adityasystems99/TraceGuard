@@ -241,13 +241,17 @@ def main() -> None:
     p.add_argument("--epochs", type=int, default=60)
     p.add_argument("--pre-epochs", type=int, default=40)
     p.add_argument("--threads", type=int, default=8)
+    p.add_argument("--tag", default="",
+                   help="output-dir suffix: 'smoke' -> results/<run>-smoke (same data)")
     a = p.parse_args()
     torch.set_num_threads(a.threads)
     run_dir = Path("data") / a.run
     ds = load(run_dir)
     names = MODELS if a.models == ["all"] else a.models
-    res_dir, score_dir, model_dir = (Path("results") / a.run, run_dir / "scores",
-                                     Path("models") / a.run)
+    out = f"{a.run}-{a.tag}" if a.tag else a.run
+    suffix = f"-{a.tag}" if a.tag else ""
+    res_dir, score_dir, model_dir = (Path("results") / out, run_dir / f"scores{suffix}",
+                                     Path("models") / out)
     for d in (res_dir, score_dir, model_dir):
         d.mkdir(parents=True, exist_ok=True)
     deterministic = {"slo_rule", "zscore_rule"}

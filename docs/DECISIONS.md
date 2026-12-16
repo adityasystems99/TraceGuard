@@ -143,3 +143,10 @@ Vercel hosts static sites well but can't reach a laptop's Kafka. So the dashboar
 (each file carries `provenance: {kind: "recorded", run, source, exported_at}`, shown as a badge;
 a `short` run is flagged as a smoke test). Live mode is opt-in: it polls the API's `/predict` and
 `/health` from `VITE_API_URL` or a URL typed into the page. No numbers are typed into the frontend.
+
+## 2026-12-16 — Split fractions 0.55/0.15/0.30 → 0.50/0.20/0.30 (before any training)
+With the default split, the full run's validation period (55–70% of the run) happened to contain
+only 2 SLO incidents (6 positive samples), too few to pick an alert threshold or early-stop on.
+Checked using **label counts only** (no model had been trained on the full run): 0.50/0.20/0.30
+gives train 21 / val 5 / test 14 incidents. The test period is unchanged (still the last 30%, where
+the unseen fault types live), so this cannot tune anything toward the test set.
