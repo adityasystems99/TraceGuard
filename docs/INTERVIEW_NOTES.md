@@ -188,3 +188,12 @@ manifests render. Nothing in CI needs a cluster, so it is fast and deterministic
 **Fault injection with Chaos Mesh.** A Kubernetes-native chaos tool: you apply a custom resource
 (`NetworkChaos`, `StressChaos`, `PodChaos`) and its daemon applies `tc` netem rules or stress
 processes inside the target pods. Every stage is logged with timestamps as ground truth.
+
+**Static web dashboard with recorded data.** Vercel serves static files; it cannot reach Kafka on
+a laptop. So a script exports the real result files into JSON, and the React app only draws what
+is in that JSON, each file tagged with its source run. Live mode is a separate tab that polls the
+API directly when one is reachable.
+
+**Laptop sleep is a data-quality bug.** When the machine sleeps, the cluster sleeps too, and the
+empty windows would look exactly like a traffic outage. Recorded suspend periods are therefore
+masked as missing data before labelling, so a sleep can never become a fake incident.

@@ -243,9 +243,23 @@ def apply_scaler(Z: np.ndarray, med: np.ndarray, scale: np.ndarray) -> np.ndarra
 
 
 # ---------------------------------------------------------------- main build
-def build(run_dir: Path, cfg: DatasetConfig, seen: list[str], unseen: list[str]) -> dict:
+def mask_suspends(times: np.ndarray, present: np.ndarray, suspends: list[dict],
+                  settle_s: float = 60.0) -> np.ndarray:
+    """Mark windows during a laptop suspend (plus settle_s after resume) as missing.
+    While the machine sleeps the cluster sleeps too: the empty windows would otherwise
+    look like a traffic collapse and become fake incidents."""
+    present = present.copy()
+    for s in suspends:
+        lo, hi = s["at"] - 10, s["at"] + s["lost_s"] + settle_s  # "at" = sleep began
+        present[(times >= lo) & (times <= hi)] = False
+    return present
+
+
+def build(run_dir: Path, cfg: DatasetConfig, seen: list[str], unseen: list[str],
+          suspends: list[dict] | None = None) -> dict:
     df = load_windows(run_dir)
     times, X, present, edge_counts = build_tensor(df, cfg.window_s)
+    present = mask_suspends(times, present, suspends or [])
     episodes = episodes_from_log(load_fault_log(run_dir / "faults.jsonl"))
     ep_idx, ftype = annotate_faults(times, episodes, cfg.recovery_s, cfg.window_s)
     T = len(times)
@@ -319,7 +333,7 @@ def main() -> None:
     cfg = DatasetConfig(horizon=a.horizon, slo_p99_ms=a.slo_p99_ms, lookback=a.lookback)
     if a.splits:
         cfg.split_fractions = tuple(a.splits)
-    ds = build(run_dir, cfg, meta["seen"], meta["unseen"])
+    ds = build(run_dir, cfg, meta["seen"], meta["unseen"], meta.get("suspends"))
     save(ds, run_dir)
     print("SLO:", ds["slo"])
     for k, m in ds["masks"].items():

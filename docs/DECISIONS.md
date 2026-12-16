@@ -125,3 +125,21 @@ orchestrator saw 8 h of wall time gone and stopped with 0 episodes. Fix: the orc
 needed), and a suspend-aware clock detects time jumps, logs them, and leaves them out of the run
 time (recorded in meta.json as `suspends`). Restarted at 06:05 on 2026-12-16. Closing the lid
 still suspends; the windows lost during a suspend are simply missing (marked not present).
+
+## 2026-12-16 — Second full run also lost to sleep: Modern Standby needs the display flag
+The 06:05 run suspended twice (1 h and 1.6 h) during its first episode. This laptop supports only
+Modern Standby (S0 low-power idle, checked with `powercfg /a`), which goes to standby when the
+display times out, and `ES_SYSTEM_REQUIRED` alone does not stop that. The cluster sleeps too, so
+960 of 1023 windows were empty and would have looked like a traffic collapse. Decisions:
+(1) `keep_awake()` now also sets `ES_DISPLAY_REQUIRED`, and `scripts/keep_awake.py` can hold the
+machine awake for any long job; (2) the dataset builder masks every recorded suspend (plus 60 s to
+settle) as missing data (`mask_suspends`, unit-tested), so a suspend can never create fake
+incidents; (3) the run was discarded (kept as `data/full-failed-sleep2/`, not used) and restarted
+at ≈09:00. Closing the lid still sleeps the machine; that needs the owner.
+
+## 2026-12-16 — Web dashboard: static site + recorded-run JSON, live mode optional
+Vercel hosts static sites well but can't reach a laptop's Kafka. So the dashboard is a static Vite
++ React app that reads JSON exported by `scripts/export_dashboard_data.py` from real result files
+(each file carries `provenance: {kind: "recorded", run, source, exported_at}`, shown as a badge;
+a `short` run is flagged as a smoke test). Live mode is opt-in: it polls the API's `/predict` and
+`/health` from `VITE_API_URL` or a URL typed into the page. No numbers are typed into the frontend.

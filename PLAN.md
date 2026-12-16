@@ -1,18 +1,19 @@
 # TraceGuard — Plan
 
 ## STATUS
-- **Current phase:** 2.4 full collection RUNNING in the background, plus non-blocking work (metrics, Vercel dashboard, docs)
-- **Full collection:** started 2026-12-16 06:05, **expected finish ≈ 14:08** (8 h + wind-down). Log:
-  `logs/full-collection.log`; data: `data/full/`. The first attempt (2026-12-15 22:00) was lost to
-  laptop sleep. The orchestrator now keeps Windows awake and leaves any suspend out of the run time.
-- **Last completed:** 2.3 short run (30 min + mem-stress top-up: 6 episodes, all 5 fault types); end-to-end
-  pipeline verified on it (dataset → report → 8 models → results table/plots).
-- **Next tasks (non-blocking):** extra metrics (time-to-failure error, root-cause accuracy, per-model
-  latency) → Vercel dashboard (web/) → export script for recorded-run data → docs.
+- **Current phase:** 2.4 full collection RUNNING (restart #3), plus non-blocking work (Vercel dashboard, docs)
+- **Full collection:** restarted 2026-12-16 ≈09:00, **expected finish ≈17:05** (8 h + wind-down).
+  Log: `logs/full-collection.log`; data: `data/full/`. The run at 06:05 was lost to Modern Standby
+  (the display timed out → standby, 960/1023 empty windows); see DECISIONS. Now `keep_awake` also holds
+  the display on, and `scripts/keep_awake.py` runs alongside (log `logs/keep-awake.log`).
+- **Last completed:** 7.1–7.3 web dashboard (builds; every tab rendered and checked in headless Edge with
+  the short-run export).
+- **Next tasks (non-blocking):** 7.4 live mode check (needs the API running with a bundle → after training).
 - **After the full run finishes:** `make dataset report RUN=full` → `make train RUN=full` (3 seeds) →
-  `make results RUN=full` → export serving bundle → rebuild API image → `make demo` → fill RESULTS.md/README.
-- **Blockers:** none. **Keep the laptop lid open / plugged in until ≈14:08** (closing the lid suspends
-  the run; time lost to a suspend is detected and added on at the end).
+  `make results RUN=full` → export serving bundle → rebuild API image → `make demo` → re-export the
+  dashboard data (`--run full`) → fill RESULTS.md/README.
+- **Blockers:** none. **Owner: please keep the lid open and the laptop plugged in until ≈17:05**
+  (closing the lid suspends the machine; suspends are now masked out of the dataset but lose data).
 - **Note:** the original brief file was empty. docs/BRIEF.md is rebuilt from the kickoff instructions.
 
 ---
@@ -66,8 +67,8 @@
 - [ ] 6.6 Final secret scan + clean-clone check — *done when* no secrets are found and `make up` works from a fresh clone.
 
 ## Phase 7 — Vercel dashboard (web/)
-- [ ] 7.1 Vite + React + TS app with pinned deps (package-lock) and vercel.json — *done when* `npm run build` succeeds.
-- [ ] 7.2 Export script `scripts/export_dashboard_data.py` → `web/public/data/*.json` from real results/runs (labelled "recorded") — *done when* the JSON is generated from results files only.
-- [ ] 7.3 Pages: overview + architecture, per-service risk, fault timeline vs alerts, model comparison, interview notes — *done when* each renders with recorded data in a browser.
+- [x] 7.1 Vite + React + TS app with pinned deps (package-lock) and vercel.json — *done when* `npm run build` succeeds.
+- [x] 7.2 Export script `scripts/export_dashboard_data.py` → `web/public/data/*.json` from real results/runs (labelled "recorded") — *done when* the JSON is generated from results files only.
+- [x] 7.3 Pages: overview + architecture, per-service risk, fault timeline vs alerts, model comparison, interview notes — *done when* each renders with recorded data in a browser.
 - [ ] 7.4 Live mode: `VITE_API_URL` → polls `/predict` + `/health` (CORS enabled on the API) — *done when* it shows live predictions from the local API.
 - [ ] 7.5 Deploy docs (README section) — *done when* the steps to deploy on Vercel are written and the build output is verified locally.

@@ -60,6 +60,23 @@ make results RUN=full      # results table + plots
 make test lint
 ```
 
+### Web dashboard (Vercel)
+`web/` is a static Vite + React app. It shows a **recorded run** (real artifacts exported from
+`results/` and `data/` by a script and labelled "RECORDED RUN" with their source) and an optional
+**live mode** that polls a running TraceGuard API.
+
+```bash
+.venv/Scripts/python scripts/export_dashboard_data.py --run full   # refresh web/public/data/*.json
+cd web && npm ci && npm run dev                                       # http://localhost:5173
+npm run build                                                         # static site in web/dist
+```
+
+Deploy on Vercel: import the repo, set **Root Directory = `web`** (`web/vercel.json` sets the
+Vite build, `npm ci`, output `dist`). Optional env var **`VITE_API_URL`** = the public URL of
+your API for live mode (e.g. a `cloudflared tunnel --url http://localhost:8000` URL; the API
+sends CORS headers, and `TG_CORS_ORIGINS` can restrict them to your Vercel domain). Without it, the
+Live tab has a box to paste an API URL; the recorded tabs need no backend.
+
 ## Results
 See [RESULTS.md](RESULTS.md) for the full tables, plots and an honest discussion.
 

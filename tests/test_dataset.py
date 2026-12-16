@@ -99,3 +99,14 @@ def test_report_split_ranges_detect_overlap():
     bad["val"][40:60] = True
     with pytest.raises(AssertionError):
         split_time_ranges({"times": times, "split_ranges": bad}, 10)
+
+
+def test_mask_suspends_hides_sleep_gap():
+    from traceguard.data.dataset import mask_suspends
+
+    times = np.arange(0, 1000, 10)
+    present = np.ones(len(times), dtype=bool)
+    out = mask_suspends(times, present, [{"at": 200, "lost_s": 300}], settle_s=60)
+    assert out[times < 190].all() and out[times > 560].all()
+    assert not out[(times >= 200) & (times <= 560)].any()
+    assert present.all()  # input untouched

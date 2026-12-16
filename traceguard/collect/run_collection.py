@@ -99,13 +99,14 @@ class RunClock:
 
 
 def keep_awake() -> None:
-    """Ask Windows not to idle-sleep while this process runs (no admin needed).
-    Closing the lid or choosing Sleep still suspends the machine."""
+    """Ask Windows not to sleep while this process runs (no admin needed).
+    Modern Standby (S0ix) laptops enter standby when the display times out, so the
+    display flag is needed too. Closing the lid or choosing Sleep still suspends."""
     if sys.platform == "win32":
         import ctypes
 
-        es_continuous, es_system_required = 0x80000000, 0x00000001
-        ctypes.windll.kernel32.SetThreadExecutionState(es_continuous | es_system_required)
+        es_continuous, es_system, es_display = 0x80000000, 0x00000001, 0x00000002
+        ctypes.windll.kernel32.SetThreadExecutionState(es_continuous | es_system | es_display)
 
 
 def main() -> None:

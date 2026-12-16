@@ -1,35 +1,128 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useEffect, useState } from "react";
+import { loadRecorded } from "./data";
+import type { Recorded } from "./types";
+import { MODEL_LABELS } from "./theme";
+import { Card, Markdown, StatTile, fmtStat } from "./components/common";
+import { TimelineView } from "./components/TimelineView";
+import { RiskView } from "./components/RiskView";
+import { ModelsView } from "./components/ModelsView";
+import { LiveView } from "./components/LiveView";
+import { ArchitectureView } from "./components/ArchitectureView";
 
-function App() {
-  const [count, setCount] = useState(0)
+const TABS = ["Overview", "Fault timeline", "Service risk", "Models", "Live", "Architecture", "Interview notes"] as const;
+type Tab = (typeof TABS)[number];
 
+function Overview({ data }: { data: Recorded }) {
+  const d = data.meta.dataset;
+  const s = data.results.summary;
+  const best = Object.keys(s).reduce((a, b) =>
+    ((s[b].test?.pr_auc as { mean: number } | undefined)?.mean ?? -1) >
+    ((s[a].test?.pr_auc as { mean: number } | undefined)?.mean ?? -1) ? b : a);
+  const tr = s.transformer;
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
+      <Card>
+        <p className="lead">
+          TraceGuard watches distributed traces from a 10-service shop running on Kubernetes and predicts
+          whether the user-facing SLO will break in the next {d.horizon_s} s, so an on-call engineer gets a
+          warning <em>before</em> users feel it. Faults (network delay and loss, CPU and memory stress, pod
+          crashes) are injected on purpose, and every number on this page comes from that recorded run.
         </p>
+      </Card>
+      <div className="tiles">
+        <StatTile label="recorded traffic" value={`${d.hours.toFixed(1)} h`} sub={`${d.windows.toLocaleString()} windows of 10 s`} />
+        <StatTile label="fault episodes" value={String(d.episodes)} sub={`${d.incidents} SLO incidents`} />
+        <StatTile label={`best test AUPRC (${MODEL_LABELS[best]})`} value={fmtStat(s[best].test?.pr_auc, "num", 2)} sub="seen fault types" />
+        {tr && <StatTile label="Transformer AUPRC, unseen fault types" value={fmtStat(tr.test_unseen?.pr_auc, "num", 2)} sub={`incidents warned: ${fmtStat(tr.test_unseen?.incident_recall, "pct")}`} />}
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
+      <Card title="Per-fault summary" note="Time-to-breach = median seconds from fault start to the first SLO breach, for episodes that caused one.">
+        <table>
+          <thead><tr><th>fault type</th><th>role</th><th>episodes</th><th>caused an incident</th><th>median time-to-breach</th></tr></thead>
+          <tbody>
+            {d.per_fault.map((f) => (
+              <tr key={f.fault}>
+                <td>{f.fault}</td>
+                <td>{data.meta.collection.unseen.includes(f.fault) ? "unseen (test only)" : "seen"}</td>
+                <td>{f.episodes}</td>
+                <td>{f.with_incident}</td>
+                <td>{f.median_s_to_first_breach != null ? `${f.median_s_to_first_breach.toFixed(0)} s` : "–"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+      <Card title="Splits" note="Time-based splits with a gap between them so no window's history leaks across. Unseen fault types appear only in the last part of the run and are never used for training or threshold tuning.">
+        <table>
+          <thead><tr><th>split</th><th>samples</th><th>positives</th><th>positive rate</th><th>hours</th></tr></thead>
+          <tbody>
+            {Object.entries(d.splits).map(([k, v]) => (
+              <tr key={k}><td>{k}</td><td>{v.samples}</td><td>{v.positives}</td><td>{v.positive_rate != null ? `${(v.positive_rate * 100).toFixed(1)}%` : "–"}</td><td>{v.hours_span.toFixed(2)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+      {(
+        <Card title="Honest caveats">
+          <ul>
+            <li>Mitigations shown in the live view are suggestions for a human, not automatic actions, and were not tested to prevent failures.</li>
+            <li>One cluster, one app, one load pattern: results may not transfer to other systems without retraining.</li>
+          </ul>
+        </Card>
+      )}
     </>
-  )
+  );
 }
 
-export default App
+export default function App() {
+  const [data, setData] = useState<Recorded | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>(() => (TABS as readonly string[]).includes(location.hash.slice(1).replace(/-/g, " ")) ? (location.hash.slice(1).replace(/-/g, " ") as Tab) : "Overview");
+
+  useEffect(() => {
+    loadRecorded().then(setData).catch((e) => setErr(String(e)));
+  }, []);
+  useEffect(() => {
+    history.replaceState(null, "", `#${tab.replace(/ /g, "-")}`);
+  }, [tab]);
+
+  const prov = data?.results.provenance;
+  const isShort = prov?.run === "short";
+  return (
+    <div className="app">
+      <header>
+        <div>
+          <h1>TraceGuard</h1>
+          <p className="subtitle">Predicting microservice failures from distributed traces, before users notice</p>
+        </div>
+        {prov && tab !== "Live" && (
+          <div className={`badge ${isShort ? "warn" : ""}`} title={`source: ${prov.source}`}>
+            RECORDED RUN · {prov.run}
+            {isShort ? " (smoke test, not final results)" : ""}
+            <small>exported {new Date(prov.exported_at).toLocaleString()}</small>
+          </div>
+        )}
+        {tab === "Live" && <div className="badge live">LIVE MODE</div>}
+      </header>
+      <nav>
+        {TABS.map((t) => (
+          <button key={t} className={t === tab ? "tab active" : "tab"} onClick={() => setTab(t)}>{t}</button>
+        ))}
+      </nav>
+      <main>
+        {err && <Card title="Could not load recorded data"><p>{err}</p></Card>}
+        {!data && !err && <p className="muted">Loading recorded run…</p>}
+        {data && tab === "Overview" && <Overview data={data} />}
+        {data && tab === "Fault timeline" && <TimelineView data={data} />}
+        {data && tab === "Service risk" && <RiskView data={data} />}
+        {data && tab === "Models" && <ModelsView data={data} />}
+        {tab === "Live" && <LiveView />}
+        {data && tab === "Architecture" && <ArchitectureView data={data} />}
+        {data && tab === "Interview notes" && <Card><Markdown text={data.notes} /></Card>}
+      </main>
+      <footer>
+        Recorded data are real artifacts exported by <code>scripts/export_dashboard_data.py</code> from a pipeline run; nothing is simulated.
+        Mitigations are suggestions only.
+      </footer>
+    </div>
+  );
+}

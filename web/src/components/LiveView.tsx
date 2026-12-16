@@ -1,0 +1,111 @@
+import { useEffect, useRef, useState } from "react";
+import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { defaultApiUrl, fetchHealth, fetchPrediction } from "../data";
+import type { LivePrediction } from "../types";
+import { CRITICAL, SERIES, TEXT2, fmtTime } from "../theme";
+import { Card, StatTile } from "./common";
+
+export function LiveView() {
+  const [api, setApi] = useState(defaultApiUrl());
+  const [draft, setDraft] = useState(api);
+  const [status, setStatus] = useState<string>(api ? "connecting…" : "not connected");
+  const [latest, setLatest] = useState<LivePrediction | null>(null);
+  const [history, setHistory] = useState<LivePrediction[]>([]);
+  const seen = useRef(new Set<number>());
+
+  useEffect(() => {
+    if (!api) return;
+    let stop = false;
+    const tick = async () => {
+      try {
+        const h = await fetchHealth(api);
+        const p = await fetchPrediction(api);
+        if (stop) return;
+        if ("warming" in p) {
+          setStatus(`connected: ${p.warming}`);
+        } else {
+          setStatus(`connected: model ${String(h.model)}, kafka ${h.kafka_connected ? "ok" : "down"}`);
+          setLatest(p);
+          if (!seen.current.has(p.window_start)) {
+            seen.current.add(p.window_start);
+            setHistory((old) => [...old.slice(-179), p]);
+          }
+        }
+      } catch (e) {
+        if (!stop) setStatus(`cannot reach ${api}: ${(e as Error).message}`);
+      }
+    };
+    tick();
+    const id = setInterval(tick, 3000);
+    return () => {
+      stop = true;
+      clearInterval(id);
+    };
+  }, [api]);
+
+  const connect = () => {
+    localStorage.setItem("tg_api_url", draft);
+    seen.current.clear();
+    setHistory([]);
+    setLatest(null);
+    setApi(draft);
+  };
+
+  const risks = latest ? Object.entries(latest.service_risk).sort((a, b) => b[1] - a[1]) : [];
+
+  return (
+    <>
+      <Card title="Live mode: connect to a running TraceGuard API"
+        note={<>Run <code>make up</code> locally; the API listens on <code>http://localhost:8000</code>. To use this page from Vercel, expose the API with a tunnel (e.g. <code>cloudflared tunnel --url http://localhost:8000</code>) and paste the https URL, or set <code>VITE_API_URL</code> at build time.</>}>
+        <div className="controls">
+          <input className="url" value={draft} placeholder="http://localhost:8000" onChange={(e) => setDraft(e.target.value)} />
+          <button className="tab active" onClick={connect}>Connect</button>
+          <span className="pill">{status}</span>
+        </div>
+      </Card>
+      {latest && (
+        <>
+          <div className="tiles">
+            <StatTile label={`failure probability (next ${latest.horizon_s} s)`} value={`${(latest.failure_probability * 100).toFixed(0)}%`} sub={`alert threshold ${(latest.threshold * 100).toFixed(0)}%`} />
+            <StatTile label="TraceGuard alert" value={latest.alert ? "ALERT" : "OK"} sub={latest.estimated_seconds_to_failure != null ? `est. ~${latest.estimated_seconds_to_failure.toFixed(0)} s to failure` : undefined} />
+            <StatTile label="frontend SLO now" value={latest.slo_breach_now ? "BREACHED" : "within SLO"} sub={`p99 ${latest.frontend_p99_ms.toFixed(0)} ms · ${latest.frontend_rps.toFixed(1)} req/s`} />
+            <StatTile label="inference time" value={`${(latest.inference_seconds * 1000).toFixed(1)} ms`} sub={`window ${fmtTime(latest.window_start)}`} />
+          </div>
+          <Card title="Failure probability (live)">
+            <ResponsiveContainer width="100%" height={220}>
+              <LineChart data={history.map((h) => ({ t: h.window_start, p: h.failure_probability, breach: h.slo_breach_now ? 1 : 0 }))}>
+                <CartesianGrid stroke="#eee" vertical={false} />
+                <XAxis dataKey="t" type="number" domain={["dataMin", "dataMax"]} tickFormatter={fmtTime} stroke={TEXT2} fontSize={11} minTickGap={40} />
+                <YAxis domain={[0, 1]} stroke={TEXT2} fontSize={11} />
+                <Tooltip labelFormatter={(t) => fmtTime(Number(t))} />
+                <ReferenceLine y={latest.threshold} stroke={CRITICAL} strokeDasharray="6 4" />
+                <Line dataKey="p" name="failure probability" stroke={SERIES[0]} dot={false} strokeWidth={2} isAnimationActive={false} />
+                <Line dataKey="breach" name="SLO breach (1 = yes)" stroke={CRITICAL} dot={false} strokeWidth={1.5} type="stepAfter" isAnimationActive={false} />
+              </LineChart>
+            </ResponsiveContainer>
+          </Card>
+          <div className="grid2">
+            <Card title="Per-service risk (live)">
+              <ul className="risk-list">
+                {risks.map(([s, v]) => (
+                  <li key={s}>
+                    <span>{s}</span>
+                    <span className="bar"><i style={{ width: `${Math.min(100, (v / 8) * 100)}%`, background: v >= 6 ? CRITICAL : v >= 3 ? "#fbb315" : SERIES[0] }} /></span>
+                    <span>{v.toFixed(1)}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+            <Card title="Suggested mitigation" note="Suggestion only: a heuristic pointer for a human. It is not executed automatically and has not been tested to prevent failures.">
+              {latest.alert ? (
+                <p><strong>{latest.mitigation.service}</strong>: {latest.mitigation.symptom}.<br />{latest.mitigation.suggestion}</p>
+              ) : (
+                <p className="muted">No alert: nothing to suggest.</p>
+              )}
+            </Card>
+          </div>
+        </>
+      )}
+    </>
+  );
+}
