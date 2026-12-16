@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -175,14 +176,16 @@ def run_one(name: str, ds: dict, seed: int, epochs: int, pre_epochs: int, log=pr
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows console
     p = argparse.ArgumentParser()
     p.add_argument("--run", default="full")
     p.add_argument("--models", nargs="+", default=["all"])
     p.add_argument("--seeds", nargs="+", type=int, default=[0])
     p.add_argument("--epochs", type=int, default=60)
     p.add_argument("--pre-epochs", type=int, default=40)
+    p.add_argument("--threads", type=int, default=8)
     a = p.parse_args()
-    torch.set_num_threads(8)
+    torch.set_num_threads(a.threads)
     run_dir = Path("data") / a.run
     ds = load(run_dir)
     names = MODELS if a.models == ["all"] else a.models

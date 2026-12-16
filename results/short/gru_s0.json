@@ -1,16 +1,16 @@
 {
   "model": "gru",
   "seed": 0,
-  "threshold": 0.47103607654571533,
+  "threshold": 0.48063792730216404,
   "val": {
-    "n": 5,
-    "positives": 4,
-    "pr_auc": 1.0,
-    "roc_auc": 1.0,
-    "threshold": 0.47103607654571533,
+    "n": 24,
+    "positives": 6,
+    "pr_auc": 0.7135854341736695,
+    "roc_auc": 0.787037037037037,
+    "threshold": 0.48063792730216404,
     "precision": 1.0,
-    "recall": 0.75,
-    "f1": 0.8571428571428571,
+    "recall": 0.5,
+    "f1": 0.6666666666666666,
     "incidents": 1,
     "incidents_warned": 1,
     "incident_recall": 1.0,
@@ -19,33 +19,14 @@
     "alert_onsets": 1,
     "false_alarms": 0,
     "false_alarms_per_hour": 0.0,
-    "monitored_hours": 0.013888888888888888
+    "monitored_hours": 0.06666666666666667
   },
   "test": {
-    "n": 57,
-    "positives": 14,
-    "pr_auc": 0.21836946862028844,
-    "roc_auc": 0.441860465116279,
-    "threshold": 0.47103607654571533,
-    "precision": 0.0,
-    "recall": 0.0,
-    "f1": 0.0,
-    "incidents": 3,
-    "incidents_warned": 0,
-    "incident_recall": 0.0,
-    "median_lead_s": null,
-    "mean_lead_s": null,
-    "alert_onsets": 3,
-    "false_alarms": 3,
-    "false_alarms_per_hour": 18.947368421052634,
-    "monitored_hours": 0.15833333333333333
-  },
-  "test_unseen": {
-    "n": 33,
+    "n": 8,
     "positives": 6,
-    "pr_auc": 0.22274865657218598,
-    "roc_auc": 0.5802469135802469,
-    "threshold": 0.47103607654571533,
+    "pr_auc": 0.6218253968253968,
+    "roc_auc": 0.08333333333333333,
+    "threshold": 0.48063792730216404,
     "precision": 0.0,
     "recall": 0.0,
     "f1": 0.0,
@@ -57,16 +38,35 @@
     "alert_onsets": 0,
     "false_alarms": 0,
     "false_alarms_per_hour": 0.0,
-    "monitored_hours": 0.09166666666666666
+    "monitored_hours": 0.022222222222222223
+  },
+  "test_unseen": {
+    "n": 27,
+    "positives": 12,
+    "pr_auc": 0.8907585470085472,
+    "roc_auc": 0.8333333333333335,
+    "threshold": 0.48063792730216404,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "incidents": 3,
+    "incidents_warned": 0,
+    "incident_recall": 0.0,
+    "median_lead_s": null,
+    "mean_lead_s": null,
+    "alert_onsets": 0,
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0,
+    "monitored_hours": 0.075
   },
   "info": {
     "params": 32769,
-    "best_val_pr_auc": 1.0,
+    "best_val_pr_auc": 0.7135854454851955,
     "epochs_run": 2,
     "val_history": [
-      1.0,
-      1.0
+      0.7135854454851955,
+      0.6435185265761838
     ],
-    "train_seconds": 0.054405927658081055
+    "train_seconds": 0.03956246376037598
   }
 }

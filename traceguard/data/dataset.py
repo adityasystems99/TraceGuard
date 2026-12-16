@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -302,6 +303,7 @@ def load(out: Path) -> dict:
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows console
     p = argparse.ArgumentParser()
     p.add_argument("--run", default="full")
     p.add_argument("--horizon", type=int, default=DatasetConfig.horizon)

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -20,7 +21,7 @@ from traceguard.evaluation import incident_starts
 FE = SERVICES.index("frontend")
 
 
-def per_fault_table(ds: dict) -> list[dict]:
+def per_fault_table(ds: dict, window_s: int = 10) -> list[dict]:
     """For every fault type: episodes, how many caused an incident, time to first breach."""
     times, failing, ep_idx = ds["times"], ds["failing"], ds["ep_idx"]
     rows: dict[str, dict] = {}
@@ -31,7 +32,7 @@ def per_fault_table(ds: dict) -> list[dict]:
         m = np.flatnonzero((ep_idx == k) & failing)
         if len(m):
             r["with_incident"] += 1
-            r["ttb"].append(float(times[m[0]] - e["start"]))
+            r["ttb"].append(float(times[m[0]] + window_s - e["start"]))  # breach seen by window end
     out = []
     for r in rows.values():
         ttb = r.pop("ttb")
@@ -206,6 +207,7 @@ def write_markdown(s: dict, run: str, path: Path) -> None:
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows console
     p = argparse.ArgumentParser()
     p.add_argument("--run", default="full")
     a = p.parse_args()

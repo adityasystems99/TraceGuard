@@ -1,0 +1,105 @@
+{
+  "windows": 295,
+  "hours": 0.8194444444444444,
+  "present_fraction": 0.8067796610169492,
+  "failing_windows": 96,
+  "incidents": 8,
+  "raw_breach_windows": 97,
+  "episodes": 6,
+  "slo": {
+    "p99_ms": 600.0,
+    "error_rate": 0.05,
+    "min_count": 30.399999618530273,
+    "normal_median_p99_ms": 176.57151794433594,
+    "normal_median_count": 76.0
+  },
+  "lookback_s": 60,
+  "horizon_s": 60,
+  "splits": {
+    "train": {
+      "samples": 35,
+      "positives": 6,
+      "negatives": 29,
+      "positive_rate": 0.17142857142857143,
+      "hours_span": 0.13055555555555556
+    },
+    "val": {
+      "samples": 24,
+      "positives": 6,
+      "negatives": 18,
+      "positive_rate": 0.25,
+      "hours_span": 0.06666666666666667
+    },
+    "test": {
+      "samples": 8,
+      "positives": 6,
+      "negatives": 2,
+      "positive_rate": 0.75,
+      "hours_span": 0.16666666666666666
+    },
+    "test_unseen": {
+      "samples": 27,
+      "positives": 12,
+      "negatives": 15,
+      "positive_rate": 0.4444444444444444,
+      "hours_span": 0.4861111111111111
+    }
+  },
+  "per_fault": [
+    {
+      "fault": "cpu-stress",
+      "episodes": 1,
+      "with_incident": 0,
+      "median_s_to_first_breach": null
+    },
+    {
+      "fault": "mem-stress",
+      "episodes": 1,
+      "with_incident": 1,
+      "median_s_to_first_breach": 94.62698006629944
+    },
+    {
+      "fault": "net-delay",
+      "episodes": 2,
+      "with_incident": 2,
+      "median_s_to_first_breach": 172.3863400220871
+    },
+    {
+      "fault": "net-loss",
+      "episodes": 1,
+      "with_incident": 1,
+      "median_s_to_first_breach": 31.723132133483887
+    },
+    {
+      "fault": "pod-failure",
+      "episodes": 1,
+      "with_incident": 1,
+      "median_s_to_first_breach": -3.9376285076141357
+    }
+  ],
+  "incidents_by_cause": {
+    "none (no fault active)": 1,
+    "net-delay": 2,
+    "pod-failure": 1,
+    "net-loss": 2,
+    "mem-stress": 2
+  },
+  "split_time_ranges": {
+    "train": {
+      "start": 1797349100,
+      "end": 1797349620
+    },
+    "val": {
+      "start": 1797349740,
+      "end": 1797349980
+    },
+    "test": {
+      "start": 1797350100,
+      "end": 1797352050
+    }
+  },
+  "split_gaps_s": {
+    "train->val": 120,
+    "val->test": 120
+  }
+}

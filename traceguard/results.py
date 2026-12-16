@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -30,7 +31,7 @@ LABELS = {"slo_rule": "Static SLO-proximity rule", "zscore_rule": "Static z-scor
 
 def collect(run: str) -> dict:
     by_model: dict = defaultdict(list)
-    for f in sorted(Path("results", run).glob("*_s*.json")):
+    for f in sorted(Path("results", run).glob("*_s[0-9]*.json")):
         r = json.loads(f.read_text(encoding="utf-8"))
         by_model[r["model"]].append(r)
     summary: dict = {}
@@ -168,6 +169,7 @@ def plot_timeline(run: str, ds: dict, path: Path, model: str = "transformer") ->
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows console
     p = argparse.ArgumentParser()
     p.add_argument("--run", default="full")
     a = p.parse_args()

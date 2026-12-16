@@ -1,10 +1,18 @@
 # TraceGuard — Plan
 
 ## STATUS
-- **Current phase:** 2 — Fault injection + collection
-- **Last completed task:** owner checks: fault signal (all STRONG after tuning), trace coverage documented, brief restored, label → p99
-- **Next task:** 2.3 short collection run
-- **Blockers:** none
+- **Current phase:** 2.4 full collection RUNNING in the background, plus non-blocking work (metrics, Vercel dashboard, docs)
+- **Full collection:** started 2026-12-16 06:05, **expected finish ≈ 14:08** (8 h + wind-down). Log:
+  `logs/full-collection.log`; data: `data/full/`. The first attempt (2026-12-15 22:00) was lost to
+  laptop sleep. The orchestrator now keeps Windows awake and leaves any suspend out of the run time.
+- **Last completed:** 2.3 short run (30 min + mem-stress top-up: 6 episodes, all 5 fault types); end-to-end
+  pipeline verified on it (dataset → report → 8 models → results table/plots).
+- **Next tasks (non-blocking):** extra metrics (time-to-failure error, root-cause accuracy, per-model
+  latency) → Vercel dashboard (web/) → export script for recorded-run data → docs.
+- **After the full run finishes:** `make dataset report RUN=full` → `make train RUN=full` (3 seeds) →
+  `make results RUN=full` → export serving bundle → rebuild API image → `make demo` → fill RESULTS.md/README.
+- **Blockers:** none. **Keep the laptop lid open / plugged in until ≈14:08** (closing the lid suspends
+  the run; time lost to a suspend is detected and added on at the end).
 - **Note:** the original brief file was empty. docs/BRIEF.md is rebuilt from the kickoff instructions.
 
 ---
@@ -24,14 +32,14 @@
 ## Phase 2 — Fault injection + collection
 - [x] 2.1 Kafka consumer → 10 s window aggregates per service and per call edge → Parquet — *done when* 2 minutes of running gives ≥10 windows (12 was impossible: startup + 20 s lateness; got 10 contiguous windows, 7 services, 14 edges) with non-zero counts for ≥5 services.
 - [x] 2.2 Fault injector (ramping faults, ground-truth JSONL log, cleanup on exit) — *done when* each fault type, injected once, visibly changes frontend latency/errors in the aggregates, and its log entry has start/end times.
-- [ ] 2.3 Collection orchestrator (consumer + schedule of normal periods and faults) — *done when* a SHORT run (≈30 min) finishes and produces windows + a fault log.
+- [x] 2.3 Collection orchestrator (consumer + schedule of normal periods and faults) — *done when* a SHORT run (≈30 min) finishes and produces windows + a fault log. ✔ 6 episodes, all 5 types.
 - [ ] 2.4 FULL collection run in the background (log to `logs/`) — *done when* ≥6 h of windows exist and include every fault type.
 
 ## Phase 3 — Dataset
-- [ ] 3.1 Feature tensor `[time, service, feature]` + call-graph adjacency from spans — *done when* shapes are checked by a unit test.
-- [ ] 3.2 Labels: failure = frontend SLO breach (thresholds from normal data); target = breach within horizon H and not already breaching — *done when* unit tests cover the label edge cases.
-- [ ] 3.3 Time-based train/val/test splits with gaps + held-out unseen-fault-type test set — *done when* a test asserts no overlap or leakage and the gaps hold.
-- [ ] 3.4 Dataset report (`results/dataset_report.md` + plots) — *done when* the report shows counts, class balance, fault breakdown, example timelines.
+- [x] 3.1 Feature tensor `[time, service, feature]` + call-graph adjacency from spans — *done when* shapes are checked by a unit test.
+- [x] 3.2 Labels: failure = frontend SLO breach (thresholds from normal data); target = breach within horizon H and not already breaching — *done when* unit tests cover the label edge cases.
+- [x] 3.3 Time-based train/val/test splits with gaps + held-out unseen-fault-type test set — *done when* a test asserts no overlap or leakage and the gaps hold.
+- [x] 3.4 Dataset report (`results/dataset_report.md` + plots) — *done when* the report shows counts, class balance, fault breakdown, example timelines.
 
 ## Phase 4 — Models
 - [x] 4.1 Evaluation module: PR-AUC, ROC-AUC, F1@threshold chosen on val, false alarms/hour, lead time per fault episode — *done when* unit-tested on toy inputs.
@@ -41,6 +49,8 @@
 - [ ] 4.5 Ablations: no pre-training, no call-graph attention (full attention) — *done when* results JSON exists.
 - [ ] 4.6 Results table + plots (`results/`, `docs/figures/`) from one script — *done when* `make results` regenerates the table from JSON.
 
+- [ ] 4.7 Extra metrics: time-to-failure error (TTF regression head vs a naive baseline), root-cause ("downstream risk") accuracy of the suspected service vs the fault-log target, per-model inference latency and training time — *done when* they appear in the results JSON and table.
+
 ## Phase 5 — Serving + demo
 - [ ] 5.1 FastAPI service: Kafka consumer thread → rolling windows → model; `/health`, `/predict`, `/metrics` — *done when* tests pass and the live container answers all 3 endpoints.
 - [ ] 5.2 Inference latency measured — *done when* p50/p95 latency is written to `results/latency.json`.
@@ -48,9 +58,16 @@
 - [ ] 5.4 `make up` from a clean clone; `make demo` injects a fault and the alert fires before the SLO breach — *done when* a real demo run logs alert time < breach time.
 
 ## Phase 6 — Quality + docs
-- [ ] 6.1 Unit tests for collect/data/models/serve; ruff clean — *done when* `make test` and `make lint` pass.
+- [x] 6.1 Unit tests for collect/data/models/serve; ruff clean — *done when* `make test` and `make lint` pass.
 - [ ] 6.2 GitHub Actions CI (lint + tests on CPU, no cluster) — *done when* the workflow passes locally via the same commands (and on GitHub if a remote exists).
 - [ ] 6.3 README.md (problem, Mermaid diagram, quickstart, results, limitations, future work) — *done when* written with numbers taken from `results/`.
 - [ ] 6.4 RESULTS.md (real numbers, plots, honest analysis, 4 resume bullets) — *done when* every number traces back to a results file.
 - [ ] 6.5 docs/INTERVIEW_NOTES.md (every design choice explained simply) — *done when* it covers every component and each concept named in the code.
 - [ ] 6.6 Final secret scan + clean-clone check — *done when* no secrets are found and `make up` works from a fresh clone.
+
+## Phase 7 — Vercel dashboard (web/)
+- [ ] 7.1 Vite + React + TS app with pinned deps (package-lock) and vercel.json — *done when* `npm run build` succeeds.
+- [ ] 7.2 Export script `scripts/export_dashboard_data.py` → `web/public/data/*.json` from real results/runs (labelled "recorded") — *done when* the JSON is generated from results files only.
+- [ ] 7.3 Pages: overview + architecture, per-service risk, fault timeline vs alerts, model comparison, interview notes — *done when* each renders with recorded data in a browser.
+- [ ] 7.4 Live mode: `VITE_API_URL` → polls `/predict` + `/health` (CORS enabled on the API) — *done when* it shows live predictions from the local API.
+- [ ] 7.5 Deploy docs (README section) — *done when* the steps to deploy on Vercel are written and the build output is verified locally.

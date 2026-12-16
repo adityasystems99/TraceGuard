@@ -4,15 +4,186 @@
       0
     ],
     "params": 32769,
-    "train_seconds": 0.054405927658081055,
+    "train_seconds": 0.03956246376037598,
     "val": {
       "pr_auc": {
-        "mean": 1.0,
+        "mean": 0.7135854341736695,
         "std": 0.0,
         "n": 1
       },
       "roc_auc": {
+        "mean": 0.787037037037037,
+        "std": 0.0,
+        "n": 1
+      },
+      "f1": {
+        "mean": 0.6666666666666666,
+        "std": 0.0,
+        "n": 1
+      },
+      "precision": {
         "mean": 1.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "recall": {
+        "mean": 0.5,
+        "std": 0.0,
+        "n": 1
+      },
+      "incident_recall": {
+        "mean": 1.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "median_lead_s": {
+        "mean": 30.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "false_alarms_per_hour": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incidents": 1,
+      "positives": 6
+    },
+    "test": {
+      "pr_auc": {
+        "mean": 0.6218253968253968,
+        "std": 0.0,
+        "n": 1
+      },
+      "roc_auc": {
+        "mean": 0.08333333333333333,
+        "std": 0.0,
+        "n": 1
+      },
+      "f1": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "precision": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "recall": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incident_recall": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "median_lead_s": null,
+      "false_alarms_per_hour": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incidents": 1,
+      "positives": 6
+    },
+    "test_unseen": {
+      "pr_auc": {
+        "mean": 0.8907585470085472,
+        "std": 0.0,
+        "n": 1
+      },
+      "roc_auc": {
+        "mean": 0.8333333333333335,
+        "std": 0.0,
+        "n": 1
+      },
+      "f1": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "precision": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "recall": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incident_recall": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "median_lead_s": null,
+      "false_alarms_per_hour": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incidents": 3,
+      "positives": 12
+    }
+  },
+  "iforest": {
+    "seeds": [
+      0
+    ],
+    "params": null,
+    "train_seconds": 0.7581820487976074,
+    "val": {
+      "pr_auc": {
+        "mean": 0.15744970132841987,
+        "std": 0.0,
+        "n": 1
+      },
+      "roc_auc": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "f1": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "precision": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "recall": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incident_recall": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "median_lead_s": null,
+      "false_alarms_per_hour": {
+        "mean": 45.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incidents": 1,
+      "positives": 6
+    },
+    "test": {
+      "pr_auc": {
+        "mean": 0.9761904761904762,
+        "std": 0.0,
+        "n": 1
+      },
+      "roc_auc": {
+        "mean": 0.9166666666666667,
         "std": 0.0,
         "n": 1
       },
@@ -22,7 +193,51 @@
         "n": 1
       },
       "precision": {
+        "mean": 0.75,
+        "std": 0.0,
+        "n": 1
+      },
+      "recall": {
         "mean": 1.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incident_recall": {
+        "mean": 1.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "median_lead_s": {
+        "mean": 60.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "false_alarms_per_hour": {
+        "mean": 90.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incidents": 1,
+      "positives": 6
+    },
+    "test_unseen": {
+      "pr_auc": {
+        "mean": 0.511845813204509,
+        "std": 0.0,
+        "n": 1
+      },
+      "roc_auc": {
+        "mean": 0.5222222222222221,
+        "std": 0.0,
+        "n": 1
+      },
+      "f1": {
+        "mean": 0.5806451612903226,
+        "std": 0.0,
+        "n": 1
+      },
+      "precision": {
+        "mean": 0.47368421052631576,
         "std": 0.0,
         "n": 1
       },
@@ -37,236 +252,17 @@
         "n": 1
       },
       "median_lead_s": {
-        "mean": 30.0,
+        "mean": 40.0,
         "std": 0.0,
         "n": 1
       },
       "false_alarms_per_hour": {
-        "mean": 0.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "incidents": 1,
-      "positives": 4
-    },
-    "test": {
-      "pr_auc": {
-        "mean": 0.21836946862028844,
-        "std": 0.0,
-        "n": 1
-      },
-      "roc_auc": {
-        "mean": 0.441860465116279,
-        "std": 0.0,
-        "n": 1
-      },
-      "f1": {
-        "mean": 0.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "precision": {
-        "mean": 0.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "recall": {
-        "mean": 0.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "incident_recall": {
-        "mean": 0.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "median_lead_s": null,
-      "false_alarms_per_hour": {
-        "mean": 18.947368421052634,
+        "mean": 66.66666666666667,
         "std": 0.0,
         "n": 1
       },
       "incidents": 3,
-      "positives": 14
-    },
-    "test_unseen": {
-      "pr_auc": {
-        "mean": 0.22274865657218598,
-        "std": 0.0,
-        "n": 1
-      },
-      "roc_auc": {
-        "mean": 0.5802469135802469,
-        "std": 0.0,
-        "n": 1
-      },
-      "f1": {
-        "mean": 0.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "precision": {
-        "mean": 0.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "recall": {
-        "mean": 0.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "incident_recall": {
-        "mean": 0.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "median_lead_s": null,
-      "false_alarms_per_hour": {
-        "mean": 0.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "incidents": 1,
-      "positives": 6
-    }
-  },
-  "iforest": {
-    "seeds": [
-      0
-    ],
-    "params": null,
-    "train_seconds": 0.6697313785552979,
-    "val": {
-      "pr_auc": {
-        "mean": 0.6791666666666667,
-        "std": 0.0,
-        "n": 1
-      },
-      "roc_auc": {
-        "mean": 0.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "f1": {
-        "mean": 0.5714285714285715,
-        "std": 0.0,
-        "n": 1
-      },
-      "precision": {
-        "mean": 0.6666666666666666,
-        "std": 0.0,
-        "n": 1
-      },
-      "recall": {
-        "mean": 0.5,
-        "std": 0.0,
-        "n": 1
-      },
-      "incident_recall": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "median_lead_s": {
-        "mean": 20.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "false_alarms_per_hour": {
-        "mean": 72.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "incidents": 1,
-      "positives": 4
-    },
-    "test": {
-      "pr_auc": {
-        "mean": 0.4317647276674858,
-        "std": 0.0,
-        "n": 1
-      },
-      "roc_auc": {
-        "mean": 0.6245847176079734,
-        "std": 0.0,
-        "n": 1
-      },
-      "f1": {
-        "mean": 0.3934426229508196,
-        "std": 0.0,
-        "n": 1
-      },
-      "precision": {
-        "mean": 0.2553191489361702,
-        "std": 0.0,
-        "n": 1
-      },
-      "recall": {
-        "mean": 0.8571428571428571,
-        "std": 0.0,
-        "n": 1
-      },
-      "incident_recall": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "median_lead_s": {
-        "mean": 60.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "false_alarms_per_hour": {
-        "mean": 44.21052631578947,
-        "std": 0.0,
-        "n": 1
-      },
-      "incidents": 3,
-      "positives": 14
-    },
-    "test_unseen": {
-      "pr_auc": {
-        "mean": 0.12959656084656085,
-        "std": 0.0,
-        "n": 1
-      },
-      "roc_auc": {
-        "mean": 0.19135802469135801,
-        "std": 0.0,
-        "n": 1
-      },
-      "f1": {
-        "mean": 0.23529411764705882,
-        "std": 0.0,
-        "n": 1
-      },
-      "precision": {
-        "mean": 0.14285714285714285,
-        "std": 0.0,
-        "n": 1
-      },
-      "recall": {
-        "mean": 0.6666666666666666,
-        "std": 0.0,
-        "n": 1
-      },
-      "incident_recall": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "median_lead_s": {
-        "mean": 60.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "false_alarms_per_hour": {
-        "mean": 43.63636363636364,
-        "std": 0.0,
-        "n": 1
-      },
-      "incidents": 1,
-      "positives": 6
+      "positives": 12
     }
   },
   "lstm": {
@@ -274,30 +270,30 @@
       0
     ],
     "params": 41089,
-    "train_seconds": 11.693350791931152,
+    "train_seconds": 14.841188907623291,
     "val": {
       "pr_auc": {
-        "mean": 0.6791666666666667,
+        "mean": 1.0,
         "std": 0.0,
         "n": 1
       },
       "roc_auc": {
-        "mean": 0.0,
+        "mean": 1.0,
         "std": 0.0,
         "n": 1
       },
       "f1": {
-        "mean": 0.5714285714285715,
+        "mean": 1.0,
         "std": 0.0,
         "n": 1
       },
       "precision": {
-        "mean": 0.6666666666666666,
+        "mean": 1.0,
         "std": 0.0,
         "n": 1
       },
       "recall": {
-        "mean": 0.5,
+        "mean": 1.0,
         "std": 0.0,
         "n": 1
       },
@@ -307,101 +303,105 @@
         "n": 1
       },
       "median_lead_s": {
-        "mean": 30.0,
+        "mean": 60.0,
         "std": 0.0,
         "n": 1
       },
       "false_alarms_per_hour": {
-        "mean": 72.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "incidents": 1,
-      "positives": 4
-    },
-    "test": {
-      "pr_auc": {
-        "mean": 0.22995189585714976,
-        "std": 0.0,
-        "n": 1
-      },
-      "roc_auc": {
-        "mean": 0.43023255813953487,
-        "std": 0.0,
-        "n": 1
-      },
-      "f1": {
-        "mean": 0.07692307692307691,
-        "std": 0.0,
-        "n": 1
-      },
-      "precision": {
-        "mean": 0.08333333333333333,
-        "std": 0.0,
-        "n": 1
-      },
-      "recall": {
-        "mean": 0.07142857142857142,
-        "std": 0.0,
-        "n": 1
-      },
-      "incident_recall": {
-        "mean": 0.3333333333333333,
-        "std": 0.0,
-        "n": 1
-      },
-      "median_lead_s": {
-        "mean": 50.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "false_alarms_per_hour": {
-        "mean": 37.89473684210527,
-        "std": 0.0,
-        "n": 1
-      },
-      "incidents": 3,
-      "positives": 14
-    },
-    "test_unseen": {
-      "pr_auc": {
-        "mean": 0.14881625121505182,
-        "std": 0.0,
-        "n": 1
-      },
-      "roc_auc": {
-        "mean": 0.3148148148148148,
-        "std": 0.0,
-        "n": 1
-      },
-      "f1": {
         "mean": 0.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "precision": {
-        "mean": 0.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "recall": {
-        "mean": 0.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "incident_recall": {
-        "mean": 0.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "median_lead_s": null,
-      "false_alarms_per_hour": {
-        "mean": 43.63636363636364,
         "std": 0.0,
         "n": 1
       },
       "incidents": 1,
       "positives": 6
+    },
+    "test": {
+      "pr_auc": {
+        "mean": 0.6218253968253968,
+        "std": 0.0,
+        "n": 1
+      },
+      "roc_auc": {
+        "mean": 0.08333333333333333,
+        "std": 0.0,
+        "n": 1
+      },
+      "f1": {
+        "mean": 0.6666666666666666,
+        "std": 0.0,
+        "n": 1
+      },
+      "precision": {
+        "mean": 0.6666666666666666,
+        "std": 0.0,
+        "n": 1
+      },
+      "recall": {
+        "mean": 0.6666666666666666,
+        "std": 0.0,
+        "n": 1
+      },
+      "incident_recall": {
+        "mean": 1.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "median_lead_s": {
+        "mean": 60.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "false_alarms_per_hour": {
+        "mean": 90.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incidents": 1,
+      "positives": 6
+    },
+    "test_unseen": {
+      "pr_auc": {
+        "mean": 0.3738415368850151,
+        "std": 0.0,
+        "n": 1
+      },
+      "roc_auc": {
+        "mean": 0.3111111111111111,
+        "std": 0.0,
+        "n": 1
+      },
+      "f1": {
+        "mean": 0.41379310344827586,
+        "std": 0.0,
+        "n": 1
+      },
+      "precision": {
+        "mean": 0.35294117647058826,
+        "std": 0.0,
+        "n": 1
+      },
+      "recall": {
+        "mean": 0.5,
+        "std": 0.0,
+        "n": 1
+      },
+      "incident_recall": {
+        "mean": 0.6666666666666666,
+        "std": 0.0,
+        "n": 1
+      },
+      "median_lead_s": {
+        "mean": 35.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "false_alarms_per_hour": {
+        "mean": 40.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incidents": 3,
+      "positives": 12
     }
   },
   "slo_rule": {
@@ -412,27 +412,337 @@
     "train_seconds": 0.0,
     "val": {
       "pr_auc": {
-        "mean": 0.6791666666666667,
+        "mean": 0.18167600373482728,
         "std": 0.0,
         "n": 1
       },
       "roc_auc": {
-        "mean": 0.0,
+        "mean": 0.125,
         "std": 0.0,
         "n": 1
       },
       "f1": {
-        "mean": 0.5714285714285715,
+        "mean": 0.0,
         "std": 0.0,
         "n": 1
       },
       "precision": {
-        "mean": 0.6666666666666666,
+        "mean": 0.0,
         "std": 0.0,
         "n": 1
       },
       "recall": {
-        "mean": 0.5,
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incident_recall": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "median_lead_s": null,
+      "false_alarms_per_hour": {
+        "mean": 30.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incidents": 1,
+      "positives": 6
+    },
+    "test": {
+      "pr_auc": {
+        "mean": 1.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "roc_auc": {
+        "mean": 1.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "f1": {
+        "mean": 0.923076923076923,
+        "std": 0.0,
+        "n": 1
+      },
+      "precision": {
+        "mean": 0.8571428571428571,
+        "std": 0.0,
+        "n": 1
+      },
+      "recall": {
+        "mean": 1.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incident_recall": {
+        "mean": 1.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "median_lead_s": {
+        "mean": 60.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "false_alarms_per_hour": {
+        "mean": 45.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incidents": 1,
+      "positives": 6
+    },
+    "test_unseen": {
+      "pr_auc": {
+        "mean": 0.4825267094017094,
+        "std": 0.0,
+        "n": 1
+      },
+      "roc_auc": {
+        "mean": 0.46388888888888885,
+        "std": 0.0,
+        "n": 1
+      },
+      "f1": {
+        "mean": 0.3157894736842105,
+        "std": 0.0,
+        "n": 1
+      },
+      "precision": {
+        "mean": 0.42857142857142855,
+        "std": 0.0,
+        "n": 1
+      },
+      "recall": {
+        "mean": 0.25,
+        "std": 0.0,
+        "n": 1
+      },
+      "incident_recall": {
+        "mean": 0.3333333333333333,
+        "std": 0.0,
+        "n": 1
+      },
+      "median_lead_s": {
+        "mean": 30.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "false_alarms_per_hour": {
+        "mean": 40.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incidents": 3,
+      "positives": 12
+    }
+  },
+  "transformer_nograph": {
+    "seeds": [
+      0
+    ],
+    "params": 29197,
+    "train_seconds": 0.3028829097747803,
+    "val": {
+      "pr_auc": {
+        "mean": 0.19063711343123108,
+        "std": 0.0,
+        "n": 1
+      },
+      "roc_auc": {
+        "mean": 0.23148148148148145,
+        "std": 0.0,
+        "n": 1
+      },
+      "f1": {
+        "mean": 0.15384615384615383,
+        "std": 0.0,
+        "n": 1
+      },
+      "precision": {
+        "mean": 0.14285714285714285,
+        "std": 0.0,
+        "n": 1
+      },
+      "recall": {
+        "mean": 0.16666666666666666,
+        "std": 0.0,
+        "n": 1
+      },
+      "incident_recall": {
+        "mean": 1.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "median_lead_s": {
+        "mean": 60.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "false_alarms_per_hour": {
+        "mean": 45.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incidents": 1,
+      "positives": 6
+    },
+    "test": {
+      "pr_auc": {
+        "mean": 0.9484126984126984,
+        "std": 0.0,
+        "n": 1
+      },
+      "roc_auc": {
+        "mean": 0.8333333333333333,
+        "std": 0.0,
+        "n": 1
+      },
+      "f1": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "precision": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "recall": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incident_recall": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "median_lead_s": null,
+      "false_alarms_per_hour": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incidents": 1,
+      "positives": 6
+    },
+    "test_unseen": {
+      "pr_auc": {
+        "mean": 0.8108532943091767,
+        "std": 0.0,
+        "n": 1
+      },
+      "roc_auc": {
+        "mean": 0.7999999999999999,
+        "std": 0.0,
+        "n": 1
+      },
+      "f1": {
+        "mean": 0.2857142857142857,
+        "std": 0.0,
+        "n": 1
+      },
+      "precision": {
+        "mean": 1.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "recall": {
+        "mean": 0.16666666666666666,
+        "std": 0.0,
+        "n": 1
+      },
+      "incident_recall": {
+        "mean": 0.6666666666666666,
+        "std": 0.0,
+        "n": 1
+      },
+      "median_lead_s": {
+        "mean": 20.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "false_alarms_per_hour": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incidents": 3,
+      "positives": 12
+    }
+  },
+  "transformer_nopretrain": {
+    "seeds": [
+      0
+    ],
+    "params": 29197,
+    "train_seconds": 0.23370838165283203,
+    "val": {
+      "pr_auc": {
+        "mean": 0.1693286116425166,
+        "std": 0.0,
+        "n": 1
+      },
+      "roc_auc": {
+        "mean": 0.09259259259259263,
+        "std": 0.0,
+        "n": 1
+      },
+      "f1": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "precision": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "recall": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incident_recall": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "median_lead_s": null,
+      "false_alarms_per_hour": {
+        "mean": 30.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incidents": 1,
+      "positives": 6
+    },
+    "test": {
+      "pr_auc": {
+        "mean": 0.9484126984126984,
+        "std": 0.0,
+        "n": 1
+      },
+      "roc_auc": {
+        "mean": 0.8333333333333333,
+        "std": 0.0,
+        "n": 1
+      },
+      "f1": {
+        "mean": 0.2857142857142857,
+        "std": 0.0,
+        "n": 1
+      },
+      "precision": {
+        "mean": 1.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "recall": {
+        "mean": 0.16666666666666666,
         "std": 0.0,
         "n": 1
       },
@@ -447,75 +757,31 @@
         "n": 1
       },
       "false_alarms_per_hour": {
-        "mean": 72.0,
+        "mean": 0.0,
         "std": 0.0,
         "n": 1
       },
       "incidents": 1,
-      "positives": 4
-    },
-    "test": {
-      "pr_auc": {
-        "mean": 0.5862470519325358,
-        "std": 0.0,
-        "n": 1
-      },
-      "roc_auc": {
-        "mean": 0.7491694352159468,
-        "std": 0.0,
-        "n": 1
-      },
-      "f1": {
-        "mean": 0.41935483870967744,
-        "std": 0.0,
-        "n": 1
-      },
-      "precision": {
-        "mean": 0.2708333333333333,
-        "std": 0.0,
-        "n": 1
-      },
-      "recall": {
-        "mean": 0.9285714285714286,
-        "std": 0.0,
-        "n": 1
-      },
-      "incident_recall": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "median_lead_s": {
-        "mean": 50.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "false_alarms_per_hour": {
-        "mean": 44.21052631578947,
-        "std": 0.0,
-        "n": 1
-      },
-      "incidents": 3,
-      "positives": 14
+      "positives": 6
     },
     "test_unseen": {
       "pr_auc": {
-        "mean": 0.2264957264957265,
+        "mean": 0.8932797526547528,
         "std": 0.0,
         "n": 1
       },
       "roc_auc": {
-        "mean": 0.5555555555555556,
+        "mean": 0.8611111111111112,
         "std": 0.0,
         "n": 1
       },
       "f1": {
-        "mean": 0.3125,
+        "mean": 0.7407407407407408,
         "std": 0.0,
         "n": 1
       },
       "precision": {
-        "mean": 0.19230769230769232,
+        "mean": 0.6666666666666666,
         "std": 0.0,
         "n": 1
       },
@@ -530,295 +796,17 @@
         "n": 1
       },
       "median_lead_s": {
-        "mean": 50.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "false_alarms_per_hour": {
-        "mean": 54.54545454545455,
-        "std": 0.0,
-        "n": 1
-      },
-      "incidents": 1,
-      "positives": 6
-    }
-  },
-  "transformer_nograph": {
-    "seeds": [
-      0
-    ],
-    "params": 29197,
-    "train_seconds": 0.3478579521179199,
-    "val": {
-      "pr_auc": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "roc_auc": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "f1": {
-        "mean": 0.8571428571428571,
-        "std": 0.0,
-        "n": 1
-      },
-      "precision": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "recall": {
-        "mean": 0.75,
-        "std": 0.0,
-        "n": 1
-      },
-      "incident_recall": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "median_lead_s": {
         "mean": 40.0,
         "std": 0.0,
         "n": 1
       },
       "false_alarms_per_hour": {
-        "mean": 0.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "incidents": 1,
-      "positives": 4
-    },
-    "test": {
-      "pr_auc": {
-        "mean": 0.26288630110657873,
-        "std": 0.0,
-        "n": 1
-      },
-      "roc_auc": {
-        "mean": 0.3621262458471761,
-        "std": 0.0,
-        "n": 1
-      },
-      "f1": {
-        "mean": 0.3384615384615385,
-        "std": 0.0,
-        "n": 1
-      },
-      "precision": {
-        "mean": 0.21568627450980393,
-        "std": 0.0,
-        "n": 1
-      },
-      "recall": {
-        "mean": 0.7857142857142857,
-        "std": 0.0,
-        "n": 1
-      },
-      "incident_recall": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "median_lead_s": {
         "mean": 40.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "false_alarms_per_hour": {
-        "mean": 18.947368421052634,
         "std": 0.0,
         "n": 1
       },
       "incidents": 3,
-      "positives": 14
-    },
-    "test_unseen": {
-      "pr_auc": {
-        "mean": 0.4042328042328042,
-        "std": 0.0,
-        "n": 1
-      },
-      "roc_auc": {
-        "mean": 0.7222222222222222,
-        "std": 0.0,
-        "n": 1
-      },
-      "f1": {
-        "mean": 0.35294117647058826,
-        "std": 0.0,
-        "n": 1
-      },
-      "precision": {
-        "mean": 0.21428571428571427,
-        "std": 0.0,
-        "n": 1
-      },
-      "recall": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "incident_recall": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "median_lead_s": {
-        "mean": 60.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "false_alarms_per_hour": {
-        "mean": 43.63636363636364,
-        "std": 0.0,
-        "n": 1
-      },
-      "incidents": 1,
-      "positives": 6
-    }
-  },
-  "transformer_nopretrain": {
-    "seeds": [
-      0
-    ],
-    "params": 29197,
-    "train_seconds": 0.20174241065979004,
-    "val": {
-      "pr_auc": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "roc_auc": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "f1": {
-        "mean": 0.8571428571428571,
-        "std": 0.0,
-        "n": 1
-      },
-      "precision": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "recall": {
-        "mean": 0.75,
-        "std": 0.0,
-        "n": 1
-      },
-      "incident_recall": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "median_lead_s": {
-        "mean": 40.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "false_alarms_per_hour": {
-        "mean": 0.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "incidents": 1,
-      "positives": 4
-    },
-    "test": {
-      "pr_auc": {
-        "mean": 0.2138537463597383,
-        "std": 0.0,
-        "n": 1
-      },
-      "roc_auc": {
-        "mean": 0.313953488372093,
-        "std": 0.0,
-        "n": 1
-      },
-      "f1": {
-        "mean": 0.2105263157894737,
-        "std": 0.0,
-        "n": 1
-      },
-      "precision": {
-        "mean": 0.13953488372093023,
-        "std": 0.0,
-        "n": 1
-      },
-      "recall": {
-        "mean": 0.42857142857142855,
-        "std": 0.0,
-        "n": 1
-      },
-      "incident_recall": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "median_lead_s": {
-        "mean": 40.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "false_alarms_per_hour": {
-        "mean": 31.578947368421055,
-        "std": 0.0,
-        "n": 1
-      },
-      "incidents": 3,
-      "positives": 14
-    },
-    "test_unseen": {
-      "pr_auc": {
-        "mean": 0.328735632183908,
-        "std": 0.0,
-        "n": 1
-      },
-      "roc_auc": {
-        "mean": 0.5925925925925926,
-        "std": 0.0,
-        "n": 1
-      },
-      "f1": {
-        "mean": 0.25806451612903225,
-        "std": 0.0,
-        "n": 1
-      },
-      "precision": {
-        "mean": 0.16,
-        "std": 0.0,
-        "n": 1
-      },
-      "recall": {
-        "mean": 0.6666666666666666,
-        "std": 0.0,
-        "n": 1
-      },
-      "incident_recall": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "median_lead_s": {
-        "mean": 60.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "false_alarms_per_hour": {
-        "mean": 43.63636363636364,
-        "std": 0.0,
-        "n": 1
-      },
-      "incidents": 1,
-      "positives": 6
+      "positives": 12
     }
   },
   "transformer": {
@@ -826,20 +814,60 @@
       0
     ],
     "params": 29197,
-    "train_seconds": 0.374375581741333,
+    "train_seconds": 0.3827242851257324,
     "val": {
       "pr_auc": {
-        "mean": 1.0,
+        "mean": 0.1693286116425166,
         "std": 0.0,
         "n": 1
       },
       "roc_auc": {
-        "mean": 1.0,
+        "mean": 0.09259259259259263,
         "std": 0.0,
         "n": 1
       },
       "f1": {
-        "mean": 0.8571428571428571,
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "precision": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "recall": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incident_recall": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "median_lead_s": null,
+      "false_alarms_per_hour": {
+        "mean": 45.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incidents": 1,
+      "positives": 6
+    },
+    "test": {
+      "pr_auc": {
+        "mean": 0.9484126984126984,
+        "std": 0.0,
+        "n": 1
+      },
+      "roc_auc": {
+        "mean": 0.8333333333333333,
+        "std": 0.0,
+        "n": 1
+      },
+      "f1": {
+        "mean": 0.2857142857142857,
         "std": 0.0,
         "n": 1
       },
@@ -849,7 +877,7 @@
         "n": 1
       },
       "recall": {
-        "mean": 0.75,
+        "mean": 0.16666666666666666,
         "std": 0.0,
         "n": 1
       },
@@ -869,70 +897,26 @@
         "n": 1
       },
       "incidents": 1,
-      "positives": 4
-    },
-    "test": {
-      "pr_auc": {
-        "mean": 0.2540375741212446,
-        "std": 0.0,
-        "n": 1
-      },
-      "roc_auc": {
-        "mean": 0.32225913621262453,
-        "std": 0.0,
-        "n": 1
-      },
-      "f1": {
-        "mean": 0.2181818181818182,
-        "std": 0.0,
-        "n": 1
-      },
-      "precision": {
-        "mean": 0.14634146341463414,
-        "std": 0.0,
-        "n": 1
-      },
-      "recall": {
-        "mean": 0.42857142857142855,
-        "std": 0.0,
-        "n": 1
-      },
-      "incident_recall": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "median_lead_s": {
-        "mean": 40.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "false_alarms_per_hour": {
-        "mean": 31.578947368421055,
-        "std": 0.0,
-        "n": 1
-      },
-      "incidents": 3,
-      "positives": 14
+      "positives": 6
     },
     "test_unseen": {
       "pr_auc": {
-        "mean": 0.3966346153846154,
+        "mean": 0.8732429879488705,
         "std": 0.0,
         "n": 1
       },
       "roc_auc": {
-        "mean": 0.6296296296296297,
+        "mean": 0.8444444444444444,
         "std": 0.0,
         "n": 1
       },
       "f1": {
-        "mean": 0.28571428571428575,
+        "mean": 0.7272727272727272,
         "std": 0.0,
         "n": 1
       },
       "precision": {
-        "mean": 0.18181818181818182,
+        "mean": 0.8,
         "std": 0.0,
         "n": 1
       },
@@ -942,22 +926,22 @@
         "n": 1
       },
       "incident_recall": {
-        "mean": 1.0,
+        "mean": 0.6666666666666666,
         "std": 0.0,
         "n": 1
       },
       "median_lead_s": {
-        "mean": 60.0,
+        "mean": 45.0,
         "std": 0.0,
         "n": 1
       },
       "false_alarms_per_hour": {
-        "mean": 54.54545454545455,
+        "mean": 26.666666666666668,
         "std": 0.0,
         "n": 1
       },
-      "incidents": 1,
-      "positives": 6
+      "incidents": 3,
+      "positives": 12
     }
   },
   "zscore_rule": {
@@ -968,27 +952,27 @@
     "train_seconds": 0.0,
     "val": {
       "pr_auc": {
-        "mean": 0.95,
+        "mean": 0.2708486903533343,
         "std": 0.0,
         "n": 1
       },
       "roc_auc": {
-        "mean": 0.75,
+        "mean": 0.3611111111111111,
         "std": 0.0,
         "n": 1
       },
       "f1": {
-        "mean": 0.8571428571428571,
+        "mean": 0.28571428571428575,
         "std": 0.0,
         "n": 1
       },
       "precision": {
-        "mean": 1.0,
+        "mean": 0.25,
         "std": 0.0,
         "n": 1
       },
       "recall": {
-        "mean": 0.75,
+        "mean": 0.3333333333333333,
         "std": 0.0,
         "n": 1
       },
@@ -998,105 +982,105 @@
         "n": 1
       },
       "median_lead_s": {
-        "mean": 30.0,
+        "mean": 50.0,
         "std": 0.0,
         "n": 1
       },
       "false_alarms_per_hour": {
-        "mean": 0.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "incidents": 1,
-      "positives": 4
-    },
-    "test": {
-      "pr_auc": {
-        "mean": 0.28388872757775196,
-        "std": 0.0,
-        "n": 1
-      },
-      "roc_auc": {
-        "mean": 0.5714285714285714,
-        "std": 0.0,
-        "n": 1
-      },
-      "f1": {
-        "mean": 0.4117647058823529,
-        "std": 0.0,
-        "n": 1
-      },
-      "precision": {
-        "mean": 0.25925925925925924,
-        "std": 0.0,
-        "n": 1
-      },
-      "recall": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "incident_recall": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "median_lead_s": {
         "mean": 60.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "false_alarms_per_hour": {
-        "mean": 25.263157894736842,
-        "std": 0.0,
-        "n": 1
-      },
-      "incidents": 3,
-      "positives": 14
-    },
-    "test_unseen": {
-      "pr_auc": {
-        "mean": 0.1356503275539778,
-        "std": 0.0,
-        "n": 1
-      },
-      "roc_auc": {
-        "mean": 0.28086419753086417,
-        "std": 0.0,
-        "n": 1
-      },
-      "f1": {
-        "mean": 0.3076923076923077,
-        "std": 0.0,
-        "n": 1
-      },
-      "precision": {
-        "mean": 0.18181818181818182,
-        "std": 0.0,
-        "n": 1
-      },
-      "recall": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "incident_recall": {
-        "mean": 1.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "median_lead_s": {
-        "mean": 60.0,
-        "std": 0.0,
-        "n": 1
-      },
-      "false_alarms_per_hour": {
-        "mean": 21.81818181818182,
         "std": 0.0,
         "n": 1
       },
       "incidents": 1,
       "positives": 6
+    },
+    "test": {
+      "pr_auc": {
+        "mean": 0.8571428571428571,
+        "std": 0.0,
+        "n": 1
+      },
+      "roc_auc": {
+        "mean": 0.75,
+        "std": 0.0,
+        "n": 1
+      },
+      "f1": {
+        "mean": 0.923076923076923,
+        "std": 0.0,
+        "n": 1
+      },
+      "precision": {
+        "mean": 0.8571428571428571,
+        "std": 0.0,
+        "n": 1
+      },
+      "recall": {
+        "mean": 1.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incident_recall": {
+        "mean": 1.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "median_lead_s": {
+        "mean": 60.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "false_alarms_per_hour": {
+        "mean": 45.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "incidents": 1,
+      "positives": 6
+    },
+    "test_unseen": {
+      "pr_auc": {
+        "mean": 0.3906085474129625,
+        "std": 0.0,
+        "n": 1
+      },
+      "roc_auc": {
+        "mean": 0.3777777777777778,
+        "std": 0.0,
+        "n": 1
+      },
+      "f1": {
+        "mean": 0.3703703703703704,
+        "std": 0.0,
+        "n": 1
+      },
+      "precision": {
+        "mean": 0.3333333333333333,
+        "std": 0.0,
+        "n": 1
+      },
+      "recall": {
+        "mean": 0.4166666666666667,
+        "std": 0.0,
+        "n": 1
+      },
+      "incident_recall": {
+        "mean": 0.6666666666666666,
+        "std": 0.0,
+        "n": 1
+      },
+      "median_lead_s": {
+        "mean": 25.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "false_alarms_per_hour": {
+        "mean": 53.333333333333336,
+        "std": 0.0,
+        "n": 1
+      },
+      "incidents": 3,
+      "positives": 12
     }
   }
 }

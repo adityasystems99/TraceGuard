@@ -69,6 +69,45 @@ def start_consumer(out: Path, log: Path) -> subprocess.Popen:
                             stdout=f, stderr=subprocess.STDOUT)
 
 
+class RunClock:
+    """Wall clock that notices system suspends (laptop sleep) and leaves them out of the run.
+
+    Sleeps in short chunks. If one chunk takes much longer than asked, the machine was
+    suspended: the lost time is logged and excluded, so the run still collects its full
+    duration of real data."""
+
+    def __init__(self):
+        self.started = time.time()
+        self.lost = 0.0
+        self.suspends: list[dict] = []
+
+    def elapsed(self) -> float:
+        return time.time() - self.started - self.lost
+
+    def sleep(self, seconds: float) -> None:
+        end = time.monotonic() + seconds
+        while (left := end - time.monotonic()) > 0:
+            t0 = time.time()
+            time.sleep(min(5.0, left))
+            jump = time.time() - t0 - min(5.0, left)
+            if jump > 30:
+                self.lost += jump
+                self.suspends.append({"at": t0, "lost_s": round(jump)})
+                print(f"{time.strftime('%H:%M:%S')} SUSPEND detected: {jump:.0f}s lost "
+                      "(excluded from run time)", flush=True)
+                end += jump  # time.monotonic may or may not include suspend; be safe
+
+
+def keep_awake() -> None:
+    """Ask Windows not to idle-sleep while this process runs (no admin needed).
+    Closing the lid or choosing Sleep still suspends the machine."""
+    if sys.platform == "win32":
+        import ctypes
+
+        es_continuous, es_system_required = 0x80000000, 0x00000001
+        ctypes.windll.kernel32.SetThreadExecutionState(es_continuous | es_system_required)
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--hours", type=float, required=True)
@@ -87,9 +126,10 @@ def main() -> None:
     consumer_log.parent.mkdir(exist_ok=True)
     rng = random.Random(a.seed)
     duration = a.hours * 3600
-    started = time.time()
+    keep_awake()
+    clock = RunClock()
     meta = {"run": a.run, "hours": a.hours, "seed": a.seed, "unseen_after": a.unseen_after,
-            "seen": SEEN_TYPES, "unseen": UNSEEN_TYPES, "start": started}
+            "seen": SEEN_TYPES, "unseen": UNSEEN_TYPES, "start": clock.started}
     (run_dir / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
     cleanup_all()
@@ -98,17 +138,17 @@ def main() -> None:
     episode = 0
     cycle_pos = {"early": 0, "late": 0}  # rotation position before / after the unseen cutoff
     try:
-        while time.time() - started < duration:
+        while clock.elapsed() < duration:
             gap = rng.randint(a.gap_min, a.gap_max)
-            time.sleep(min(gap, max(0, duration - (time.time() - started))))
-            if time.time() - started >= duration - 120:
+            clock.sleep(min(gap, max(0, duration - clock.elapsed())))
+            if clock.elapsed() >= duration - 120:
                 break
             if consumer.poll() is not None:
                 print("consumer died; restarting", flush=True)
                 consumer = start_consumer(run_dir / "windows", consumer_log)
             if not wait_until_healthy():
                 continue
-            progress = (time.time() - started) / duration
+            progress = clock.elapsed() / duration
             phase = "late" if progress >= a.unseen_after else "early"
             ep = plan_episode(rng, progress, a.unseen_after,
                               cycle_index=cycle_pos[phase] if a.cycle else None)
@@ -118,11 +158,12 @@ def main() -> None:
             print(f"{time.strftime('%H:%M:%S')} episode {ep_id}: {ep}", flush=True)
             try:
                 run_episode(ep["fault"], ep["target"], ep_id, fault_log,
-                            max_stages=ep["stages"], hold_seconds=ep["hold"])
+                            max_stages=ep["stages"], hold_seconds=ep["hold"],
+                            sleep=clock.sleep)
             except RuntimeError as e:
                 print(f"episode {ep_id} failed: {e}", flush=True)
                 cleanup_all()
-        time.sleep(60)  # let the last windows finish
+        clock.sleep(60)  # let the last windows finish
     finally:
         cleanup_all()
         consumer.terminate()
@@ -132,6 +173,7 @@ def main() -> None:
             consumer.kill()
         meta["end"] = time.time()
         meta["episodes"] = episode
+        meta["suspends"] = clock.suspends
         (run_dir / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
         print(f"done: {episode} episodes", flush=True)
 

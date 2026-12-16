@@ -8,37 +8,37 @@ Alert thresholds are chosen on the validation split (max F1) and then frozen.
 
 | model | PR-AUC | ROC-AUC | F1 | incidents warned | median lead (s) | false alarms / h |
 |---|---|---|---|---|---|---|
-| Static SLO-proximity rule | 0.586 | 0.749 | 0.419 | 100% | 50 | 44.2 |
-| Static z-score rule | 0.284 | 0.571 | 0.412 | 100% | 60 | 25.3 |
-| Isolation Forest | 0.432 | 0.625 | 0.393 | 100% | 60 | 44.2 |
-| LSTM | 0.230 | 0.430 | 0.077 | 33% | 50 | 37.9 |
-| GRU | 0.218 | 0.442 | 0.000 | 0% | - | 18.9 |
-| Transformer (pre-trained + fine-tuned) | 0.254 | 0.322 | 0.218 | 100% | 40 | 31.6 |
-|   ablation: no pre-training | 0.214 | 0.314 | 0.211 | 100% | 40 | 31.6 |
-|   ablation: no call-graph attention | 0.263 | 0.362 | 0.338 | 100% | 40 | 18.9 |
+| Static SLO-proximity rule | 1.000 | 1.000 | 0.923 | 100% | 60 | 45.0 |
+| Static z-score rule | 0.857 | 0.750 | 0.923 | 100% | 60 | 45.0 |
+| Isolation Forest | 0.976 | 0.917 | 0.857 | 100% | 60 | 90.0 |
+| LSTM | 0.622 | 0.083 | 0.667 | 100% | 60 | 90.0 |
+| GRU | 0.622 | 0.083 | 0.000 | 0% | - | 0.0 |
+| Transformer (pre-trained + fine-tuned) | 0.948 | 0.833 | 0.286 | 100% | 40 | 0.0 |
+|   ablation: no pre-training | 0.948 | 0.833 | 0.286 | 100% | 40 | 0.0 |
+|   ablation: no call-graph attention | 0.948 | 0.833 | 0.000 | 0% | - | 0.0 |
 
 ## Test, unseen fault types (held out)
 
 | model | PR-AUC | ROC-AUC | F1 | incidents warned | median lead (s) | false alarms / h |
 |---|---|---|---|---|---|---|
-| Static SLO-proximity rule | 0.226 | 0.556 | 0.312 | 100% | 50 | 54.5 |
-| Static z-score rule | 0.136 | 0.281 | 0.308 | 100% | 60 | 21.8 |
-| Isolation Forest | 0.130 | 0.191 | 0.235 | 100% | 60 | 43.6 |
-| LSTM | 0.149 | 0.315 | 0.000 | 0% | - | 43.6 |
-| GRU | 0.223 | 0.580 | 0.000 | 0% | - | 0.0 |
-| Transformer (pre-trained + fine-tuned) | 0.397 | 0.630 | 0.286 | 100% | 60 | 54.5 |
-|   ablation: no pre-training | 0.329 | 0.593 | 0.258 | 100% | 60 | 43.6 |
-|   ablation: no call-graph attention | 0.404 | 0.722 | 0.353 | 100% | 60 | 43.6 |
+| Static SLO-proximity rule | 0.483 | 0.464 | 0.316 | 33% | 30 | 40.0 |
+| Static z-score rule | 0.391 | 0.378 | 0.370 | 67% | 25 | 53.3 |
+| Isolation Forest | 0.512 | 0.522 | 0.581 | 100% | 40 | 66.7 |
+| LSTM | 0.374 | 0.311 | 0.414 | 67% | 35 | 40.0 |
+| GRU | 0.891 | 0.833 | 0.000 | 0% | - | 0.0 |
+| Transformer (pre-trained + fine-tuned) | 0.873 | 0.844 | 0.727 | 67% | 45 | 26.7 |
+|   ablation: no pre-training | 0.893 | 0.861 | 0.741 | 100% | 40 | 40.0 |
+|   ablation: no call-graph attention | 0.811 | 0.800 | 0.286 | 67% | 20 | 0.0 |
 
 ## Validation
 
 | model | PR-AUC | ROC-AUC | F1 | incidents warned | median lead (s) | false alarms / h |
 |---|---|---|---|---|---|---|
-| Static SLO-proximity rule | 0.679 | 0.000 | 0.571 | 100% | 40 | 72.0 |
-| Static z-score rule | 0.950 | 0.750 | 0.857 | 100% | 30 | 0.0 |
-| Isolation Forest | 0.679 | 0.000 | 0.571 | 100% | 20 | 72.0 |
-| LSTM | 0.679 | 0.000 | 0.571 | 100% | 30 | 72.0 |
-| GRU | 1.000 | 1.000 | 0.857 | 100% | 30 | 0.0 |
-| Transformer (pre-trained + fine-tuned) | 1.000 | 1.000 | 0.857 | 100% | 40 | 0.0 |
-|   ablation: no pre-training | 1.000 | 1.000 | 0.857 | 100% | 40 | 0.0 |
-|   ablation: no call-graph attention | 1.000 | 1.000 | 0.857 | 100% | 40 | 0.0 |
+| Static SLO-proximity rule | 0.182 | 0.125 | 0.000 | 0% | - | 30.0 |
+| Static z-score rule | 0.271 | 0.361 | 0.286 | 100% | 50 | 60.0 |
+| Isolation Forest | 0.157 | 0.000 | 0.000 | 0% | - | 45.0 |
+| LSTM | 1.000 | 1.000 | 1.000 | 100% | 60 | 0.0 |
+| GRU | 0.714 | 0.787 | 0.667 | 100% | 30 | 0.0 |
+| Transformer (pre-trained + fine-tuned) | 0.169 | 0.093 | 0.000 | 0% | - | 45.0 |
+|   ablation: no pre-training | 0.169 | 0.093 | 0.000 | 0% | - | 30.0 |
+|   ablation: no call-graph attention | 0.191 | 0.231 | 0.154 | 100% | 60 | 45.0 |

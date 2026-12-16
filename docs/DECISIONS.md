@@ -117,3 +117,11 @@ process (collector and API), always starting at the live end of the topic; (2) w
 so real outages still produce empty windows. The affected replay range of the short run
 (window_start 1797350960–1797351520, before the mem-stress fault started) was deleted from
 `data/short`. The full run uses the fixed code.
+
+## 2026-12-16 — First full run lost to laptop sleep; orchestrator made suspend-proof
+The 8 h run started at 22:00 slept through the night (Windows idle sleep). On waking the
+orchestrator saw 8 h of wall time gone and stopped with 0 episodes. Fix: the orchestrator calls
+`SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)` to block idle sleep (no admin
+needed), and a suspend-aware clock detects time jumps, logs them, and leaves them out of the run
+time (recorded in meta.json as `suspends`). Restarted at 06:05 on 2026-12-16. Closing the lid
+still suspends; the windows lost during a suspend are simply missing (marked not present).
