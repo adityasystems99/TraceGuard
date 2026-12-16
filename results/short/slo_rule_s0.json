@@ -19,7 +19,13 @@
     "alert_onsets": 2,
     "false_alarms": 2,
     "false_alarms_per_hour": 30.0,
-    "monitored_hours": 0.06666666666666667
+    "monitored_hours": 0.06666666666666667,
+    "root_cause_n": 0,
+    "root_cause_accuracy": null,
+    "root_cause_chance": 0.1,
+    "ttf_n": 0,
+    "ttf_mae_s": null,
+    "ttf_naive_mae_s": null
   },
   "test": {
     "n": 8,
@@ -38,7 +44,13 @@
     "alert_onsets": 2,
     "false_alarms": 1,
     "false_alarms_per_hour": 45.0,
-    "monitored_hours": 0.022222222222222223
+    "monitored_hours": 0.022222222222222223,
+    "root_cause_n": 1,
+    "root_cause_accuracy": 0.0,
+    "root_cause_chance": 0.1,
+    "ttf_n": 0,
+    "ttf_mae_s": null,
+    "ttf_naive_mae_s": null
   },
   "test_unseen": {
     "n": 27,
@@ -57,9 +69,17 @@
     "alert_onsets": 4,
     "false_alarms": 3,
     "false_alarms_per_hour": 40.0,
-    "monitored_hours": 0.075
+    "monitored_hours": 0.075,
+    "root_cause_n": 1,
+    "root_cause_accuracy": 1.0,
+    "root_cause_chance": 0.1,
+    "ttf_n": 0,
+    "ttf_mae_s": null,
+    "ttf_naive_mae_s": null
   },
   "info": {
+    "infer_ms_p50": 0.01200000406242907,
+    "infer_ms_p95": 0.03140500630252063,
     "train_seconds": 0.0
   }
 }

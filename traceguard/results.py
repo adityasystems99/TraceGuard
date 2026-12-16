@@ -21,7 +21,8 @@ from traceguard.data.dataset import load
 from traceguard.models.train import MODELS
 
 METRICS = ["pr_auc", "roc_auc", "f1", "precision", "recall", "incident_recall",
-           "median_lead_s", "false_alarms_per_hour"]
+           "median_lead_s", "false_alarms_per_hour", "root_cause_accuracy", "ttf_mae_s",
+           "ttf_naive_mae_s"]
 LABELS = {"slo_rule": "Static SLO-proximity rule", "zscore_rule": "Static z-score rule",
           "iforest": "Isolation Forest", "lstm": "LSTM", "gru": "GRU",
           "transformer": "Transformer (pre-trained + fine-tuned)",
@@ -36,10 +37,13 @@ def collect(run: str) -> dict:
         by_model[r["model"]].append(r)
     summary: dict = {}
     for model, runs in by_model.items():
-        summary[model] = {"seeds": [r["seed"] for r in runs],
-                          "params": runs[0].get("info", {}).get("params"),
-                          "train_seconds": float(np.mean([r["info"]["train_seconds"]
-                                                          for r in runs]))}
+        info = [r.get("info", {}) for r in runs]
+        summary[model] = {"seeds": [r["seed"] for r in runs], "params": info[0].get("params"),
+                          "train_seconds": float(np.mean([i["train_seconds"] for i in info])),
+                          "infer_ms_p50": float(np.mean([i.get("infer_ms_p50", np.nan)
+                                                         for i in info])),
+                          "infer_ms_p95": float(np.mean([i.get("infer_ms_p95", np.nan)
+                                                         for i in info]))}
         for split in ("val", "test", "test_unseen"):
             summary[model][split] = {}
             for m in METRICS:
@@ -48,8 +52,8 @@ def collect(run: str) -> dict:
                                              "std": float(np.std(vals)), "n": len(vals)}
                                             if vals else None)
             if runs and split in runs[0]:
-                summary[model][split]["incidents"] = runs[0][split]["incidents"]
-                summary[model][split]["positives"] = runs[0][split]["positives"]
+                for k in ("incidents", "positives", "n", "root_cause_n", "ttf_n"):
+                    summary[model][split][k] = runs[0][split].get(k)
     return summary
 
 
@@ -64,15 +68,33 @@ def fmt(v: dict | None, pct: bool = False, digits: int = 3) -> str:
 
 
 def table(summary: dict, split: str) -> list[str]:
-    rows = ["| model | PR-AUC | ROC-AUC | F1 | incidents warned | median lead (s) | "
-            "false alarms / h |", "|---|---|---|---|---|---|---|"]
+    """Detection quality (window level) and operational metrics (incident level)."""
+    rows = ["| model | AUPRC | AUROC | precision | recall | F1 | incidents warned | "
+            "median lead (s) | false alarms / h |", "|---|---|---|---|---|---|---|---|---|"]
     for m in MODELS:
         if m not in summary or not summary[m].get(split):
             continue
         s = summary[m][split]
-        rows.append(f"| {LABELS[m]} | {fmt(s['pr_auc'])} | {fmt(s['roc_auc'])} | {fmt(s['f1'])} "
+        rows.append(f"| {LABELS[m]} | {fmt(s['pr_auc'])} | {fmt(s['roc_auc'])} "
+                    f"| {fmt(s['precision'])} | {fmt(s['recall'])} | {fmt(s['f1'])} "
                     f"| {fmt(s['incident_recall'], pct=True)} | {fmt(s['median_lead_s'], digits=0)}"
                     f" | {fmt(s['false_alarms_per_hour'], digits=1)} |")
+    return rows
+
+
+def ops_table(summary: dict, split: str) -> list[str]:
+    rows = ["| model | root-cause accuracy (n) | time-to-failure MAE (s) | naive TTF MAE (s) | "
+            "inference p50 / p95 (ms, 1 window) | train time (s) | params |",
+            "|---|---|---|---|---|---|---|"]
+    for m in MODELS:
+        if m not in summary or not summary[m].get(split):
+            continue
+        s, g = summary[m][split], summary[m]
+        rc = f"{fmt(s['root_cause_accuracy'], pct=True)} ({s.get('root_cause_n')})"
+        rows.append(f"| {LABELS[m]} | {rc} | {fmt(s['ttf_mae_s'], digits=0)} "
+                    f"| {fmt(s['ttf_naive_mae_s'], digits=0)} "
+                    f"| {g['infer_ms_p50']:.2f} / {g['infer_ms_p95']:.2f} "
+                    f"| {g['train_seconds']:.1f} | {g['params'] or '-'} |")
     return rows
 
 
@@ -183,7 +205,11 @@ def main() -> None:
     for split, title in (("test", "Test, seen fault types"),
                          ("test_unseen", "Test, unseen fault types (held out)"),
                          ("val", "Validation")):
-        lines += [f"## {title}", ""] + table(summary, split) + [""]
+        lines += [f"## {title}", ""] + table(summary, split) + [""] + ops_table(summary, split) + [
+            "", "Root-cause accuracy: share of warned, fault-caused incidents where the suspected "
+            "service at the first alert is the injected target (chance = 1/10). TTF is predicted "
+            "only by the Transformer family; the naive baseline always predicts the median "
+            "training TTF.", ""]
     (out / "results_table.md").write_text("\n".join(lines), encoding="utf-8")
     figs = Path("docs/figures")
     figs.mkdir(parents=True, exist_ok=True)

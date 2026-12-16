@@ -5,6 +5,8 @@
     ],
     "params": 32769,
     "train_seconds": 0.03956246376037598,
+    "infer_ms_p50": NaN,
+    "infer_ms_p95": NaN,
     "val": {
       "pr_auc": {
         "mean": 0.7135854341736695,
@@ -46,8 +48,14 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": null,
+      "ttf_mae_s": null,
+      "ttf_naive_mae_s": null,
       "incidents": 1,
-      "positives": 6
+      "positives": 6,
+      "n": 24,
+      "root_cause_n": null,
+      "ttf_n": null
     },
     "test": {
       "pr_auc": {
@@ -86,8 +94,14 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": null,
+      "ttf_mae_s": null,
+      "ttf_naive_mae_s": null,
       "incidents": 1,
-      "positives": 6
+      "positives": 6,
+      "n": 8,
+      "root_cause_n": null,
+      "ttf_n": null
     },
     "test_unseen": {
       "pr_auc": {
@@ -126,8 +140,14 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": null,
+      "ttf_mae_s": null,
+      "ttf_naive_mae_s": null,
       "incidents": 3,
-      "positives": 12
+      "positives": 12,
+      "n": 27,
+      "root_cause_n": null,
+      "ttf_n": null
     }
   },
   "iforest": {
@@ -136,6 +156,8 @@
     ],
     "params": null,
     "train_seconds": 0.7581820487976074,
+    "infer_ms_p50": NaN,
+    "infer_ms_p95": NaN,
     "val": {
       "pr_auc": {
         "mean": 0.15744970132841987,
@@ -173,8 +195,14 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": null,
+      "ttf_mae_s": null,
+      "ttf_naive_mae_s": null,
       "incidents": 1,
-      "positives": 6
+      "positives": 6,
+      "n": 24,
+      "root_cause_n": null,
+      "ttf_n": null
     },
     "test": {
       "pr_auc": {
@@ -217,8 +245,14 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": null,
+      "ttf_mae_s": null,
+      "ttf_naive_mae_s": null,
       "incidents": 1,
-      "positives": 6
+      "positives": 6,
+      "n": 8,
+      "root_cause_n": null,
+      "ttf_n": null
     },
     "test_unseen": {
       "pr_auc": {
@@ -261,8 +295,14 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": null,
+      "ttf_mae_s": null,
+      "ttf_naive_mae_s": null,
       "incidents": 3,
-      "positives": 12
+      "positives": 12,
+      "n": 27,
+      "root_cause_n": null,
+      "ttf_n": null
     }
   },
   "lstm": {
@@ -271,6 +311,8 @@
     ],
     "params": 41089,
     "train_seconds": 14.841188907623291,
+    "infer_ms_p50": NaN,
+    "infer_ms_p95": NaN,
     "val": {
       "pr_auc": {
         "mean": 1.0,
@@ -312,8 +354,14 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": null,
+      "ttf_mae_s": null,
+      "ttf_naive_mae_s": null,
       "incidents": 1,
-      "positives": 6
+      "positives": 6,
+      "n": 24,
+      "root_cause_n": null,
+      "ttf_n": null
     },
     "test": {
       "pr_auc": {
@@ -356,8 +404,14 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": null,
+      "ttf_mae_s": null,
+      "ttf_naive_mae_s": null,
       "incidents": 1,
-      "positives": 6
+      "positives": 6,
+      "n": 8,
+      "root_cause_n": null,
+      "ttf_n": null
     },
     "test_unseen": {
       "pr_auc": {
@@ -400,8 +454,14 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": null,
+      "ttf_mae_s": null,
+      "ttf_naive_mae_s": null,
       "incidents": 3,
-      "positives": 12
+      "positives": 12,
+      "n": 27,
+      "root_cause_n": null,
+      "ttf_n": null
     }
   },
   "slo_rule": {
@@ -410,6 +470,8 @@
     ],
     "params": null,
     "train_seconds": 0.0,
+    "infer_ms_p50": 0.01200000406242907,
+    "infer_ms_p95": 0.03140500630252063,
     "val": {
       "pr_auc": {
         "mean": 0.18167600373482728,
@@ -447,8 +509,14 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": null,
+      "ttf_mae_s": null,
+      "ttf_naive_mae_s": null,
       "incidents": 1,
-      "positives": 6
+      "positives": 6,
+      "n": 24,
+      "root_cause_n": 0,
+      "ttf_n": 0
     },
     "test": {
       "pr_auc": {
@@ -491,8 +559,18 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "ttf_mae_s": null,
+      "ttf_naive_mae_s": null,
       "incidents": 1,
-      "positives": 6
+      "positives": 6,
+      "n": 8,
+      "root_cause_n": 1,
+      "ttf_n": 0
     },
     "test_unseen": {
       "pr_auc": {
@@ -535,8 +613,18 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": {
+        "mean": 1.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "ttf_mae_s": null,
+      "ttf_naive_mae_s": null,
       "incidents": 3,
-      "positives": 12
+      "positives": 12,
+      "n": 27,
+      "root_cause_n": 1,
+      "ttf_n": 0
     }
   },
   "transformer_nograph": {
@@ -545,6 +633,8 @@
     ],
     "params": 29197,
     "train_seconds": 0.3028829097747803,
+    "infer_ms_p50": NaN,
+    "infer_ms_p95": NaN,
     "val": {
       "pr_auc": {
         "mean": 0.19063711343123108,
@@ -586,8 +676,14 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": null,
+      "ttf_mae_s": null,
+      "ttf_naive_mae_s": null,
       "incidents": 1,
-      "positives": 6
+      "positives": 6,
+      "n": 24,
+      "root_cause_n": null,
+      "ttf_n": null
     },
     "test": {
       "pr_auc": {
@@ -626,8 +722,14 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": null,
+      "ttf_mae_s": null,
+      "ttf_naive_mae_s": null,
       "incidents": 1,
-      "positives": 6
+      "positives": 6,
+      "n": 8,
+      "root_cause_n": null,
+      "ttf_n": null
     },
     "test_unseen": {
       "pr_auc": {
@@ -670,8 +772,14 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": null,
+      "ttf_mae_s": null,
+      "ttf_naive_mae_s": null,
       "incidents": 3,
-      "positives": 12
+      "positives": 12,
+      "n": 27,
+      "root_cause_n": null,
+      "ttf_n": null
     }
   },
   "transformer_nopretrain": {
@@ -680,6 +788,8 @@
     ],
     "params": 29197,
     "train_seconds": 0.23370838165283203,
+    "infer_ms_p50": NaN,
+    "infer_ms_p95": NaN,
     "val": {
       "pr_auc": {
         "mean": 0.1693286116425166,
@@ -717,8 +827,14 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": null,
+      "ttf_mae_s": null,
+      "ttf_naive_mae_s": null,
       "incidents": 1,
-      "positives": 6
+      "positives": 6,
+      "n": 24,
+      "root_cause_n": null,
+      "ttf_n": null
     },
     "test": {
       "pr_auc": {
@@ -761,8 +877,14 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": null,
+      "ttf_mae_s": null,
+      "ttf_naive_mae_s": null,
       "incidents": 1,
-      "positives": 6
+      "positives": 6,
+      "n": 8,
+      "root_cause_n": null,
+      "ttf_n": null
     },
     "test_unseen": {
       "pr_auc": {
@@ -805,24 +927,32 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": null,
+      "ttf_mae_s": null,
+      "ttf_naive_mae_s": null,
       "incidents": 3,
-      "positives": 12
+      "positives": 12,
+      "n": 27,
+      "root_cause_n": null,
+      "ttf_n": null
     }
   },
   "transformer": {
     "seeds": [
       0
     ],
-    "params": 29197,
-    "train_seconds": 0.3827242851257324,
+    "params": 31310,
+    "train_seconds": 5.197988271713257,
+    "infer_ms_p50": 2.2965499956626445,
+    "infer_ms_p95": 3.3921449939953154,
     "val": {
       "pr_auc": {
-        "mean": 0.1693286116425166,
+        "mean": 0.18775347095359884,
         "std": 0.0,
         "n": 1
       },
       "roc_auc": {
-        "mean": 0.09259259259259263,
+        "mean": 0.21296296296296297,
         "std": 0.0,
         "n": 1
       },
@@ -848,21 +978,35 @@
       },
       "median_lead_s": null,
       "false_alarms_per_hour": {
-        "mean": 45.0,
+        "mean": 60.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "root_cause_accuracy": null,
+      "ttf_mae_s": {
+        "mean": 108.4169435898463,
+        "std": 0.0,
+        "n": 1
+      },
+      "ttf_naive_mae_s": {
+        "mean": 63.75,
         "std": 0.0,
         "n": 1
       },
       "incidents": 1,
-      "positives": 6
+      "positives": 6,
+      "n": 24,
+      "root_cause_n": 0,
+      "ttf_n": 24
     },
     "test": {
       "pr_auc": {
-        "mean": 0.9484126984126984,
+        "mean": 0.9305555555555556,
         "std": 0.0,
         "n": 1
       },
       "roc_auc": {
-        "mean": 0.8333333333333333,
+        "mean": 0.75,
         "std": 0.0,
         "n": 1
       },
@@ -896,52 +1040,88 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "ttf_mae_s": {
+        "mean": 36.367568492889404,
+        "std": 0.0,
+        "n": 1
+      },
+      "ttf_naive_mae_s": {
+        "mean": 106.25,
+        "std": 0.0,
+        "n": 1
+      },
       "incidents": 1,
-      "positives": 6
+      "positives": 6,
+      "n": 8,
+      "root_cause_n": 1,
+      "ttf_n": 8
     },
     "test_unseen": {
       "pr_auc": {
-        "mean": 0.8732429879488705,
+        "mean": 0.8965141612200437,
         "std": 0.0,
         "n": 1
       },
       "roc_auc": {
-        "mean": 0.8444444444444444,
+        "mean": 0.8555555555555555,
         "std": 0.0,
         "n": 1
       },
       "f1": {
-        "mean": 0.7272727272727272,
+        "mean": 0.8181818181818182,
         "std": 0.0,
         "n": 1
       },
       "precision": {
-        "mean": 0.8,
+        "mean": 0.9,
         "std": 0.0,
         "n": 1
       },
       "recall": {
-        "mean": 0.6666666666666666,
+        "mean": 0.75,
         "std": 0.0,
         "n": 1
       },
       "incident_recall": {
-        "mean": 0.6666666666666666,
+        "mean": 1.0,
         "std": 0.0,
         "n": 1
       },
       "median_lead_s": {
-        "mean": 45.0,
+        "mean": 40.0,
         "std": 0.0,
         "n": 1
       },
       "false_alarms_per_hour": {
-        "mean": 26.666666666666668,
+        "mean": 13.333333333333334,
+        "std": 0.0,
+        "n": 1
+      },
+      "root_cause_accuracy": {
+        "mean": 0.6666666666666666,
+        "std": 0.0,
+        "n": 1
+      },
+      "ttf_mae_s": {
+        "mean": 61.731422401609876,
+        "std": 0.0,
+        "n": 1
+      },
+      "ttf_naive_mae_s": {
+        "mean": 97.38095238095238,
         "std": 0.0,
         "n": 1
       },
       "incidents": 3,
-      "positives": 12
+      "positives": 12,
+      "n": 27,
+      "root_cause_n": 3,
+      "ttf_n": 21
     }
   },
   "zscore_rule": {
@@ -950,6 +1130,8 @@
     ],
     "params": null,
     "train_seconds": 0.0,
+    "infer_ms_p50": NaN,
+    "infer_ms_p95": NaN,
     "val": {
       "pr_auc": {
         "mean": 0.2708486903533343,
@@ -991,8 +1173,14 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": null,
+      "ttf_mae_s": null,
+      "ttf_naive_mae_s": null,
       "incidents": 1,
-      "positives": 6
+      "positives": 6,
+      "n": 24,
+      "root_cause_n": null,
+      "ttf_n": null
     },
     "test": {
       "pr_auc": {
@@ -1035,8 +1223,14 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": null,
+      "ttf_mae_s": null,
+      "ttf_naive_mae_s": null,
       "incidents": 1,
-      "positives": 6
+      "positives": 6,
+      "n": 8,
+      "root_cause_n": null,
+      "ttf_n": null
     },
     "test_unseen": {
       "pr_auc": {
@@ -1079,8 +1273,14 @@
         "std": 0.0,
         "n": 1
       },
+      "root_cause_accuracy": null,
+      "ttf_mae_s": null,
+      "ttf_naive_mae_s": null,
       "incidents": 3,
-      "positives": 12
+      "positives": 12,
+      "n": 27,
+      "root_cause_n": null,
+      "ttf_n": null
     }
   }
 }

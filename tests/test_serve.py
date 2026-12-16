@@ -64,3 +64,5 @@ def test_api_endpoints(bundle, monkeypatch):
         assert r.status_code == 200 and 0 <= r.json()["failure_probability"] <= 1
         assert client.post("/predict", json={"windows": [[[0.0]]]}).status_code == 422
         assert "traceguard_alert_threshold 0.5" in client.get("/metrics").text
+        cors = client.get("/health", headers={"Origin": "https://example.vercel.app"})
+        assert cors.headers.get("access-control-allow-origin") == "*"

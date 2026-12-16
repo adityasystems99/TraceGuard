@@ -21,6 +21,7 @@ from pathlib import Path
 
 import numpy as np
 from fastapi import FastAPI, HTTPException, Response
+from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
 from pydantic import BaseModel
 
@@ -131,6 +132,11 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="TraceGuard", lifespan=lifespan)
+# The web dashboard (e.g. on Vercel, or localhost:5173) calls this API from the browser.
+# The API is read-only, so any origin is allowed by default; restrict it with TG_CORS_ORIGINS.
+app.add_middleware(CORSMiddleware,
+                   allow_origins=os.environ.get("TG_CORS_ORIGINS", "*").split(","),
+                   allow_methods=["GET", "POST"], allow_headers=["*"])
 
 
 class PredictRequest(BaseModel):
