@@ -21,7 +21,7 @@ Decisions and fallbacks: [docs/DECISIONS.md](docs/DECISIONS.md).
 ## Commands (run in Git Bash on Windows; make lives in ~/bin)
 - `make up` / `make down`: whole system. `make demo`: inject a fault and watch Grafana.
 - `make test`: pytest. `make lint`: ruff.
-- Python env: `uv venv --python 3.12 .venv` + `uv pip sync requirements.lock`
+- Python env: `make venv` (= `uv venv --python 3.12 .venv` + `uv pip sync requirements.lock --index-strategy unsafe-best-match`)
   (`.venv/Scripts/python` on Windows).
 
 ## Permanent rules

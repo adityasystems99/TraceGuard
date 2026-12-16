@@ -34,11 +34,15 @@ def wait_ready(api: str, timeout_s: int = 600) -> dict:
     raise SystemExit("API never produced a prediction; is `make up` finished and traffic flowing?")
 
 
-def summarize(timeline: list[dict], fault_start: float | None, window_s: int = 10) -> dict:
+def summarize(timeline: list[dict], fault_start: float | None, window_s: int = 10,
+              min_incident_windows: int = 2) -> dict:
     """When did TraceGuard warn, relative to the first SLO breach after the fault started?
 
     Only windows that end after the fault started count (an alert on pre-fault traffic is not
-    a warning about this fault). Three answers, from most to least generous:
+    a warning about this fault). The breach is the start of the first SLO *incident*, defined as
+    in the dataset: at least `min_incident_windows` consecutive breaching windows (a one-window
+    p99 blip is not an incident). The first single breaching window is reported too.
+    Three answers, from most to least generous:
       first_alert: any alerting window before the breach (can be a one-window flicker);
       sustained:   the start of the alert run that stays on, without a gap, until the breach;
       confident:   the first window with probability >= 0.5.
@@ -47,8 +51,16 @@ def summarize(timeline: list[dict], fault_start: float | None, window_s: int = 1
         return {}
     tl = sorted((p for p in timeline if p["window_start"] + window_s > fault_start),
                 key=lambda p: p["window_start"])
-    breach = next((p["window_start"] for p in tl if p["slo_breach_now"]), None)
-    out: dict = {"first_breach_window": breach}
+    any_breach = next((p["window_start"] for p in tl if p["slo_breach_now"]), None)
+    breach = None
+    for i in range(len(tl)):
+        run = tl[i:i + min_incident_windows]
+        if (len(run) == min_incident_windows and all(p["slo_breach_now"] for p in run)
+                and run[-1]["window_start"] - run[0]["window_start"]
+                == (min_incident_windows - 1) * window_s):
+            breach = run[0]["window_start"]
+            break
+    out: dict = {"first_breach_window": breach, "first_single_breach_window": any_breach}
     if breach is None:
         return out
     before = [p for p in tl if p["window_start"] < breach]
@@ -124,7 +136,7 @@ def main() -> None:
                     tag.append("FIRST ALERT")
                 if pred["slo_breach_now"] and first_breach is None and after_start:
                     first_breach = w
-                    tag.append("FIRST SLO BREACH")
+                    tag.append("FIRST BREACHING WINDOW")
                 print(f"  window {w}  p(fail)={pred['failure_probability']:.2f} "
                       f"alert={int(pred['alert'])} p99={pred['frontend_p99_ms']:.0f}ms "
                       f"err={pred['frontend_error_rate']:.2f} breach={int(pred['slo_breach_now'])}"

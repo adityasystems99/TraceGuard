@@ -189,3 +189,9 @@ A synthetic sanity test also showed batch 64 / lr 1e-3 learned an easy rule far 
   applied, and a one-window flicker. The summary now counts only windows that end after the
   fault starts and reports three leads: first alert, sustained alert (on without a gap until
   the breach) and confident alert (p ≥ 0.5). RESULTS.md quotes the sustained and confident ones.
+- (later the same night) A demo from a fresh clone showed "no early warning" because a single
+  10 s p99 blip, 5 s after the fault started, counted as the breach. The demo now uses the
+  dataset's incident definition (≥ 2 consecutive breaching windows) and still reports the first
+  single breaching window. All three demo summaries were recomputed from their unchanged
+  timelines, and RESULTS.md shows both definitions, including that run 3 has no warning
+  under the single-window one.

@@ -114,20 +114,32 @@ Most of the POST time is JSON encoding and Docker Desktop's network path on Wind
 ## Live demo
 
 `make demo` injects a ramping network delay into productcatalogservice (a fault type seen in
-training) while the deployed model scores live traffic. Two real runs (`results/demo/20261217-000116.json`,
-`results/demo/20261217-001034.json`):
+training) while the deployed model scores live traffic. These are three real runs
+(`results/demo/20261217-*.json`). Run 3 was made from a fresh `git clone` after `make up`.
 
-| run | first SLO breach (window) | sustained alert lead | confident alert lead (p ≥ 0.5) |
-|---|---|---|---|
-| 1 | 1797446130 | 120 s | 60 s |
-| 2 | 1797446680 | 70 s | 60 s |
+| run | first SLO incident (window) | sustained alert lead | confident alert lead (p ≥ 0.5) | first single breaching window |
+|---|---|---|---|---|
+| 1 | 1797446130 | 120 s | 60 s | 1797446130 |
+| 2 | 1797446700 | 90 s | 80 s | 1797446680 |
+| 3 (clean clone) | 1797447720 | 120 s | 80 s | 1797447510 |
 
-Sustained means the alert stayed on without a gap until the breach. In run 1 the alert also
-flickered on and off earlier, at probabilities just above the low threshold. The first version of
-the demo script counted that flicker, plus one window from before the fault was applied, as a
-210 s lead. That was wrong, and the script was fixed before these numbers were written down
-(the summary is recomputed from the unchanged timeline). Two runs of one familiar fault type are a
-demonstration, not a measurement: the test-set table above is the measurement.
+How to read the columns:
+- **SLO incident** uses the same definition as the dataset: at least 2 consecutive breaching windows.
+- **Sustained** means the alert stayed on without a gap until the incident.
+- **First single breaching window** is listed for transparency. In runs 2 and 3, the first breach
+  was a lone 10 s p99 blip with normal windows on both sides.
+  - In run 3, that blip happened 5 s after the fault started, while the first ramp stage was still tiny.
+  - Under a single-window definition, run 3 has **no** early warning and run 2's lead is 70 s / 60 s.
+
+How the demo script got here:
+1. The first version counted a one-window flicker and a window from before the fault was applied,
+   and reported a 210 s lead for run 1. That was wrong and was fixed.
+2. The single-window breach rule was then replaced by the dataset's incident rule, after run 3.
+3. All three summaries were recomputed from their unchanged timelines with
+   `traceguard.demo.summarize`.
+
+Three runs of one familiar fault type are a demonstration, not a measurement: the test-set table
+above is the measurement.
 
 ## Before and after the training fix
 
@@ -196,6 +208,6 @@ are never executed automatically, and were never tested to prevent failures.
   at their first epoch) with forward-chaining cross-validation. Transformer test AUPRC went from
   0.480 to 0.569 and false alarms from 10.0 to 6.5 per hour, without tuning on test data.
 - Served the model live with FastAPI reading Kafka (3.8 ms p50 model inference, 3.2 ms p50 for the
-  latest prediction), with Prometheus/Grafana and a React dashboard. In 2 live fault-injection demos the
-  alert held 120 s and 70 s before the SLO breach, and a train/serve skew test checks that live and
+  latest prediction), with Prometheus/Grafana and a React dashboard. In 3 live fault-injection demos the
+  alert held 90–120 s before the SLO incident, and a train/serve skew test checks that live and
   offline scores agree within 1e-4.

@@ -4,13 +4,15 @@
     "target": "productcatalogservice",
     "fault_start": 1797446496.7924497,
     "fault_end": 1797446784.3572412,
-    "first_breach_window": 1797446680,
+    "first_breach_window": 1797446700,
+    "first_single_breach_window": 1797446680,
     "first_alert_window": 1797446610,
-    "first_alert_lead_s": 70,
+    "first_alert_lead_s": 90,
     "sustained_alert_window": 1797446610,
-    "sustained_alert_lead_s": 70,
+    "sustained_alert_lead_s": 90,
     "confident_alert_window": 1797446620,
-    "confident_alert_lead_s": 60
+    "confident_alert_lead_s": 80,
+    "note": "summary recomputed with traceguard.demo.summarize (post-fault windows only; incident = 2+ consecutive breaching windows, as in the dataset); timeline unchanged"
   },
   "timeline": [
     {

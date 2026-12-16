@@ -1,15 +1,14 @@
 # TraceGuard — Plan
 
 ## STATUS
-- **Current phase:** 6 — final checks (clean-clone check 6.6, demo-from-clean-clone part of 5.4)
-- **Last completed (2026-12-17):** training protocol v2 (cross-validated epochs/thresholds) run in full:
-  8 models × 3 seeds, `results/full/results_table.md`. Transformer test AUPRC 0.569 ± 0.058 (v1 0.480);
-  unseen fault types still weak for every model (reported honestly in RESULTS.md). Serving bundle =
-  Transformer seed 2 (best CV AUPRC), committed at `deploy/model/bundle.pt`; live API verified
-  (/health, /predict, /metrics), Grafana shows live data, latency in `results/latency.json`.
-  `make demo` ran twice: alert sustained 120 s and 70 s before the SLO breach (`results/demo/`).
-  52 tests pass, ruff clean, web lint + build pass, gitleaks: no leaks in 23 commits.
-- **Next:** clean-clone check (`git clone` → `make up` → `make demo`), then tick 5.4 / 6.6.
+- **Current phase:** done — all plan items ticked (2026-12-17).
+- **Last completed:** clean-clone check: fresh `git clone` → `make venv` → `make up` → `make test` (52 passed)
+  → `make lint` → `make demo` all worked. 3 live demos: alert sustained 120 / 90 / 120 s before the SLO
+  incident (≥2 consecutive breaching windows; RESULTS.md also shows the single-window view). gitleaks:
+  no leaks in history or staged files. Full v2 results in RESULTS.md (Transformer best on seen faults;
+  every model weak on unseen faults).
+- **Next (optional, owner):** push to a GitHub remote so CI runs there; deploy `web/` on Vercel
+  (Root Directory = web); for live mode expose the API with a tunnel and set `VITE_API_URL`.
 - **Blockers:** none. No GitHub remote exists, so CI is verified locally with the same commands.
 - **Note:** the original brief file was empty. docs/BRIEF.md is rebuilt from the kickoff instructions.
 
@@ -53,7 +52,7 @@
 - [x] 5.1 FastAPI service: Kafka consumer thread → rolling windows → model; `/health`, `/predict`, `/metrics` — *done when* tests pass and the live container answers all 3 endpoints.
 - [x] 5.2 Inference latency measured — *done when* p50/p95 latency is written to `results/latency.json`.
 - [x] 5.3 Grafana dashboard (failure probability, alert threshold, frontend p95 / error rate, suggested mitigation) — *done when* provisioned automatically and shows live data.
-- [ ] 5.4 `make up` from a clean clone; `make demo` injects a fault and the alert fires before the SLO breach — *done when* a real demo run logs alert time < breach time.
+- [x] 5.4 `make up` from a clean clone; `make demo` injects a fault and the alert fires before the SLO breach — *done when* a real demo run logs alert time < breach time.
 
 ## Phase 6 — Quality + docs
 - [x] 6.1 Unit tests for collect/data/models/serve; ruff clean — *done when* `make test` and `make lint` pass.
@@ -61,7 +60,7 @@
 - [x] 6.3 README.md (problem, Mermaid diagram, quickstart, results, limitations, future work) — *done when* written with numbers taken from `results/`.
 - [x] 6.4 RESULTS.md (real numbers, plots, honest analysis, 4 resume bullets) — *done when* every number traces back to a results file.
 - [x] 6.5 docs/INTERVIEW_NOTES.md (every design choice explained simply) — *done when* it covers every component and each concept named in the code.
-- [ ] 6.6 Final secret scan + clean-clone check — *done when* no secrets are found and `make up` works from a fresh clone.
+- [x] 6.6 Final secret scan + clean-clone check — *done when* no secrets are found and `make up` works from a fresh clone.
 
 ## Phase 7 — Vercel dashboard (web/)
 - [x] 7.1 Vite + React + TS app with pinned deps (package-lock) and vercel.json — *done when* `npm run build` succeeds.

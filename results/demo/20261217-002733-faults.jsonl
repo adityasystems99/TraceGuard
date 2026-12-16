@@ -1,0 +1,9 @@
+{"event": "episode_start", "episode": "demo20261217002733", "fault": "net-delay", "target": "productcatalogservice", "t": 1797447515.0795348}
+{"event": "stage", "episode": "demo20261217002733", "fault": "net-delay", "target": "productcatalogservice", "stage": 0, "params": {"latency": "5ms"}, "start": 1797447515.849019, "end": 1797447555.849131}
+{"event": "stage", "episode": "demo20261217002733", "fault": "net-delay", "target": "productcatalogservice", "stage": 1, "params": {"latency": "10ms"}, "start": 1797447556.906283, "end": 1797447596.9065938}
+{"event": "stage", "episode": "demo20261217002733", "fault": "net-delay", "target": "productcatalogservice", "stage": 2, "params": {"latency": "20ms"}, "start": 1797447597.9638546, "end": 1797447637.9671896}
+{"event": "stage", "episode": "demo20261217002733", "fault": "net-delay", "target": "productcatalogservice", "stage": 3, "params": {"latency": "40ms"}, "start": 1797447639.0522957, "end": 1797447679.0529604}
+{"event": "stage", "episode": "demo20261217002733", "fault": "net-delay", "target": "productcatalogservice", "stage": 4, "params": {"latency": "80ms"}, "start": 1797447680.2681804, "end": 1797447720.2687466}
+{"event": "stage", "episode": "demo20261217002733", "fault": "net-delay", "target": "productcatalogservice", "stage": 5, "params": {"latency": "160ms"}, "start": 1797447721.3467333, "end": 1797447761.3470516}
+{"event": "stage", "episode": "demo20261217002733", "fault": "net-delay", "target": "productcatalogservice", "stage": 6, "params": {"latency": "320ms"}, "start": 1797447762.32341, "end": 1797447802.3259041}
+{"event": "episode_end", "episode": "demo20261217002733", "fault": "net-delay", "target": "productcatalogservice", "start": 1797447515.0795348, "end": 1797447802.8580616}

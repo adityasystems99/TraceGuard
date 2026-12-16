@@ -5,13 +5,14 @@
     "fault_start": 1797445938.8755121,
     "fault_end": 1797446229.6146514,
     "first_breach_window": 1797446130,
+    "first_single_breach_window": 1797446130,
     "first_alert_window": 1797445970,
     "first_alert_lead_s": 160,
     "sustained_alert_window": 1797446010,
     "sustained_alert_lead_s": 120,
     "confident_alert_window": 1797446070,
     "confident_alert_lead_s": 60,
-    "note": "summary recomputed with traceguard.demo.summarize after the pre-fault-alert fix; timeline unchanged"
+    "note": "summary recomputed with traceguard.demo.summarize (post-fault windows only; incident = 2+ consecutive breaching windows, as in the dataset); timeline unchanged"
   },
   "timeline": [
     {

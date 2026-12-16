@@ -63,9 +63,9 @@ function Overview({ data }: { data: Recorded }) {
         </table>
       </Card>
       {data.demos.runs.length > 0 && (
-        <Card title="Live demo runs (make demo)" note="A ramping fault injected into the running system while the deployed model scored live traffic. Sustained = the alert stayed on without a gap until the breach; confident = probability of at least 50%.">
+        <Card title="Live demo runs (make demo)" note="A ramping fault injected into the running system while the deployed model scored live traffic. Incident = 2+ consecutive breaching windows, as in the dataset. Sustained = the alert stayed on without a gap until the incident; confident = probability of at least 50%.">
           <table>
-            <thead><tr><th>fault → target</th><th>first SLO breach</th><th>sustained alert lead</th><th>confident alert lead</th></tr></thead>
+            <thead><tr><th>fault → target</th><th>first SLO incident</th><th>sustained alert lead</th><th>confident alert lead</th></tr></thead>
             <tbody>
               {data.demos.runs.map((r, i) => {
                 const m = r.summary as Record<string, number | string | null>;
