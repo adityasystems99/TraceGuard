@@ -105,6 +105,7 @@ def plot_overview(ds: dict, path: Path) -> None:
                         fontsize=8, color=plotstyle.TEXT2, va="bottom")
             ax.axvline(t[idx[0]], color="#999", lw=0.8)
     ax.set_yscale("symlog", linthresh=100)
+    ax.set_ylim(bottom=0)  # latency is never negative
     ax.set_xlabel("hours since start")
     ax.set_ylabel("frontend p99 latency (ms)")
     ax.set_title("Collected data: frontend latency, injected faults and SLO incidents", pad=14)

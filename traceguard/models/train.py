@@ -5,6 +5,18 @@ Usage:
   python -m traceguard.models.train --run full --models transformer --seeds 0 1 2
 
 Results go to results/<run>/<model>_s<seed>.json; per-window scores to data/<run>/scores/.
+
+Protocol (identical for every model, never touches the test period):
+  * "dev" period = train + val splits (first 70% of the run, unseen fault types excluded).
+  * Forward-chaining cross-validation on dev: 5 time blocks; fold k trains on blocks < k
+    (minus a gap of lookback+horizon windows) and validates on block k, for k = 2, 3, 4.
+  * Neural models: the number of epochs is the argmax of the mean fold PR-AUC curve; the final
+    model is retrained on all of dev for that many epochs. Out-of-fold (OOF) scores are kept.
+  * The alert threshold of every model is chosen on the OOF blocks (max F1); "val" metrics in
+    the results are those OOF metrics.
+  * Training loss skips "signal-free" positives: windows labelled positive only because a fault
+    that has not started yet will break the SLO (nothing in the input can predict it).
+    Evaluation labels are unchanged.
 """
 
 from __future__ import annotations
@@ -54,6 +66,51 @@ def batches(n: int, size: int, rng: np.random.Generator | None = None):
     order = rng.permutation(n) if rng is not None else np.arange(n)
     for i in range(0, n, size):
         yield order[i:i + size]
+
+
+def dev_folds(dev_idx: np.ndarray, gap: int, n_blocks: int = 5, first_val: int = 2,
+              y: np.ndarray | None = None):
+    """Forward-chaining folds over the (time-sorted) dev windows: train on the past only.
+
+    Blocks are contiguous in time. With labels `y`, block edges are placed so every block holds
+    about the same number of positive windows (failures are bursty; equal-length blocks can end
+    up with none). Without `y`, blocks have equal length."""
+    dev_idx = np.sort(dev_idx)
+    if y is not None and y[dev_idx].sum() >= n_blocks:
+        cum = np.cumsum(y[dev_idx])
+        edges = [int(np.searchsorted(cum, cum[-1] * k / n_blocks, side="right"))
+                 for k in range(1, n_blocks)]
+        blocks = np.split(dev_idx, edges)
+    else:
+        blocks = np.array_split(dev_idx, n_blocks)
+    for k in range(first_val, n_blocks):
+        va = blocks[k]
+        tr = np.concatenate(blocks[:k])
+        yield tr[tr < va[0] - gap], va
+
+
+def signal_free_positives(ds: dict) -> np.ndarray:
+    """Positive windows whose upcoming failure is caused by a fault that starts AFTER the window
+    ends: no input feature can carry a warning, so they are left out of the training loss."""
+    y, failing, ep_idx = ds["y"].astype(bool), ds["failing"].astype(bool), ds["ep_idx"]
+    times, H, W = ds["times"], int(ds["config"]["horizon"]), int(ds["config"]["window_s"])
+    starts = [e["start"] for e in ds["episodes"]]
+    out = np.zeros(len(y), dtype=bool)
+    for t in np.flatnonzero(y):
+        nxt = np.flatnonzero(failing[t + 1:t + 1 + H])
+        if len(nxt) == 0:
+            continue
+        k = ep_idx[t + 1 + nxt[0]]
+        if k >= 0 and times[t] + W <= starts[k]:
+            out[t] = True
+    return out
+
+
+def choose_epochs(curves: list[list[float]]) -> tuple[int, list[float]]:
+    """Epoch count (1-based) maximising the mean fold PR-AUC, after a 3-epoch moving average."""
+    mean = np.nanmean(np.array(curves, dtype=float), axis=0)
+    smooth = np.convolve(np.pad(mean, 1, mode="edge"), np.ones(3) / 3, mode="valid")
+    return int(np.nanargmax(smooth)) + 1, mean.tolist()
 
 
 @torch.no_grad()
@@ -111,22 +168,32 @@ def pretrain(model: CallGraphTransformer, Xw: np.ndarray, epochs: int, seed: int
     return losses
 
 
-def finetune(model: nn.Module, Xtr, ytr, Xva, yva, epochs: int, seed: int, lr: float = 1e-3,
-             patience: int = 8, log=print, ttf_tr: np.ndarray | None = None,
-             ttf_weight: float = 0.3) -> dict:
-    """Supervised training with class-balanced BCE; keep the epoch with the best val PR-AUC."""
+def finetune(model: nn.Module, Xtr, ytr, epochs: int, seed: int, lr: float = 3e-3,
+             log=print, ttf_tr: np.ndarray | None = None, ttf_weight: float = 0.3,
+             evals: dict | None = None, noise: float = 0.05, token_drop: float = 0.1,
+             weight_decay: float = 1e-3, batch_size: int = 32) -> dict:
+    """Supervised training for a FIXED number of epochs with class-balanced BCE.
+
+    Augmentation (training only): small Gaussian noise on the scaled features and random
+    (time, service) token dropout to 0 (= the training median). If `evals` is given
+    ({name: (X, y)}), PR-AUC and predictions are recorded after every epoch."""
     from sklearn.metrics import average_precision_score
 
     rng = np.random.default_rng(seed)
+    gen = torch.Generator().manual_seed(seed)
     pos = max(float(ytr.sum()), 1.0)
-    pos_weight = torch.tensor((len(ytr) - pos) / pos)
-    lossf = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
-    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
-    best, best_state, bad, hist = -1.0, None, 0, []
-    for ep in range(epochs):
+    lossf = nn.BCEWithLogitsLoss(pos_weight=torch.tensor((len(ytr) - pos) / pos))
+    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
+    curves = {k: [] for k in (evals or {})}
+    preds = {k: [] for k in (evals or {})}
+    for _ in range(epochs):
         model.train()
-        for b in batches(len(Xtr), 64, rng):
+        for b in batches(len(Xtr), batch_size, rng):
             x, y = torch.from_numpy(Xtr[b]), torch.from_numpy(ytr[b].astype(np.float32))
+            if noise:
+                x = x + noise * torch.randn(x.shape, generator=gen)
+            if token_drop:
+                x = x * (torch.rand(x.shape[:3], generator=gen) >= token_drop).unsqueeze(-1)
             if ttf_tr is not None:
                 logit, ttf_min = model.forward_both(x)
                 loss = lossf(logit, y)
@@ -140,36 +207,34 @@ def finetune(model: nn.Module, Xtr, ytr, Xva, yva, epochs: int, seed: int, lr: f
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
-        pva = predict(model, Xva)
-        ap = average_precision_score(yva, pva) if 0 < yva.sum() < len(yva) else 0.0
-        hist.append(ap)
-        if ap > best:
-            best, bad = ap, 0
-            best_state = {k: v.clone() for k, v in model.state_dict().items()}
-        else:
-            bad += 1
-        if ep % 5 == 0:
-            log(f"  epoch {ep:3d} val_pr_auc={ap:.4f}")
-        if bad >= patience:
-            break
-    if best_state is not None:
-        model.load_state_dict(best_state)
-    return {"best_val_pr_auc": best, "epochs_run": len(hist), "val_history": hist}
+        for k, (Xe, ye) in (evals or {}).items():
+            pe = predict(model, Xe)
+            preds[k].append(pe)
+            curves[k].append(float(average_precision_score(ye, pe))
+                             if 0 < ye.sum() < len(ye) else float("nan"))
+    return {"curves": curves, "preds": preds}
 
 
 # ---------------------------------------------------------------- one experiment
 def run_one(name: str, ds: dict, seed: int, epochs: int, pre_epochs: int, log=print):
+    """`epochs` = maximum fine-tuning epochs tried in cross-validation."""
     torch.manual_seed(seed)
     np.random.seed(seed)
     cfg = ds["config"]
-    L = cfg["lookback"]
+    L, H = cfg["lookback"], cfg["horizon"]
     X, y, masks = ds["X"], ds["y"].astype(np.int64), ds["masks"]
     T = len(y)
     idx_all = scorable_index(ds["present"], L)
     score = np.full(T, -np.inf)
     ttf_pred = np.full(T, np.nan)
     ttf_true = time_to_failure(ds["failing"], cfg["window_s"], TTF_MAX_WINDOWS)
-    info: dict = {}
+    dev = np.flatnonzero(masks["train"] | masks["val"])
+    folds = list(dev_folds(dev, gap=L + H, y=y))
+    oof_idx = np.concatenate([va for _, va in folds])
+    oof_mask = np.zeros(T, dtype=bool)
+    oof_mask[oof_idx] = True
+    val_score = None  # OOF scores for neural models; the normal scores otherwise
+    info: dict = {"protocol": "forward-chaining CV on train+val, OOF threshold"}
     t0 = time.time()
     x_one_idx = idx_all[:1]
 
@@ -186,25 +251,54 @@ def run_one(name: str, ds: dict, seed: int, epochs: int, pre_epochs: int, log=pr
         score[idx_all] = m.score(X, idx_all)
         info |= latency_ms(lambda i: m.score(X, i), x_one_idx, repeats=50)
     else:
-        tr, va = np.flatnonzero(masks["train"]), np.flatnonzero(masks["val"])
-        Xtr, Xva = make_windows(X, tr, L), make_windows(X, va, L)
         N, F = X.shape[1], X.shape[2]
-        if name in ("lstm", "gru"):
-            model = RNNClassifier(N, F, cell=name)
-        else:
-            adj = torch.from_numpy(ds["adj"])
-            model = CallGraphTransformer(N, F, L, adj, use_graph=(name != "transformer_nograph"))
-            if name in ("transformer", "transformer_nograph"):
-                # pre-train on every scorable window of the training period (labels unused)
-                pre_idx = idx_all[ds["split_ranges"]["train"][idx_all]]
-                info["pretrain_windows"] = int(len(pre_idx))
-                info["pretrain_loss"] = pretrain(model, make_windows(X, pre_idx, L),
-                                                 pre_epochs, seed, log=log)
+        keep = ~signal_free_positives(ds)
+        info["signal_free_dropped"] = int((~keep[dev]).sum())
+        is_tf = name.startswith("transformer")
+
+        def build() -> nn.Module:
+            if name in ("lstm", "gru"):
+                return RNNClassifier(N, F, cell=name)
+            return CallGraphTransformer(N, F, L, torch.from_numpy(ds["adj"]),
+                                        use_graph=(name != "transformer_nograph"))
+
+        def fit(idx, n_epochs, evals=None):
+            model = build()
+            if state0 is not None:
+                model.load_state_dict(state0)
+            idx = idx[keep[idx]]
+            out = finetune(model, make_windows(X, idx, L), y[idx], n_epochs, seed, log=log,
+                           ttf_tr=ttf_true[idx] if is_tf else None, evals=evals)
+            return model, out
+
+        state0 = None
+        if name in ("transformer", "transformer_nograph"):
+            # self-supervised pre-training on every scorable window of the dev period
+            dev_end = ds["split_ranges"]["train"] | ds["split_ranges"]["val"]
+            pre_idx = idx_all[dev_end[idx_all]]
+            info["pretrain_windows"] = int(len(pre_idx))
+            model = build()
+            info["pretrain_loss"] = pretrain(model, make_windows(X, pre_idx, L), pre_epochs,
+                                             seed, log=log)
+            state0 = {k: v.clone() for k, v in model.state_dict().items()}
+
+        curves, fold_preds = [], []
+        for k, (tr, va) in enumerate(folds):
+            _, out = fit(tr, epochs, {"va": (make_windows(X, va, L), y[va])})
+            curves.append(out["curves"]["va"])
+            fold_preds.append(out["preds"]["va"])
+            best_ap = max((c for c in out["curves"]["va"] if c == c), default=float("nan"))
+            log(f"  fold {k}: train={len(tr)} val={len(va)} pos={int(y[va].sum())} "
+                f"best_ap={best_ap:.3f}")
+        best_ep, mean_curve = choose_epochs(curves)
+        val_score = np.full(T, -np.inf)
+        for (_, va), pr in zip(folds, fold_preds, strict=True):
+            val_score[va] = pr[best_ep - 1]
+        info |= {"cv_mean_pr_auc_curve": mean_curve, "epochs_chosen": best_ep}
+        log(f"  {name}: chosen epochs={best_ep} (cv mean ap={mean_curve[best_ep - 1]:.3f})")
+
+        model, _ = fit(dev, best_ep)
         info["params"] = n_params(model)
-        log(f"  {name}: {info['params']} params, train={len(tr)} val={len(va)}")
-        is_tf = isinstance(model, CallGraphTransformer)
-        info |= finetune(model, Xtr, y[tr], Xva, y[va], epochs, seed, log=log,
-                         ttf_tr=ttf_true[tr] if is_tf else None)
         Xall = make_windows(X, idx_all, L)
         score[idx_all] = predict(model, Xall)
         if is_tf:
@@ -215,20 +309,24 @@ def run_one(name: str, ds: dict, seed: int, epochs: int, pre_epochs: int, log=pr
         info["model"] = model
 
     info["train_seconds"] = time.time() - t0
-    val = masks["val"]
-    thr = choose_threshold(y[val], score[val])
+    if val_score is None:
+        val_score = score
+    thr = choose_threshold(y[oof_mask], val_score[oof_mask])
     results = {"model": name, "seed": seed, "threshold": thr}
     naive_ttf = float(np.nanmedian(ttf_true[masks["train"]])) \
         if np.isfinite(ttf_true[masks["train"]]).any() else None
     targets = [e["target"] for e in ds["episodes"]]
+    no_ttf = np.full(T, np.nan)
     for split in EVAL_SPLITS:
-        m = masks[split]
+        m = oof_mask if split == "val" else masks[split]
+        sc = val_score if split == "val" else score
+        tp = no_ttf if split == "val" else ttf_pred
         if m.sum() == 0:
             continue
-        results[split] = window_metrics(y[m], score[m], thr) | event_metrics(
-            score, ds["failing"], m, thr, cfg["horizon"], cfg["window_s"]) | root_cause_metrics(
-            score, ds["failing"], m, thr, cfg["horizon"], X, ds["ep_idx"], targets,
-            list(ds["services"])) | ttf_metrics(ttf_pred, ttf_true, m, naive_ttf)
+        results[split] = window_metrics(y[m], sc[m], thr) | event_metrics(
+            sc, ds["failing"], m, thr, H, cfg["window_s"]) | root_cause_metrics(
+            sc, ds["failing"], m, thr, H, X, ds["ep_idx"], targets,
+            list(ds["services"])) | ttf_metrics(tp, ttf_true, m, naive_ttf)
     return results, score, info
 
 
@@ -238,7 +336,7 @@ def main() -> None:
     p.add_argument("--run", default="full")
     p.add_argument("--models", nargs="+", default=["all"])
     p.add_argument("--seeds", nargs="+", type=int, default=[0])
-    p.add_argument("--epochs", type=int, default=60)
+    p.add_argument("--epochs", type=int, default=40, help="max fine-tune epochs tried in CV")
     p.add_argument("--pre-epochs", type=int, default=40)
     p.add_argument("--threads", type=int, default=8)
     p.add_argument("--tag", default="",

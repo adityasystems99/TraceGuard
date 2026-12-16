@@ -150,3 +150,28 @@ only 2 SLO incidents (6 positive samples), too few to pick an alert threshold or
 Checked using **label counts only** (no model had been trained on the full run): 0.50/0.20/0.30
 gives train 21 / val 5 / test 14 incidents. The test period is unchanged (still the last 30%, where
 the unseen fault types live), so this cannot tune anything toward the test set.
+
+## 2026-12-16 — Training protocol v2: cross-validated epochs/thresholds, cleaner labels
+**Problem found in v1** (`results/full-v1/`, kept for comparison): every neural model's
+validation PR-AUC peaked at epoch 0, so early stopping (patience 8) restored the epoch-0
+weights: they were effectively trained for one epoch. The validation split held only 4 incidents
+(2 pod-failure, 2 cpu-stress) unlike training (mostly net-delay), so it was a noisy yardstick.
+A synthetic sanity test also showed batch 64 / lr 1e-3 learned an easy rule far too slowly
+(PR-AUC 0.20 after 15 epochs vs 0.94 for batch 32 / lr 3e-3).
+
+**v2 (chosen without looking at any test result):**
+- Forward-chaining CV over train+val (5 contiguous blocks, edges placed so each block has about
+  the same number of positive windows; fold k trains on blocks < k minus a lookback+horizon gap,
+  validates on block k, k = 2..4). Each fold has ≈25 positives instead of one 16-positive split.
+- Neural models: epochs = argmax of the smoothed mean fold PR-AUC curve (max 40); the final model
+  is retrained on all of train+val for that many epochs. Every model's threshold = max F1 on
+  the out-of-fold windows, then frozen. Pre-training uses the train+val windows (no labels).
+- "Signal-free" positives are dropped from the training loss: windows labelled positive only
+  because a fault that starts *after* the window will break the SLO (e.g. most pod-failure
+  lead-up). Evaluation labels are unchanged, so these still count against every model.
+- Fine-tuning: batch 32, lr 3e-3, AdamW weight decay 1e-3, Gaussian feature noise (σ 0.05) and
+  10% (time, service) token dropout as augmentation.
+- New tests: forward-only folds, positive-balanced folds, signal-free labelling, epoch choice,
+  a learnability sanity check, and an end-to-end integration test (collector-format windows →
+  dataset → CV training → bundle → live Predictor → FastAPI) asserting the live probability for a
+  window equals the offline score (no train/serve skew).

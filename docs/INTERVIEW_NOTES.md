@@ -197,3 +197,18 @@ API directly when one is reachable.
 **Laptop sleep is a data-quality bug.** When the machine sleeps, the cluster sleeps too, and the
 empty windows would look exactly like a traffic outage. Recorded suspend periods are therefore
 masked as missing data before labelling, so a sleep can never become a fake incident.
+
+**Forward-chaining cross-validation.** For time series you cannot shuffle: a model must never
+train on the future. So the training period is cut into time blocks, and each fold trains on the
+blocks before a validation block (with a gap). Averaging over several folds gives a much steadier
+signal than one small validation split, which is how the number of epochs and the alert
+threshold are picked.
+
+**Signal-free labels.** If a pod is killed at 12:00:05, the window at 11:59:50 is labelled "will
+fail within 60 s", but nothing in its traces can know that. Training on such windows only teaches
+noise, so they are left out of the training loss. They are still counted in evaluation, so the
+reported numbers stay honest.
+
+**Train/serve skew test.** Features computed offline (dataset) and online (live API) come from
+different code paths. An integration test feeds the same windows through both and checks the
+model gives the same probability, so the deployed model sees exactly what it was trained on.
