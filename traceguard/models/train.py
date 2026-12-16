@@ -20,10 +20,18 @@ import torch
 from torch import nn
 
 from traceguard.data.dataset import load
-from traceguard.evaluation import choose_threshold, event_metrics, window_metrics
+from traceguard.evaluation import (
+    choose_threshold,
+    event_metrics,
+    root_cause_metrics,
+    time_to_failure,
+    ttf_metrics,
+    window_metrics,
+)
 from traceguard.models.baselines import IForestModel, max_zscore_score, slo_proximity_score
 from traceguard.models.neural import CallGraphTransformer, RNNClassifier, n_params
 
+TTF_MAX_WINDOWS = 30  # time-to-failure is learned/evaluated for failures within 5 minutes
 MODELS = ["slo_rule", "zscore_rule", "iforest", "lstm", "gru", "transformer",
           "transformer_nopretrain", "transformer_nograph"]
 EVAL_SPLITS = ["val", "test", "test_unseen"]
@@ -46,6 +54,27 @@ def batches(n: int, size: int, rng: np.random.Generator | None = None):
     order = rng.permutation(n) if rng is not None else np.arange(n)
     for i in range(0, n, size):
         yield order[i:i + size]
+
+
+@torch.no_grad()
+def predict_ttf(model: CallGraphTransformer, Xw: np.ndarray, size: int = 512) -> np.ndarray:
+    """Predicted seconds to failure."""
+    model.eval()
+    out = [model.forward_both(torch.from_numpy(Xw[b]))[1].numpy() for b in batches(len(Xw), size)]
+    return np.clip(np.concatenate(out), 0, None) * 60.0 if out else np.zeros(0)
+
+
+def latency_ms(fn, x_one, repeats: int = 200) -> dict:
+    """Wall time of scoring ONE window (batch size 1), like live serving does."""
+    for _ in range(10):
+        fn(x_one)
+    ts = []
+    for _ in range(repeats):
+        t0 = time.perf_counter()
+        fn(x_one)
+        ts.append((time.perf_counter() - t0) * 1000)
+    return {"infer_ms_p50": float(np.percentile(ts, 50)),
+            "infer_ms_p95": float(np.percentile(ts, 95))}
 
 
 @torch.no_grad()
@@ -83,7 +112,8 @@ def pretrain(model: CallGraphTransformer, Xw: np.ndarray, epochs: int, seed: int
 
 
 def finetune(model: nn.Module, Xtr, ytr, Xva, yva, epochs: int, seed: int, lr: float = 1e-3,
-             patience: int = 8, log=print) -> dict:
+             patience: int = 8, log=print, ttf_tr: np.ndarray | None = None,
+             ttf_weight: float = 0.3) -> dict:
     """Supervised training with class-balanced BCE; keep the epoch with the best val PR-AUC."""
     from sklearn.metrics import average_precision_score
 
@@ -97,7 +127,15 @@ def finetune(model: nn.Module, Xtr, ytr, Xva, yva, epochs: int, seed: int, lr: f
         model.train()
         for b in batches(len(Xtr), 64, rng):
             x, y = torch.from_numpy(Xtr[b]), torch.from_numpy(ytr[b].astype(np.float32))
-            loss = lossf(model(x), y)
+            if ttf_tr is not None:
+                logit, ttf_min = model.forward_both(x)
+                loss = lossf(logit, y)
+                tt = torch.from_numpy(ttf_tr[b].astype(np.float32)) / 60.0
+                has = torch.isfinite(tt)
+                if has.any():
+                    loss = loss + ttf_weight * nn.functional.huber_loss(ttf_min[has], tt[has])
+            else:
+                loss = lossf(model(x), y)
             opt.zero_grad()
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -129,18 +167,24 @@ def run_one(name: str, ds: dict, seed: int, epochs: int, pre_epochs: int, log=pr
     T = len(y)
     idx_all = scorable_index(ds["present"], L)
     score = np.full(T, -np.inf)
+    ttf_pred = np.full(T, np.nan)
+    ttf_true = time_to_failure(ds["failing"], cfg["window_s"], TTF_MAX_WINDOWS)
     info: dict = {}
     t0 = time.time()
+    x_one_idx = idx_all[:1]
 
     if name == "slo_rule":
         score[idx_all] = slo_proximity_score(ds["X_raw"], ds["slo"])[idx_all]
+        info |= latency_ms(lambda i: slo_proximity_score(ds["X_raw"][i], ds["slo"]), x_one_idx)
     elif name == "zscore_rule":
         score[idx_all] = max_zscore_score(X)[idx_all]
+        info |= latency_ms(lambda i: max_zscore_score(X[i]), x_one_idx)
     elif name == "iforest":
         normal = np.flatnonzero(masks["train"] & (ds["ep_idx"] < 0) & (y == 0))
         normal = normal[normal >= 2]
         m = IForestModel(seed=seed).fit(X, normal)
         score[idx_all] = m.score(X, idx_all)
+        info |= latency_ms(lambda i: m.score(X, i), x_one_idx, repeats=50)
     else:
         tr, va = np.flatnonzero(masks["train"]), np.flatnonzero(masks["val"])
         Xtr, Xva = make_windows(X, tr, L), make_windows(X, va, L)
@@ -158,20 +202,33 @@ def run_one(name: str, ds: dict, seed: int, epochs: int, pre_epochs: int, log=pr
                                                  pre_epochs, seed, log=log)
         info["params"] = n_params(model)
         log(f"  {name}: {info['params']} params, train={len(tr)} val={len(va)}")
-        info |= finetune(model, Xtr, y[tr], Xva, y[va], epochs, seed, log=log)
-        score[idx_all] = predict(model, make_windows(X, idx_all, L))
+        is_tf = isinstance(model, CallGraphTransformer)
+        info |= finetune(model, Xtr, y[tr], Xva, y[va], epochs, seed, log=log,
+                         ttf_tr=ttf_true[tr] if is_tf else None)
+        Xall = make_windows(X, idx_all, L)
+        score[idx_all] = predict(model, Xall)
+        if is_tf:
+            ttf_pred[idx_all] = predict_ttf(model, Xall)
+        model.eval()
+        with torch.no_grad():
+            info |= latency_ms(lambda xb: model(xb), torch.from_numpy(Xall[:1]))
         info["model"] = model
 
     info["train_seconds"] = time.time() - t0
     val = masks["val"]
     thr = choose_threshold(y[val], score[val])
     results = {"model": name, "seed": seed, "threshold": thr}
+    naive_ttf = float(np.nanmedian(ttf_true[masks["train"]])) \
+        if np.isfinite(ttf_true[masks["train"]]).any() else None
+    targets = [e["target"] for e in ds["episodes"]]
     for split in EVAL_SPLITS:
         m = masks[split]
         if m.sum() == 0:
             continue
         results[split] = window_metrics(y[m], score[m], thr) | event_metrics(
-            score, ds["failing"], m, thr, cfg["horizon"], cfg["window_s"])
+            score, ds["failing"], m, thr, cfg["horizon"], cfg["window_s"]) | root_cause_metrics(
+            score, ds["failing"], m, thr, cfg["horizon"], X, ds["ep_idx"], targets,
+            list(ds["services"])) | ttf_metrics(ttf_pred, ttf_true, m, naive_ttf)
     return results, score, info
 
 

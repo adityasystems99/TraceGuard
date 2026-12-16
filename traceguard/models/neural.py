@@ -79,6 +79,9 @@ class CallGraphTransformer(nn.Module):
         self.recon_head = nn.Linear(d, n_features)
         self.cls_head = nn.Sequential(nn.Linear(2 * d, d), nn.GELU(), nn.Dropout(dropout),
                                       nn.Linear(d, 1))
+        # time-to-failure head: minutes until the next SLO breach (trained only on windows
+        # that have one within a few minutes)
+        self.ttf_head = nn.Sequential(nn.Linear(2 * d, d), nn.GELU(), nn.Linear(d, 1))
         self.use_graph = use_graph
         self.register_buffer("space_mask", graph_attention_mask(adj))
 
@@ -95,10 +98,17 @@ class CallGraphTransformer(nn.Module):
     def reconstruct(self, x: torch.Tensor, token_mask: torch.Tensor) -> torch.Tensor:
         return self.recon_head(self.encode(x, token_mask))
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def _pooled(self, x: torch.Tensor) -> torch.Tensor:
         h = self.encode(x)[:, -1]                       # last time step, all services [B, N, d]
-        pooled = torch.cat([h.mean(1), h.max(1).values], dim=-1)
-        return self.cls_head(pooled).squeeze(-1)
+        return torch.cat([h.mean(1), h.max(1).values], dim=-1)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.cls_head(self._pooled(x)).squeeze(-1)
+
+    def forward_both(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        """(failure logit, time-to-failure in minutes)"""
+        pooled = self._pooled(x)
+        return self.cls_head(pooled).squeeze(-1), self.ttf_head(pooled).squeeze(-1)
 
 
 def n_params(model: nn.Module) -> int:

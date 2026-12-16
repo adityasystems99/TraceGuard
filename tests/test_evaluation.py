@@ -33,3 +33,29 @@ def test_event_metrics_missed_incident():
     failing = np.array([0, 0, 1, 1], dtype=bool)
     m = event_metrics(np.zeros(4), failing, np.ones(4, dtype=bool), 0.5, 2, 10)
     assert m["incident_recall"] == 0.0 and m["median_lead_s"] is None
+
+
+def test_time_to_failure_and_mae():
+    from traceguard.evaluation import time_to_failure, ttf_metrics
+
+    failing = np.array([0, 0, 0, 1, 1, 0], dtype=bool)
+    ttf = time_to_failure(failing, window_s=10, max_windows=2)
+    assert np.isnan(ttf[0]) and ttf[1] == 20 and ttf[2] == 10 and ttf[3] == 10
+    m = ttf_metrics(np.array([0, 25, 10, 10, 0, 0.0]), ttf, np.ones(6, bool), naive_s=15)
+    assert m["ttf_n"] == 3 and abs(m["ttf_mae_s"] - 5 / 3) < 1e-9
+
+
+def test_root_cause_accuracy_uses_suspect_at_first_alert():
+    from traceguard.data.dataset import FEATURES, SERVICES
+    from traceguard.evaluation import root_cause_metrics
+
+    T, N, F = 8, len(SERVICES), len(FEATURES)
+    X = np.zeros((T, N, F))
+    cart = SERVICES.index("cartservice")
+    X[3, cart, FEATURES.index("in_p95")] = 9.0      # cart looks abnormal at the alert
+    failing = np.array([0, 0, 0, 0, 1, 1, 0, 0], dtype=bool)
+    score = np.array([0, 0, 0, 0.9, 0, 0, 0, 0])
+    ep = np.array([-1, -1, 0, 0, 0, 0, -1, -1])
+    m = root_cause_metrics(score, failing, np.ones(T, bool), 0.5, 2, X, ep, ["cartservice"],
+                           SERVICES)
+    assert m["root_cause_n"] == 1 and m["root_cause_accuracy"] == 1.0

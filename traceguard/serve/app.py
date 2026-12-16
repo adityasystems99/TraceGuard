@@ -39,6 +39,10 @@ SLO_P99 = Gauge("traceguard_slo_p99_ms", "Frontend p99 latency SLO (ms)")
 SVC_P95 = Gauge("traceguard_service_p95_ms", "Per-service p95 latency (ms)", ["service"])
 SUSPECT = Gauge("traceguard_suspect_service", "Service suggested for mitigation (value=1)",
                 ["service", "symptom", "suggestion"])
+SVC_RISK = Gauge("traceguard_service_risk",
+                 "Per-service abnormality (robust z of latency/error vs normal)", ["service"])
+TTF = Gauge("traceguard_estimated_seconds_to_failure",
+            "Model's time-to-failure estimate while alerting (-1 when not alerting)")
 WINDOWS = Counter("traceguard_windows_total", "Windows processed")
 SPANS = Counter("traceguard_spans_total", "Spans consumed from Kafka")
 INFER = Histogram("traceguard_inference_seconds", "Model inference time per window",
@@ -65,6 +69,10 @@ def record(pred: dict) -> None:
     FE_RPS.set(pred["frontend_rps"])
     for s, v in pred["service_p95_ms"].items():
         SVC_P95.labels(service=s).set(v)
+    for s, v in pred["service_risk"].items():
+        SVC_RISK.labels(service=s).set(v)
+    ttf = pred.get("estimated_seconds_to_failure")
+    TTF.set(ttf if ttf is not None else -1)
     SUSPECT.clear()
     m = pred["mitigation"]
     if pred["alert"]:

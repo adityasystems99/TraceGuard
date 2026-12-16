@@ -91,6 +91,19 @@ panels = [
     series(11, "Frontend error rate and traffic", [
         target("traceguard_frontend_error_rate", "error rate", "A"),
         target("traceguard_frontend_rps", "req/s", "B")], 0, 21, 12, 7),
+    {"id": 13, "type": "bargauge", "title": "Per-service risk (abnormality z-score, last window)",
+     "datasource": DS, "gridPos": {"x": 0, "y": 28, "w": 12, "h": 8},
+     "targets": [target("traceguard_service_risk", "{{service}}", "A", instant=True)],
+     "options": {"orientation": "horizontal", "displayMode": "basic",
+                 "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False}},
+     "fieldConfig": {"defaults": {"min": 0, "max": 10, "unit": "none", "thresholds": {
+         "mode": "absolute", "steps": [{"color": "green", "value": None},
+                                       {"color": "orange", "value": 3},
+                                       {"color": "red", "value": 6}]}}, "overrides": []}},
+    series(14, "Estimated time to failure while alerting (s)", [
+        target("traceguard_estimated_seconds_to_failure >= 0", "estimated seconds to failure",
+               "A")], 12, 28, 12, 8, unit="s",
+        description="Shown only while the alert is active; a rough model estimate."),
     {"id": 12, "type": "table", "title": "Suggested mitigation (suggestion only, not automatic)",
      "datasource": DS, "gridPos": {"x": 12, "y": 21, "w": 12, "h": 7},
      "targets": [target("traceguard_suspect_service == 1", "", "A", fmt="table", instant=True)],

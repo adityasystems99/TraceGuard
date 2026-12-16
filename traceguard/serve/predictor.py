@@ -18,6 +18,7 @@ import torch
 from traceguard.collect.consumer import windows_to_rows
 from traceguard.data.dataset import FEATURES, SERVICES, apply_scaler, build_tensor, transform
 from traceguard.models.neural import CallGraphTransformer
+from traceguard.rootcause import service_risk, suspect_service
 
 FI = {f: i for i, f in enumerate(FEATURES)}
 
@@ -58,12 +59,11 @@ def suggest_mitigation(x_norm_last: np.ndarray, x_raw_last: np.ndarray, slo: dic
         return {"service": "frontend", "symptom": "traffic drop",
                 "suggestion": "Check frontend pods/ingress (kubectl get pods -l app=frontend); "
                               "consider restarting or scaling the frontend."}
-    worst_err, worst_lat = int(err_z.argmax()), int(lat_z.argmax())
-    if err_z[worst_err] > 3 and err_z[worst_err] >= lat_z[worst_lat]:
-        s = SERVICES[worst_err]
+    i = suspect_service(x_norm_last)
+    s = SERVICES[i]
+    if err_z[i] > 3 and err_z[i] >= lat_z[i]:
         return {"service": s, "symptom": "error rate rising",
                 "suggestion": f"Inspect {s} logs/recent changes; consider rollback or restart."}
-    s = SERVICES[worst_lat]
     return {"service": s, "symptom": "latency rising",
             "suggestion": f"Check {s} CPU/network; consider scaling out {s} "
                           f"(kubectl scale deploy/{s} --replicas=2)."}
@@ -85,9 +85,14 @@ class Predictor:
 
     def predict_raw(self, raw_windows: np.ndarray) -> float:
         """raw_windows [L, N, F] of raw values -> failure probability."""
+        return self.predict_both(raw_windows)[0]
+
+    def predict_both(self, raw_windows: np.ndarray) -> tuple[float, float]:
+        """-> (failure probability, estimated seconds to failure)."""
         x = apply_scaler(transform(raw_windows), self.med, self.scale)
         with torch.no_grad():
-            return float(torch.sigmoid(self.model(torch.from_numpy(x[None]))).item())
+            logit, ttf_min = self.model.forward_both(torch.from_numpy(x[None]))
+        return float(torch.sigmoid(logit).item()), max(float(ttf_min.item()) * 60.0, 0.0)
 
     def push(self, window: dict) -> dict | None:
         """Add a finished window; return a prediction once the buffer holds L windows."""
@@ -96,7 +101,7 @@ class Predictor:
             return None
         raw = np.stack([r for _, r in self.buffer])
         t0 = time.perf_counter()
-        prob = self.predict_raw(raw)
+        prob, ttf_s = self.predict_both(raw)
         latency = time.perf_counter() - t0
         last_raw = raw[-1]
         last_norm = apply_scaler(transform(raw[-1:]), self.med, self.scale)[0]
@@ -109,6 +114,9 @@ class Predictor:
         self.latest = {
             "window_start": int(window["window_start"]), "failure_probability": prob,
             "alert": prob >= self.threshold, "threshold": self.threshold,
+            "estimated_seconds_to_failure": ttf_s if prob >= self.threshold else None,
+            "service_risk": dict(zip(SERVICES, service_risk(last_norm).round(2).tolist(),
+                                     strict=True)),
             "horizon_s": self.bundle["horizon"] * self.bundle["window_s"],
             "frontend_p99_ms": p99, "frontend_error_rate": err,
             "frontend_rps": cnt / self.bundle["window_s"], "slo_breach_now": bool(breaching),
