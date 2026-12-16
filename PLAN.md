@@ -8,7 +8,7 @@
   the display on, and `scripts/keep_awake.py` runs alongside (log `logs/keep-awake.log`).
 - **Last completed:** 7.1–7.3 web dashboard (builds; every tab rendered and checked in headless Edge with
   the short-run export).
-- **Next tasks (non-blocking):** 7.4 live mode check (needs the API running with a bundle → after training).
+- **Phase 7 done:** live mode verified against the local API (Kafka → windows → model → `/predict`, `/health`, `/metrics`; CORS OK) using a temporary short-run bundle that is not committed or reported. `scripts/export_bundle.py` (best seed by **val** PR-AUC) is ready for the full run.
 - **After the full run finishes:** `make dataset report RUN=full` → `make train RUN=full` (3 seeds) →
   `make results RUN=full` → export serving bundle → rebuild API image → `make demo` → re-export the
   dashboard data (`--run full`) → fill RESULTS.md/README.
@@ -70,5 +70,5 @@
 - [x] 7.1 Vite + React + TS app with pinned deps (package-lock) and vercel.json — *done when* `npm run build` succeeds.
 - [x] 7.2 Export script `scripts/export_dashboard_data.py` → `web/public/data/*.json` from real results/runs (labelled "recorded") — *done when* the JSON is generated from results files only.
 - [x] 7.3 Pages: overview + architecture, per-service risk, fault timeline vs alerts, model comparison, interview notes — *done when* each renders with recorded data in a browser.
-- [ ] 7.4 Live mode: `VITE_API_URL` → polls `/predict` + `/health` (CORS enabled on the API) — *done when* it shows live predictions from the local API.
-- [ ] 7.5 Deploy docs (README section) — *done when* the steps to deploy on Vercel are written and the build output is verified locally.
+- [x] 7.4 Live mode: `VITE_API_URL` → polls `/predict` + `/health` (CORS enabled on the API) — *done when* it shows live predictions from the local API.
+- [x] 7.5 Deploy docs (README section) — *done when* the steps to deploy on Vercel are written and the build output is verified locally.
