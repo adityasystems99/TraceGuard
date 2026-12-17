@@ -1,0 +1,186 @@
+{
+  "method": "rank services on the last window before each fault-caused SLO incident; compare with the fault log's target",
+  "chance_top1": 0.1,
+  "descriptions": {
+    "z-score": "most abnormal downstream service (robust z of latency/error)",
+    "z-score+abnormal-callee": "z-score, but an abnormal service with an abnormal callee moves behind those whose callees look normal",
+    "call-path": "common slow caller first, else follow the blame down the call graph to the deepest elevated service (rootcause.rank_suspects_path)"
+  },
+  "rules": {
+    "z-score": {
+      "dev (train+val)": {
+        "n": 24,
+        "top1": 0.125,
+        "top3": 0.4166666666666667,
+        "per_fault": {
+          "cpu-stress": {
+            "n": 4,
+            "top1": 0.25,
+            "top3": 0.75
+          },
+          "net-delay": {
+            "n": 10,
+            "top1": 0.0,
+            "top3": 0.3
+          },
+          "pod-failure": {
+            "n": 10,
+            "top1": 0.2,
+            "top3": 0.4
+          }
+        }
+      },
+      "test (seen faults)": {
+        "n": 4,
+        "top1": 0.25,
+        "top3": 0.5,
+        "per_fault": {
+          "net-delay": {
+            "n": 3,
+            "top1": 0.3333333333333333,
+            "top3": 0.6666666666666666
+          },
+          "pod-failure": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0
+          }
+        }
+      },
+      "test_unseen": {
+        "n": 9,
+        "top1": 0.1111111111111111,
+        "top3": 0.4444444444444444,
+        "per_fault": {
+          "mem-stress": {
+            "n": 7,
+            "top1": 0.14285714285714285,
+            "top3": 0.42857142857142855
+          },
+          "net-loss": {
+            "n": 2,
+            "top1": 0.0,
+            "top3": 0.5
+          }
+        }
+      }
+    },
+    "z-score+abnormal-callee": {
+      "dev (train+val)": {
+        "n": 24,
+        "top1": 0.125,
+        "top3": 0.4166666666666667,
+        "per_fault": {
+          "cpu-stress": {
+            "n": 4,
+            "top1": 0.25,
+            "top3": 0.75
+          },
+          "net-delay": {
+            "n": 10,
+            "top1": 0.0,
+            "top3": 0.3
+          },
+          "pod-failure": {
+            "n": 10,
+            "top1": 0.2,
+            "top3": 0.4
+          }
+        }
+      },
+      "test (seen faults)": {
+        "n": 4,
+        "top1": 0.25,
+        "top3": 0.5,
+        "per_fault": {
+          "net-delay": {
+            "n": 3,
+            "top1": 0.3333333333333333,
+            "top3": 0.6666666666666666
+          },
+          "pod-failure": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0
+          }
+        }
+      },
+      "test_unseen": {
+        "n": 9,
+        "top1": 0.1111111111111111,
+        "top3": 0.4444444444444444,
+        "per_fault": {
+          "mem-stress": {
+            "n": 7,
+            "top1": 0.14285714285714285,
+            "top3": 0.42857142857142855
+          },
+          "net-loss": {
+            "n": 2,
+            "top1": 0.0,
+            "top3": 0.5
+          }
+        }
+      }
+    },
+    "call-path": {
+      "dev (train+val)": {
+        "n": 24,
+        "top1": 0.375,
+        "top3": 0.5416666666666666,
+        "per_fault": {
+          "cpu-stress": {
+            "n": 4,
+            "top1": 0.25,
+            "top3": 0.75
+          },
+          "net-delay": {
+            "n": 10,
+            "top1": 0.6,
+            "top3": 0.6
+          },
+          "pod-failure": {
+            "n": 10,
+            "top1": 0.2,
+            "top3": 0.4
+          }
+        }
+      },
+      "test (seen faults)": {
+        "n": 4,
+        "top1": 0.5,
+        "top3": 0.5,
+        "per_fault": {
+          "net-delay": {
+            "n": 3,
+            "top1": 0.6666666666666666,
+            "top3": 0.6666666666666666
+          },
+          "pod-failure": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0
+          }
+        }
+      },
+      "test_unseen": {
+        "n": 9,
+        "top1": 0.1111111111111111,
+        "top3": 0.4444444444444444,
+        "per_fault": {
+          "mem-stress": {
+            "n": 7,
+            "top1": 0.14285714285714285,
+            "top3": 0.42857142857142855
+          },
+          "net-loss": {
+            "n": 2,
+            "top1": 0.0,
+            "top3": 0.5
+          }
+        }
+      }
+    }
+  },
+  "chosen_on_dev": "call-path"
+}

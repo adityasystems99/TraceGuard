@@ -228,3 +228,93 @@ one file, no extra container in Docker's 16 GB, and enough for one laptop.
   but the top suspect was recommendationservice (a caller of the injected
   productcatalogservice, which ranked 2nd). Root-cause ranking is revisited in phase 9/12 with
   rule selection on dev-period incidents only.
+
+## 2026-12-17 — Phase 9: incident agent
+- **Root-cause rule chosen on dev incidents only.** `scripts/eval_rootcause_rules.py` ranks
+  services on the window before each fault-caused SLO incident and compares with the fault
+  log (`results/full/rootcause_rules.json`). Dev period (train+val, 24 incidents): z-score
+  top-1 0.125 / top-3 0.417; a z-score + "abnormal callee" variant was identical; the
+  call-path rule reached top-1 0.375 / top-3 0.542, so call-path was chosen. Reported, not used
+  for the choice: test (4 incidents) top-1 0.25 → 0.50, unseen fault types (9 incidents)
+  0.111 → 0.111, i.e. **no gain on unseen faults**, and 4 test incidents are too few to show
+  anything on their own. Chance top-1 is 0.1.
+  How it got there: the test numbers of the first two rules were printed once before the
+  call-path rule was written; the rule was designed from dev-incident diagnostics only
+  (net-delay made callers look slow while the callee's own spans did not; a slow caller's
+  callees all looked slow from its side). Its first version had an operator-precedence bug that
+  put the frontend second in the ranking (dev 0.375 / 0.583, and its test/unseen numbers were
+  seen). The unit test caught it; the fixed rule is the one described in its docstring, and a
+  "walk top-down from the frontend" start was compared on dev only and tied, so the simpler
+  start was kept. The bug's extra top-3 hit came from putting the frontend in every top 3.
+  The live API and the agent use call-path in model mode (it needs the call graph from the
+  bundle); fallback mode keeps z-score. RESULTS.md's "downstream risk accuracy" is still the
+  z-score rule at the model's first alert, as recorded.
+- **Manual agent loop** on the Messages API (not the SDK tool runner): every tool call has to
+  be audited, checked against hard limits, and gated by approval for actions, which needs
+  control over each turn. `submit_brief` is a strict tool and the result is re-validated with
+  Pydantic (one retry with the errors, then the deterministic planner). Forced `tool_choice`
+  is not allowed on the default model, so the prompt asks for `submit_brief` and a missing
+  brief gets one nudge. LLM calls send `fallbacks="default"` (server-side refusal fallback).
+- **Deterministic planner confidence** is the ranking rule's dev top-1 accuracy (0.375 for
+  call-path), a base rate and labelled as such, replacing an ad-hoc margin formula.
+- **The agent runs on the host** (`make agent`), not in compose: its tools need kubectl and the
+  kind kubeconfig, which should not be mounted into a container. It binds to 127.0.0.1 and
+  only allows the local UI origin, because approving runs kubectl.
+- **Not built from the plan's tool list:** `toggle_feature_flag` and `replay_dead_letter`
+  (Online Boutique has no feature flags or dead-letter queue); logs come from `kubectl logs`
+  (no Loki); "deploys/config changes" come from ReplicaSets and ConfigMap timestamps. The Slack
+  adapter is only an interface (`post_brief`); briefs go to the notifications table and the log.
+
+## 2026-12-17 — Phase 11: RefundGuard
+- **Synthetic data only.** There is no real claims data; `traceguard/refundguard/data.py`
+  writes its assumptions out (10% fraud; re-used video 25%, AI/edited video 30%, serial
+  claimer 25%, "clean" fraud that looks honest 20%; honest false positives; heavy
+  missingness). The report (`results/refundguard/report.md`) says this in its first line.
+- **No reject path.** Decisions are `approve`, `request_live_recording`, `human_review` (a
+  `Literal`); hard rules can only raise the outcome. A 3000-claim fuzz test reaches all three
+  outcomes and nothing else.
+- **Missing = unknown, enforced as a policy.** The first version filled unknown signals with 0
+  (mid-scale) and added "known" flags. On a short run, honest claims with no detector score were
+  flagged about twice as often as those with one: a typical honest claim is *cleared* by a low
+  detector score, so a claim without one stays near the base rate. That is statistically
+  sensible but breaks the owner's rule, so unknown signals are now scored as the median honest
+  value and there is no "known" feature. Full run (all signals, test): honest friction 0.011
+  when the detector score is unknown vs 0.106 when known, 0.079 vs 0.111 for C2PA. The cost is
+  lower recall for fraud whose signals are missing.
+- **Thresholds** were set on validation for at most 10% of honest claims being asked for
+  anything and at most 2% going to a person. On test (all signals), 3.6% of honest claims went
+  to a person: 2.1 points of that come from hard rules (re-used video, no delivery scan, a
+  live recording that still looks synthetic), which the cap does not cover. Video signals
+  only vs all signals: AUROC 0.779 vs 0.902, flagged recall 0.578 vs 0.807, fraud approved
+  0.422 vs 0.193.
+
+## 2026-12-17 — Phases 9-10 live checks, workflows and MCP
+- **Two live `make demo` runs** (net-delay on productcatalogservice), agent on the host with
+  the deterministic planner:
+  - Run 1 (`results/live/phase9_agent_incident.json`, demo `results/demo/20261217-134243.json`):
+    alert sustained 110 s before the SLO incident (confident 70 s). The brief named
+    **productcatalogservice**, the injected service, with evidence ids; nothing was removed by
+    the verifier.
+  - Run 2 (`results/live/phase10_incident.json`, demo `results/demo/20261217-135611.json`):
+    alert sustained 100 s before (confident 60 s). The brief named **recommendationservice**,
+    a caller of the injected service: **a miss**. productcatalogservice was 2nd with robust z
+    1.95, just under the call-path rule's 2.0 chain threshold. The threshold was not changed
+    after seeing this (one live run is not a basis for tuning).
+  The first run's brief also showed wording problems that were fixed before the second run:
+  server-side p95 of a network-delayed service printed as "0 ms" (now both server-side and
+  caller-side p95 with min/last/max, from a new `traceguard_service_caller_p95_ms` gauge), an
+  OpenTelemetry export span reported as the "slowest span" (the trace tool now drops
+  health-check/export spans like the aggregator does, and reports the suspect's own slowest
+  span), the suspect missing from the blast radius, and lifetime pod restarts from the day
+  before (now only a restart within the last hour is claimed).
+- **Workflows** (`traceguard/agent/workflows.py`) run as hooks of the agent service: notices
+  per customer segment (template; an LLM writer is optional and validated, with the template
+  as fallback), rate-limited per segment; tasks from `deploy/ownership.yaml` with due times by
+  severity, reminders at half-time and one escalation when overdue; a support reply draft; a
+  postmortem from the audit log on incident close. Run 2 produced 2 notices, 3 tasks, 3
+  reminders, 3 escalations (due times shortened to 3 min via `TG_TASK_DUE_S` for the demo)
+  and `results/live/phase10_postmortem.md`. Nothing is delivered by email/SMS/Slack.
+- **MCP server** (`python -m traceguard.mcp_server`, mcp 2.3.0 `MCPServer`, stdio) exposes five
+  read-only tools; tests list and call them in-process and over a real stdio session.
+- **Replay fixture**: `tests/fixtures/agent_replay*.json` is run 2's recorded backend
+  responses, cut down by `traceguard.agent.replay.sanitize` to the fields the tools read.

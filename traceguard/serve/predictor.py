@@ -21,7 +21,13 @@ from traceguard.collect.consumer import windows_to_rows
 from traceguard.data.dataset import FEATURES, SERVICES, apply_scaler, build_tensor, transform
 from traceguard.models.baselines import slo_proximity_score
 from traceguard.models.neural import CallGraphTransformer
-from traceguard.rootcause import rank_suspects, service_risk, suspect_service, top_signals
+from traceguard.rootcause import (
+    rank_suspects,
+    rank_suspects_path,
+    service_risk,
+    suspect_service,
+    top_signals,
+)
 from traceguard.serve.alerting import AlertPolicy
 
 FI = {f: i for i, f in enumerate(FEATURES)}
@@ -49,11 +55,13 @@ def window_to_row(window: dict) -> np.ndarray:
     return X[0]
 
 
-def suggest_mitigation(x_norm_last: np.ndarray, x_raw_last: np.ndarray, slo: dict) -> dict:
+def suggest_mitigation(x_norm_last: np.ndarray, x_raw_last: np.ndarray, slo: dict,
+                       service: str | None = None) -> dict:
     """Name the most abnormal service and a *suggested* first action.
 
     This is a heuristic pointer for the on-call engineer, not an automatic remediation, and it
-    has not been tested to prevent failures."""
+    has not been tested to prevent failures. `service` is the top-ranked suspect (default: the
+    plain z-score rule)."""
     lat = [FI["srv_p95"], FI["in_p95"]]
     err = [FI["srv_err"], FI["in_err"]]
     lat_z = x_norm_last[:, lat].max(axis=1)
@@ -63,7 +71,7 @@ def suggest_mitigation(x_norm_last: np.ndarray, x_raw_last: np.ndarray, slo: dic
         return {"service": "frontend", "symptom": "traffic drop",
                 "suggestion": "Check frontend pods/ingress (kubectl get pods -l app=frontend); "
                               "consider restarting or scaling the frontend."}
-    i = suspect_service(x_norm_last)
+    i = suspect_service(x_norm_last) if service is None else SERVICES.index(service)
     s = SERVICES[i]
     if err_z[i] > 3 and err_z[i] >= lat_z[i]:
         return {"service": s, "symptom": "error rate rising",
@@ -171,9 +179,12 @@ class Predictor:
                      or cnt < self.slo["min_count"])
         alert = ratio >= 1.0
         w0 = int(window["window_start"])
-        suspects = rank_suspects(last_norm)
+        adj = self.bundle.get("adj")  # call-path rule when the call graph is known (model mode)
+        suspects = rank_suspects(last_norm) if adj is None else rank_suspects_path(last_norm, adj)
+        rule = "z-score" if adj is None else "call-path"
         signals = top_signals(last_norm)
         events = self.policy.update(w0, ratio, {"mode": mode, "suspects": suspects,
+                                                "ranking_rule": rule,
                                                 "top_signals": signals,
                                                 "model_version": self.version})
         self.events.extend(events)
@@ -184,13 +195,16 @@ class Predictor:
             "estimated_seconds_to_failure": ttf_s if (alert and ttf_s is not None) else None,
             "service_risk": dict(zip(SERVICES, service_risk(last_norm).round(2).tolist(),
                                      strict=True)),
-            "suspects": suspects, "top_signals": signals,
+            "suspects": suspects, "ranking_rule": rule, "top_signals": signals,
             "horizon_s": self.bundle["horizon"] * self.bundle["window_s"],
             "frontend_p99_ms": p99, "frontend_error_rate": err,
             "frontend_rps": cnt / self.bundle["window_s"], "slo_breach_now": bool(breaching),
             "service_p95_ms": {s: float(last_raw[i, FI["srv_p95"]] or last_raw[i, FI["in_p95"]])
                                for i, s in enumerate(SERVICES)},
-            "mitigation": suggest_mitigation(last_norm, last_raw, self.slo),
+            "service_caller_p95_ms": {s: float(last_raw[i, FI["in_p95"]])
+                                      for i, s in enumerate(SERVICES)},
+            "mitigation": suggest_mitigation(last_norm, last_raw, self.slo,
+                                             suspects[0]["service"]),
             "inference_seconds": latency,
         }
         return self.latest

@@ -1,0 +1,13 @@
+# Service ownership map (fictional teams for the demo). Used by the agent and the workflows.
+default: {team: platform, oncall: platform-oncall, channel: "#platform"}
+services:
+  frontend: {team: web, oncall: web-oncall, channel: "#team-web"}
+  cartservice: {team: checkout, oncall: checkout-oncall, channel: "#team-checkout"}
+  checkoutservice: {team: checkout, oncall: checkout-oncall, channel: "#team-checkout"}
+  paymentservice: {team: payments, oncall: payments-oncall, channel: "#team-payments"}
+  shippingservice: {team: fulfilment, oncall: fulfilment-oncall, channel: "#team-fulfilment"}
+  emailservice: {team: comms, oncall: comms-oncall, channel: "#team-comms"}
+  currencyservice: {team: payments, oncall: payments-oncall, channel: "#team-payments"}
+  productcatalogservice: {team: catalog, oncall: catalog-oncall, channel: "#team-catalog"}
+  recommendationservice: {team: discovery, oncall: discovery-oncall, channel: "#team-discovery"}
+  adservice: {team: ads, oncall: ads-oncall, channel: "#team-ads"}

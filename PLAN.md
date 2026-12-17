@@ -1,12 +1,16 @@
 # TraceGuard — Plan
 
 ## STATUS
-- **Current phase:** 9 — incident agent (owner's extended build plan, phases 8-12, 2026-12-17).
-- **Last completed:** phases 0-7 (core TraceGuard, results, clean-clone check). Owner chose: extend the
-  current system (no ShopLite rebuild), mocked LLM (no API key), UI instead of Slack, merged CLAUDE.md.
-- **Next:** phase 9 (incident agent). Phase 8 live check: incident_opened reached traceguard.alerts
-  ~70 s before the SLO incident window began (`results/live/phase8_alerts_only.jsonl`, `logs/demo-phase8.log`).
-- **Blockers:** none. No GitHub remote exists, so CI is verified locally with the same commands.
+- **Current phase:** 12 — evaluation harness + control-room UI (owner's extended build plan, phases 8-12).
+- **Last completed:** phases 9-11 (2026-12-17). Incident agent (read-only tools, approval-gated
+  scale/rollback, evidence verifier, audit log, deterministic planner; LLM planner tested with a
+  mocked client), workflows (notices, tasks, escalation, postmortem), read-only MCP server, and
+  RefundGuard on synthetic claims (`results/refundguard/`). Live checks: run 1 named the injected
+  service, run 2 named its caller (a miss); both in `results/live/`. Root-cause rule (call-path)
+  chosen on dev incidents only (`results/full/rootcause_rules.json`).
+- **Next:** 12.1 `make eval`, 12.2 UI results page, 12.3 docs with measured numbers.
+- **Blockers:** none. No LLM key (owner's choice): the live agent uses the deterministic planner.
+  No GitHub remote exists, so CI is verified locally with the same commands.
 - **Note:** the original brief file was empty. docs/BRIEF.md is rebuilt from the kickoff instructions.
 
 ---
@@ -74,23 +78,23 @@
 - [x] 8.5 Live check — *done when* during `make demo` an alert appears on `traceguard.alerts` before the SLO incident.
 
 ## Phase 9 — Incident agent (build plan "Phase 4")
-- [ ] 9.1 Typed read-only tools (Pydantic in/out): risk, root-cause ranking, traces (Jaeger), metrics (Prometheus), logs (kubectl logs; no Loki), deploys/config changes (k8s rollout history), describe, runbook search, service owner — *done when* each is unit-tested with recorded responses.
-- [ ] 9.2 Approval-gated tools (scale, rollback) that only run after an approval recorded via the API/UI — *done when* a test proves nothing executes before approval and a rejected action never executes.
-- [ ] 9.3 Agent loop with limits + IncidentBrief schema + evidence verifier + SQLite audit log; LLM planner (Anthropic SDK, mocked in tests) and a deterministic planner fallback — *done when* tests with a mocked LLM pass, including invalid-output retry → fallback and unsupported-claim removal.
-- [ ] 9.4 Live check — *done when* during a chaos run the agent (deterministic planner) posts a brief naming the injected service with evidence ids.
+- [x] 9.1 Typed read-only tools (Pydantic in/out): risk, root-cause ranking, traces (Jaeger), metrics (Prometheus), logs (kubectl logs; no Loki), deploys/config changes (k8s rollout history), describe, runbook search, service owner — *done when* each is unit-tested with recorded responses.
+- [x] 9.2 Approval-gated tools (scale, rollback) that only run after an approval recorded via the API/UI — *done when* a test proves nothing executes before approval and a rejected action never executes.
+- [x] 9.3 Agent loop with limits + IncidentBrief schema + evidence verifier + SQLite audit log; LLM planner (Anthropic SDK, mocked in tests) and a deterministic planner fallback — *done when* tests with a mocked LLM pass, including invalid-output retry → fallback and unsupported-claim removal.
+- [x] 9.4 Live check — *done when* during a chaos run the agent (deterministic planner) posts a brief naming the injected service with evidence ids.
 
 ## Phase 10 — Workflows + MCP (build plan "Phase 5")
-- [ ] 10.1 Customer notices per affected segment (template + LLM option), rate-limited, recorded — *done when* tested.
-- [ ] 10.2 Team tasks from the ownership map with due times from severity, reminders and escalation; support reply draft — *done when* a test shows an overdue task escalates.
-- [ ] 10.3 Postmortem markdown from the audit log, every statement linked to evidence — *done when* tested.
-- [ ] 10.4 MCP server exposing get_risk, get_root_cause_ranking, get_incident_brief, list_open_tasks — *done when* an MCP client session lists and calls the tools.
-- [ ] 10.5 Live check — *done when* one chaos run produces notices, tasks with due times, an escalation and a postmortem.
+- [x] 10.1 Customer notices per affected segment (template + LLM option), rate-limited, recorded — *done when* tested.
+- [x] 10.2 Team tasks from the ownership map with due times from severity, reminders and escalation; support reply draft — *done when* a test shows an overdue task escalates.
+- [x] 10.3 Postmortem markdown from the audit log, every statement linked to evidence — *done when* tested.
+- [x] 10.4 MCP server exposing get_risk, get_root_cause_ranking, get_incident_brief, list_open_tasks — *done when* an MCP client session lists and calls the tools.
+- [x] 10.5 Live check — *done when* one chaos run produces notices, tasks with due times, an escalation and a postmortem.
 
 ## Phase 11 — RefundGuard (build plan "Phase 6")
-- [ ] 11.1 Signals (video metadata/C2PA/hash/detector/live-capture, behaviour, order facts); missing = unknown — *done when* unit-tested.
-- [ ] 11.2 Explainable scoring (logistic regression + hard rules) with decisions approve / ask for live recording / human review; no reject path — *done when* a test proves no input can produce a rejection.
-- [ ] 11.3 Synthetic claims dataset + evaluation (precision, recall, false-accusation rate; video-only vs all signals) — *done when* one command writes the report to `results/refundguard/`.
-- [ ] 11.4 Review queue in the web UI — *done when* it renders claims with score, decision and reasons.
+- [x] 11.1 Signals (video metadata/C2PA/hash/detector/live-capture, behaviour, order facts); missing = unknown — *done when* unit-tested.
+- [x] 11.2 Explainable scoring (logistic regression + hard rules) with decisions approve / ask for live recording / human review; no reject path — *done when* a test proves no input can produce a rejection.
+- [x] 11.3 Synthetic claims dataset + evaluation (precision, recall, false-accusation rate; video-only vs all signals) — *done when* one command writes the report to `results/refundguard/`.
+- [x] 11.4 Review queue in the web UI — *done when* it renders claims with score, decision and reasons.
 
 ## Phase 12 — Evaluation harness + control-room UI (build plan "Phase 7")
 - [ ] 12.1 `make eval`: lead-time buckets, root-cause top-1/top-3, agent metrics, RefundGuard → markdown + JSON — *done when* it runs end to end from a clean state.

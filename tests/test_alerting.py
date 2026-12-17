@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from traceguard.collect.windows import summarize
 from traceguard.data.dataset import FEATURES, SERVICES
 from traceguard.resilience import CircuitBreaker, CircuitOpenError, retry
-from traceguard.rootcause import rank_suspects, suspect_service, top_signals
+from traceguard.rootcause import rank_suspects, rank_suspects_path, suspect_service, top_signals
 from traceguard.serve.alerting import AlertPolicy
 from traceguard.serve.predictor import Predictor
 from traceguard.serve.publish import ALERT_TOPIC, RISK_TOPIC, Publisher
@@ -91,6 +91,31 @@ def test_rank_suspects_matches_suspect_service():
     assert [x["service"] for x in r[:2]] == [SERVICES[3], SERVICES[5]]
     assert r[0]["signal"] == "in_p95" and r[0]["score"] == 9.0
     assert top_signals(z, 1) == [{"service": SERVICES[3], "signal": "in_p95", "z": 9.0}]
+
+
+def test_call_path_rule():
+    S = SERVICES.index
+    adj = np.zeros((N, N))
+    for caller, callees in {"frontend": ["recommendationservice", "checkoutservice", "adservice"],
+                            "recommendationservice": ["productcatalogservice"],
+                            "checkoutservice": ["cartservice", "paymentservice", "emailservice"]
+                            }.items():
+        for c in callees:
+            adj[S(caller), S(c)] = 1
+    z = np.zeros((N, F))
+    # chain: recommendation looks worst, but its callee productcatalog is elevated -> blame it
+    z[S("recommendationservice"), FEATURES.index("srv_p95")] = 5.3
+    z[S("productcatalogservice"), FEATURES.index("in_p95")] = 2.4
+    assert [r["service"] for r in rank_suspects_path(z, adj)][:2] == [
+        "productcatalogservice", "recommendationservice"]
+    # common caller: checkout's callees all look slow from checkout's side, own spans normal
+    z = np.zeros((N, F))
+    for c in ("cartservice", "paymentservice", "emailservice"):
+        z[S(c), FEATURES.index("in_p95")] = 9.0
+    z[S("checkoutservice"), FEATURES.index("srv_p95")] = 2.2
+    assert rank_suspects_path(z, adj)[0]["service"] == "checkoutservice"
+    # nothing elevated downstream -> the frontend itself
+    assert rank_suspects_path(np.zeros((N, F)), adj)[0]["service"] == "frontend"
 
 
 # ---------- fallback detector

@@ -226,3 +226,89 @@ conservative. Reporting all three stops one lucky window from becoming the headl
 milliseconds; a full POST with 18×10×12 numbers as JSON takes ~50 ms, mostly encoding and
 Docker Desktop networking. Dashboards read the latest cached prediction with a cheap GET, so
 the model runs once per 10 s window, not once per viewer.
+
+**Hysteresis and de-duplication.** A raw threshold flickers around the line and would page
+someone several times for one failure. The alert policy opens an incident when risk crosses
+1× the threshold but only closes it after three windows below 0.5×; crossings in between belong
+to the same incident id, so one failure means one alert.
+
+**Circuit breaker.** When a dependency (Kafka, Prometheus, Jaeger, kubectl) keeps failing, we
+stop calling it for a while and fail fast instead of piling up slow timeouts. After the pause,
+one trial call is allowed; if it works the breaker closes again. Retries use exponential
+backoff with jitter so many clients don't retry in lock-step.
+
+**Fallback detector.** If the model file is missing or broken, or inference throws, the API
+keeps working with the static SLO-proximity rule and marks every output and alert
+`mode=fallback`. A degraded answer that says it is degraded beats no answer.
+
+**Liveness vs readiness.** `/healthz` only says the process is alive (restart it if not).
+`/readyz` says whether it can do its job right now (a scorer is loaded and Kafka is connected);
+an orchestrator stops sending traffic to it until it is ready, without restarting it.
+
+**Call-path root cause.** The frontend gets slow whenever anything below it is slow, and a
+service that waits on a slow callee looks slow too. So instead of blaming the most abnormal
+service, the rule follows the call graph down to the deepest service that still looks
+elevated; and when several callees of one caller all look slow *from the caller's side* while
+their own spans look normal, the caller (or its network) is blamed. The rule was picked by its
+accuracy on the training period only, never on the test period.
+
+**Evidence verifier ("no evidence, no claim").** Every sentence in an incident brief must list
+evidence ids (a trace id, a PromQL query, a log line hash, a deploy name) that a tool returned
+during this same incident. A checker deletes every claim whose ids were never returned, and
+the brief lists what was deleted and why. This makes made-up statements visible and removable
+instead of trusting the writer, human or LLM.
+
+**Approval gating.** The agent can only *ask* for a reversible action such as scaling or a
+rollback; that creates a "pending" row. A person approves or rejects it, and only then does
+the action run, exactly once: a database update that only succeeds on an "approved" row makes
+a double click or a retried request harmless. Destructive actions do not exist as tools.
+
+**Audit log.** Every step of an investigation (the prompt, the model's answer, each tool call
+and result, the verifier's deletions, approvals) is written to one table with the incident
+id. Afterwards anyone can replay exactly what the agent saw and did, which is what a
+postmortem or a security review needs.
+
+**Deterministic fallback planner.** Without an LLM key, or when the LLM refuses, answers
+badly twice or runs over its budget, a fixed sequence of tool calls plus plain rules writes the
+brief. It is less flexible but predictable, and the brief says which planner wrote it, so
+rule output is never passed off as an LLM's.
+
+**Record and replay tests.** We ran one real investigation against the live cluster and saved
+every response the tools got. Tests answer from that file, so they exercise the real response
+shapes without a cluster, and any request that was not recorded fails loudly instead of
+quietly calling a real service.
+
+**Rate-limited customer notices.** One incident can touch several groups of shoppers, so a
+notice is written per segment ("shoppers checking out"), not per service. Each segment gets at
+most one notice per 30 minutes, so a flapping alert cannot spam the status page. Notices never
+name a cause or promise a fix, because at that moment nobody knows either.
+
+**Reminders and escalation.** Every task gets a due time from the severity (15 minutes for SEV1,
+1 hour for SEV2, 4 hours for SEV3). Half-way through, the owning team is reminded; when the
+task is overdue it is escalated to the incident commander, once. The check runs on a timer and
+is safe to repeat, because it records when it reminded or escalated.
+
+**Postmortem from the audit log.** The postmortem is assembled only from what was recorded:
+the brief's claims with their evidence ids and a timeline in which every line points at an
+audit-log row. Nothing is written from memory, so it cannot contain a step that did not happen.
+
+**MCP (Model Context Protocol).** A standard way for AI tools (Claude Code, Claude Desktop,
+IDEs) to discover and call another program's functions. TraceGuard's MCP server exposes five
+read-only tools (risk, suspects, briefs, incidents, open tasks), so an engineer can ask their
+assistant about an incident without copying data around, and nothing it exposes can change
+the system.
+
+**RefundGuard: no reject path.** A refund claim can only be approved, sent back for a live
+recording, or given to a person. "Reject" is not a value the code can produce, and a fuzz
+test throws thousands of random and extreme claims at it to check that. A wrong rejection
+accuses an honest customer, so that call stays with a human.
+
+**Missing evidence is not evidence.** Many phones write no provenance data, and detectors are
+not always run. A statistically optimal model would still rank such claims above honest claims
+that were cleared by their evidence. We chose a policy instead: an unknown signal is scored as
+a typical honest value. It costs some fraud recall, and the evaluation reports how much.
+
+**Synthetic evaluation.** There is no real claims data, so RefundGuard is evaluated on a
+simulator whose assumptions are written down (fraud rate, fraud kinds, missing rates). Those
+numbers show that the method behaves as designed and how much each signal group adds under
+those assumptions. They say nothing about accuracy on real customers.

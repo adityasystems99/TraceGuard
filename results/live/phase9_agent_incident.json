@@ -1,0 +1,757 @@
+{
+ "id": "inc-1797495320",
+ "opened_at": 1797495350.1174319,
+ "closed_at": 1797495561.8024895,
+ "status": "resolved",
+ "alert": {
+  "incident_id": "inc-1797495320",
+  "mode": "model",
+  "model_version": "e3a8997c54b7",
+  "ranking_rule": "call-path",
+  "risk_ratio": 1.039130247772569,
+  "suspects": [
+   {
+    "score": 2.43,
+    "service": "productcatalogservice",
+    "signal": "srv_p95"
+   },
+   {
+    "score": 3.25,
+    "service": "recommendationservice",
+    "signal": "srv_p95"
+   },
+   {
+    "score": 1.85,
+    "service": "adservice",
+    "signal": "srv_p95"
+   }
+  ],
+  "top_signals": [
+   {
+    "service": "recommendationservice",
+    "signal": "srv_p95",
+    "z": 3.25
+   },
+   {
+    "service": "productcatalogservice",
+    "signal": "srv_p95",
+    "z": 2.43
+   },
+   {
+    "service": "adservice",
+    "signal": "srv_p95",
+    "z": 1.85
+   }
+  ],
+  "type": "incident_opened",
+  "window_start": 1797495320
+ },
+ "brief": {
+  "affected_customers_estimate": {
+   "evidence": [
+    "risk:1797495320"
+   ],
+   "method": "frontend requests per minute at alert time (a proxy for affected sessions; there is no customer database in this demo)",
+   "value": 396
+  },
+  "blast_radius": [
+   "frontend",
+   "recommendationservice"
+  ],
+  "confidence": 0.38,
+  "evidence": [
+   {
+    "detail": "ranking recorded when the alert opened: {\"rule\": \"call-path\", \"at_alert\": [{\"service\": \"productcatalogservice\", \"score\": 2.43, \"signal\": \"srv_p95\"}, {\"service\": \"recommendationservice\", \"score\": 3.25, \"signal\": \"srv_p95\"}, {\"service\": \"adservice\", \"score\": 1.85, \"signal\": \"srv_p95\"}], \"top_signals_at_alert\": [{\"service\": \"recommendationservice\", \"signal\": \"srv_p95\", \"z\": 3.25}, {\"service\": \"productcatalogservice\", \"signal\": \"srv_p95\", \"z\": 2.43}, {\"service\": \"adservice\", \"signal\": \"srv_p95\", \"z\": 1.85}]}",
+    "id": "rank:inc-1797495320",
+    "kind": "risk"
+   },
+   {
+    "detail": "ranking now: [{\"service\": \"productcatalogservice\", \"score\": 2.43, \"signal\": \"srv_p95\"}, {\"service\": \"recommendationservice\", \"score\": 3.25, \"signal\": \"srv_p95\"}, {\"service\": \"adservice\", \"score\": 1.85, \"signal\": \"srv_p95\"}]",
+    "id": "rank:now:1797495320",
+    "kind": "risk"
+   },
+   {
+    "detail": "{\"window_start\": 1797495320, \"mode\": \"model\", \"failure_probability\": 0.005900263320654631, \"risk_ratio\": 1.039130247772569, \"alert\": true, \"slo_breach_now\": false, \"frontend_p99_ms\": 371.6663513183594, \"frontend_error_rate\": 0.0, \"frontend_rps\": 6.6, \"incident_id\": \"inc-1797495320\", \"service_risk\": 2.430000066757202}",
+    "id": "risk:1797495320",
+    "kind": "risk"
+   },
+   {
+    "detail": "{\"promql\": \"traceguard_service_p95_ms{service=\\\"productcatalogservice\\\"}\", \"minutes\": 15, \"series\": [{\"labels\": {\"__name__\": \"traceguard_service_p95_ms\", \"instance\": \"traceguard-api:8000\", \"job\": \"traceguard-api\", \"service\": \"productcatalogservice\"}, \"points\": 25, \"last\": 0.1799716055393219, \"max\": 0.21473589539527893, \"min\": 0.14188100397586823}]}",
+    "id": "promql:q1",
+    "kind": "metric"
+   },
+   {
+    "detail": "{\"promql\": \"traceguard_frontend_p99_ms\", \"minutes\": 15, \"series\": [{\"labels\": {\"__name__\": \"traceguard_frontend_p99_ms\", \"instance\": \"traceguard-api:8000\", \"job\": \"traceguard-api\"}, \"points\": 31, \"last\": 303.5590515136719, \"max\": 15270.3017578125, \"min\": 0.0}]}",
+    "id": "promql:q2",
+    "kind": "metric"
+   },
+   {
+    "detail": "{\"trace_id\": \"92587ce7f86247e2cd1287d56743b880\", \"duration_ms\": 689.8, \"spans\": 1, \"error_spans\": 0, \"slowest_span\": {\"service\": \"productcatalogservice\", \"operation\": \"opentelemetry.proto.collector.trace.v1.TraceService/Export\", \"ms\": 689.8}}",
+    "id": "trace:92587ce7f86247e2cd1287d56743b880",
+    "kind": "trace"
+   },
+   {
+    "detail": "{\"trace_id\": \"e51d1244cb4a2b4b1f2437575b02c4a0\", \"duration_ms\": 536.2, \"spans\": 1, \"error_spans\": 0, \"slowest_span\": {\"service\": \"productcatalogservice\", \"operation\": \"opentelemetry.proto.collector.trace.v1.TraceService/Export\", \"ms\": 536.2}}",
+    "id": "trace:e51d1244cb4a2b4b1f2437575b02c4a0",
+    "kind": "trace"
+   },
+   {
+    "detail": "{\"trace_id\": \"e27f7664081e1dc5f5d6ab2c00cd6959\", \"duration_ms\": 328.8, \"spans\": 1, \"error_spans\": 0, \"slowest_span\": {\"service\": \"productcatalogservice\", \"operation\": \"opentelemetry.proto.collector.trace.v1.TraceService/Export\", \"ms\": 328.8}}",
+    "id": "trace:e27f7664081e1dc5f5d6ab2c00cd6959",
+    "kind": "trace"
+   },
+   {
+    "detail": "{\"trace_id\": \"484a5e16d49b6eae07fee16f0e219a32\", \"duration_ms\": 325.4, \"spans\": 1, \"error_spans\": 0, \"slowest_span\": {\"service\": \"productcatalogservice\", \"operation\": \"opentelemetry.proto.collector.trace.v1.TraceService/Export\", \"ms\": 325.4}}",
+    "id": "trace:484a5e16d49b6eae07fee16f0e219a32",
+    "kind": "trace"
+   },
+   {
+    "detail": "{\"service\": \"productcatalogservice\", \"pods\": [{\"name\": \"productcatalogservice-7974df5487-2k22q\", \"phase\": \"Running\", \"restarts\": 27, \"last_termination\": [\"Unknown\"], \"last_restart_at\": \"2026-12-16T15:24:07Z\"}]}",
+    "id": "k8s:pods/productcatalogservice",
+    "kind": "k8s"
+   },
+   {
+    "detail": "Downstream service latency rising",
+    "id": "runbook:downstream-latency",
+    "kind": "runbook"
+   },
+   {
+    "detail": "Network latency or packet loss",
+    "id": "runbook:network-degradation",
+    "kind": "runbook"
+   },
+   {
+    "detail": "{\"service\": \"productcatalogservice\", \"team\": \"catalog\", \"oncall\": \"catalog-oncall\", \"channel\": \"#team-catalog\"}",
+    "id": "owner:productcatalogservice",
+    "kind": "owner"
+   }
+  ],
+  "incident_id": "inc-1797495320",
+  "likely_root_cause": {
+   "claims": [
+    {
+     "evidence": [
+      "rank:inc-1797495320"
+     ],
+     "text": "When the alert opened, the call-path ranking put productcatalogservice first (its own robust z 2.43 on srv_p95; next: recommendationservice z 3.25, adservice z 1.85)."
+    },
+    {
+     "evidence": [
+      "promql:q1"
+     ],
+     "text": "productcatalogservice p95 latency peaked at 0 ms in the last 15 min (last 0 ms)."
+    },
+    {
+     "evidence": [
+      "trace:92587ce7f86247e2cd1287d56743b880"
+     ],
+     "text": "Slowest sampled trace took 689.8 ms; its slowest span is productcatalogservice / opentelemetry.proto.collector.trace.v1.TraceService/Export (689.8 ms)."
+    },
+    {
+     "evidence": [
+      "k8s:pods/productcatalogservice"
+     ],
+     "text": "productcatalogservice pods have restarted 27 times over their lifetime; the last restart finished at 2026-12-16T15:24:07Z."
+    }
+   ],
+   "service": "productcatalogservice"
+  },
+  "notes": [
+   "Planner: deterministic rules (no LLM). Confidence is the ranking rule's top-1 accuracy on dev-period incidents (results/full/rootcause_rules.json): a base rate for this rule, not a probability for this incident."
+  ],
+  "planner": "deterministic",
+  "recommended_actions": [
+   {
+    "action": "investigate",
+    "evidence": [
+     "runbook:downstream-latency"
+    ],
+    "reason": "Follow runbook 'Downstream service latency rising'.",
+    "replicas": null,
+    "service": "productcatalogservice",
+    "to_revision": null
+   },
+   {
+    "action": "scale_service",
+    "evidence": [
+     "rank:inc-1797495320",
+     "promql:q1"
+    ],
+    "reason": "productcatalogservice latency is the top anomaly; a second replica may absorb load if it is saturated (untested as a fix). Needs human approval.",
+    "replicas": 2,
+    "service": "productcatalogservice",
+    "to_revision": null
+   }
+  ],
+  "removed_claims": [],
+  "severity": "SEV2",
+  "summary": {
+   "evidence": [
+    "risk:1797495320",
+    "rank:inc-1797495320"
+   ],
+   "text": "TraceGuard predicts a frontend SLO breach within the next minute (risk 1.0x the alert threshold, scorer mode model); top suspect productcatalogservice."
+  }
+ },
+ "planner": "deterministic",
+ "updated_at": 1797495561.8024895,
+ "audit": [
+  {
+   "id": 1,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495350.141732,
+   "step": 1,
+   "kind": "decision",
+   "payload": {
+    "event": "investigation_started",
+    "limits": {
+     "max_seconds": 180.0,
+     "max_tokens": 80000,
+     "max_tool_calls": 20
+    },
+    "planner": "deterministic"
+   }
+  },
+  {
+   "id": 2,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495350.159679,
+   "step": 2,
+   "kind": "tool_call",
+   "payload": {
+    "args": {
+     "incident_id": "inc-1797495320"
+    },
+    "tool": "get_root_cause_ranking"
+   }
+  },
+  {
+   "id": 3,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495351.0590563,
+   "step": 3,
+   "kind": "tool_result",
+   "payload": {
+    "evidence_ids": [
+     "rank:inc-1797495320",
+     "rank:now:1797495320"
+    ],
+    "result": {
+     "at_alert": [
+      {
+       "score": 2.43,
+       "service": "productcatalogservice",
+       "signal": "srv_p95"
+      },
+      {
+       "score": 3.25,
+       "service": "recommendationservice",
+       "signal": "srv_p95"
+      },
+      {
+       "score": 1.85,
+       "service": "adservice",
+       "signal": "srv_p95"
+      }
+     ],
+     "now": [
+      {
+       "score": 2.43,
+       "service": "productcatalogservice",
+       "signal": "srv_p95"
+      },
+      {
+       "score": 3.25,
+       "service": "recommendationservice",
+       "signal": "srv_p95"
+      },
+      {
+       "score": 1.85,
+       "service": "adservice",
+       "signal": "srv_p95"
+      }
+     ],
+     "rule": "call-path",
+     "top_signals_at_alert": [
+      {
+       "service": "recommendationservice",
+       "signal": "srv_p95",
+       "z": 3.25
+      },
+      {
+       "service": "productcatalogservice",
+       "signal": "srv_p95",
+       "z": 2.43
+      },
+      {
+       "service": "adservice",
+       "signal": "srv_p95",
+       "z": 1.85
+      }
+     ]
+    },
+    "tool": "get_root_cause_ranking"
+   }
+  },
+  {
+   "id": 4,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495351.0690546,
+   "step": 4,
+   "kind": "tool_call",
+   "payload": {
+    "args": {
+     "service": "productcatalogservice"
+    },
+    "tool": "get_risk"
+   }
+  },
+  {
+   "id": 5,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495352.3979962,
+   "step": 5,
+   "kind": "tool_result",
+   "payload": {
+    "evidence_ids": [
+     "risk:1797495320"
+    ],
+    "result": {
+     "alert": true,
+     "failure_probability": 0.005900263320654631,
+     "frontend_error_rate": 0.0,
+     "frontend_p99_ms": 371.6663513183594,
+     "frontend_rps": 6.6,
+     "incident_id": "inc-1797495320",
+     "mode": "model",
+     "risk_ratio": 1.039130247772569,
+     "service_risk": 2.430000066757202,
+     "slo_breach_now": false,
+     "window_start": 1797495320
+    },
+    "tool": "get_risk"
+   }
+  },
+  {
+   "id": 6,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495352.4111516,
+   "step": 6,
+   "kind": "tool_call",
+   "payload": {
+    "args": {
+     "minutes": 15,
+     "promql": "traceguard_service_p95_ms{service=\"productcatalogservice\"}"
+    },
+    "tool": "query_metrics"
+   }
+  },
+  {
+   "id": 7,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495353.2649379,
+   "step": 7,
+   "kind": "tool_result",
+   "payload": {
+    "evidence_ids": [
+     "promql:q1"
+    ],
+    "result": {
+     "minutes": 15,
+     "promql": "traceguard_service_p95_ms{service=\"productcatalogservice\"}",
+     "series": [
+      {
+       "labels": {
+        "__name__": "traceguard_service_p95_ms",
+        "instance": "traceguard-api:8000",
+        "job": "traceguard-api",
+        "service": "productcatalogservice"
+       },
+       "last": 0.1799716055393219,
+       "max": 0.21473589539527893,
+       "min": 0.14188100397586823,
+       "points": 25
+      }
+     ]
+    },
+    "tool": "query_metrics"
+   }
+  },
+  {
+   "id": 8,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495353.2946706,
+   "step": 8,
+   "kind": "tool_call",
+   "payload": {
+    "args": {
+     "minutes": 15,
+     "promql": "traceguard_frontend_p99_ms"
+    },
+    "tool": "query_metrics"
+   }
+  },
+  {
+   "id": 9,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495353.994803,
+   "step": 9,
+   "kind": "tool_result",
+   "payload": {
+    "evidence_ids": [
+     "promql:q2"
+    ],
+    "result": {
+     "minutes": 15,
+     "promql": "traceguard_frontend_p99_ms",
+     "series": [
+      {
+       "labels": {
+        "__name__": "traceguard_frontend_p99_ms",
+        "instance": "traceguard-api:8000",
+        "job": "traceguard-api"
+       },
+       "last": 303.5590515136719,
+       "max": 15270.3017578125,
+       "min": 0.0,
+       "points": 31
+      }
+     ]
+    },
+    "tool": "query_metrics"
+   }
+  },
+  {
+   "id": 10,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495354.025126,
+   "step": 10,
+   "kind": "tool_call",
+   "payload": {
+    "args": {
+     "kind": "slow",
+     "minutes": 10,
+     "service": "productcatalogservice"
+    },
+    "tool": "query_traces"
+   }
+  },
+  {
+   "id": 11,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495354.7878451,
+   "step": 11,
+   "kind": "tool_result",
+   "payload": {
+    "evidence_ids": [
+     "trace:92587ce7f86247e2cd1287d56743b880",
+     "trace:e51d1244cb4a2b4b1f2437575b02c4a0",
+     "trace:e27f7664081e1dc5f5d6ab2c00cd6959",
+     "trace:484a5e16d49b6eae07fee16f0e219a32"
+    ],
+    "result": {
+     "found": 4,
+     "kind": "slow",
+     "service": "productcatalogservice",
+     "traces": [
+      {
+       "duration_ms": 689.8,
+       "error_spans": 0,
+       "slowest_span": {
+        "ms": 689.8,
+        "operation": "opentelemetry.proto.collector.trace.v1.TraceService/Export",
+        "service": "productcatalogservice"
+       },
+       "spans": 1,
+       "trace_id": "92587ce7f86247e2cd1287d56743b880"
+      },
+      {
+       "duration_ms": 536.2,
+       "error_spans": 0,
+       "slowest_span": {
+        "ms": 536.2,
+        "operation": "opentelemetry.proto.collector.trace.v1.TraceService/Export",
+        "service": "productcatalogservice"
+       },
+       "spans": 1,
+       "trace_id": "e51d1244cb4a2b4b1f2437575b02c4a0"
+      },
+      {
+       "duration_ms": 328.8,
+       "error_spans": 0,
+       "slowest_span": {
+        "ms": 328.8,
+        "operation": "opentelemetry.proto.collector.trace.v1.TraceService/Export",
+        "service": "productcatalogservice"
+       },
+       "spans": 1,
+       "trace_id": "e27f7664081e1dc5f5d6ab2c00cd6959"
+      },
+      {
+       "duration_ms": 325.4,
+       "error_spans": 0,
+       "slowest_span": {
+        "ms": 325.4,
+        "operation": "opentelemetry.proto.collector.trace.v1.TraceService/Export",
+        "service": "productcatalogservice"
+       },
+       "spans": 1,
+       "trace_id": "484a5e16d49b6eae07fee16f0e219a32"
+      }
+     ]
+    },
+    "tool": "query_traces"
+   }
+  },
+  {
+   "id": 12,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495354.8017275,
+   "step": 12,
+   "kind": "tool_call",
+   "payload": {
+    "args": {
+     "minutes": 15,
+     "pattern": "error|exception|timeout|fail|refused|unavailable",
+     "service": "productcatalogservice"
+    },
+    "tool": "search_logs"
+   }
+  },
+  {
+   "id": 13,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495355.105198,
+   "step": 13,
+   "kind": "tool_result",
+   "payload": {
+    "evidence_ids": [],
+    "result": {
+     "lines": [],
+     "matches": 0,
+     "service": "productcatalogservice"
+    },
+    "tool": "search_logs"
+   }
+  },
+  {
+   "id": 14,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495355.1291544,
+   "step": 14,
+   "kind": "tool_call",
+   "payload": {
+    "args": {
+     "minutes": 60
+    },
+    "tool": "list_recent_deploys"
+   }
+  },
+  {
+   "id": 15,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495355.4359543,
+   "step": 15,
+   "kind": "tool_result",
+   "payload": {
+    "evidence_ids": [],
+    "result": {
+     "deploys": [],
+     "minutes": 60
+    },
+    "tool": "list_recent_deploys"
+   }
+  },
+  {
+   "id": 16,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495355.4462504,
+   "step": 16,
+   "kind": "tool_call",
+   "payload": {
+    "args": {
+     "kind": "pods",
+     "service": "productcatalogservice"
+    },
+    "tool": "k8s_describe"
+   }
+  },
+  {
+   "id": 17,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495355.7171352,
+   "step": 17,
+   "kind": "tool_result",
+   "payload": {
+    "evidence_ids": [
+     "k8s:pods/productcatalogservice"
+    ],
+    "result": {
+     "pods": [
+      {
+       "last_restart_at": "2026-12-16T15:24:07Z",
+       "last_termination": [
+        "Unknown"
+       ],
+       "name": "productcatalogservice-7974df5487-2k22q",
+       "phase": "Running",
+       "restarts": 27
+      }
+     ],
+     "service": "productcatalogservice"
+    },
+    "tool": "k8s_describe"
+   }
+  },
+  {
+   "id": 18,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495355.726142,
+   "step": 18,
+   "kind": "tool_call",
+   "payload": {
+    "args": {
+     "query": "latency downstream service productcatalogservice"
+    },
+    "tool": "search_runbooks"
+   }
+  },
+  {
+   "id": 19,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495355.7719638,
+   "step": 19,
+   "kind": "tool_result",
+   "payload": {
+    "evidence_ids": [
+     "runbook:downstream-latency",
+     "runbook:network-degradation"
+    ],
+    "result": {
+     "query": "latency downstream service productcatalogservice",
+     "runbooks": [
+      {
+       "id": "runbook:downstream-latency",
+       "steps": "1. Check the ranking (`get_root_cause_ranking`) and the suspect's p95 latency\n   (`traceguard_service_p95_ms{service=\"<svc>\"}`) over the last 15 minutes.\n2. Open the slowest traces for the suspect in Jaeger; note which span dominates.\n3. Check pods: `kubectl get pods -l app=<svc>` (restarts, readiness) and\n   `kubectl top pod -l app=<svc>` (CPU near the limit means saturation).\n4. Check for a recent deploy or config change of the suspect.\n5. Suggested actions (need approval, not tested as fixes): scale out the suspect if it is\n   saturated; roll back if a deploy coincides with the start.",
+       "title": "Downstream service latency rising"
+      },
+      {
+       "id": "runbook:network-degradation",
+       "steps": "1. Compare `in_p95` (callers' view) with `srv_p95` (the service's own spans) for the suspect.\n2. Check timeouts / retries in callers' logs.\n3. Check the node and CNI health (`kubectl get nodes`, `kubectl get events`).\n4. Suggested actions (need approval): move traffic away (scale or reschedule pods); escalate\n   to the platform team with the trace ids.",
+       "title": "Network latency or packet loss"
+      }
+     ]
+    },
+    "tool": "search_runbooks"
+   }
+  },
+  {
+   "id": 20,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495355.7832499,
+   "step": 20,
+   "kind": "tool_call",
+   "payload": {
+    "args": {
+     "service": "productcatalogservice"
+    },
+    "tool": "get_service_owner"
+   }
+  },
+  {
+   "id": 21,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495355.7982066,
+   "step": 21,
+   "kind": "tool_result",
+   "payload": {
+    "evidence_ids": [
+     "owner:productcatalogservice"
+    ],
+    "result": {
+     "channel": "#team-catalog",
+     "oncall": "catalog-oncall",
+     "service": "productcatalogservice",
+     "team": "catalog"
+    },
+    "tool": "get_service_owner"
+   }
+  },
+  {
+   "id": 22,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495355.8092124,
+   "step": 22,
+   "kind": "verifier",
+   "payload": {
+    "kept_root_cause": "productcatalogservice",
+    "removed": []
+   }
+  },
+  {
+   "id": 23,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495355.8455234,
+   "step": 23,
+   "kind": "approval_requested",
+   "payload": {
+    "action": "scale_service",
+    "approval_id": 1,
+    "args": {
+     "replicas": 2,
+     "service": "productcatalogservice"
+    }
+   }
+  },
+  {
+   "id": 24,
+   "incident_id": "inc-1797495320",
+   "ts": 1797495355.8680408,
+   "step": 24,
+   "kind": "decision",
+   "payload": {
+    "event": "brief_posted",
+    "tokens": 0,
+    "tool_calls": 10
+   }
+  }
+ ],
+ "approvals": [
+  {
+   "id": 1,
+   "incident_id": "inc-1797495320",
+   "action": "scale_service",
+   "args": {
+    "replicas": 2,
+    "service": "productcatalogservice"
+   },
+   "reason": "productcatalogservice latency is the top anomaly; a second replica may absorb load if it is saturated (untested as a fix). Needs human approval.",
+   "idempotency_key": "inc-1797495320:scale_service:{\"replicas\": 2, \"service\": \"productcatalogservice\"}",
+   "status": "pending",
+   "requested_at": 1797495355.8302848,
+   "decided_at": null,
+   "decided_by": null,
+   "result": null
+  }
+ ],
+ "tasks": [],
+ "notifications": [
+  {
+   "id": 1,
+   "incident_id": "inc-1797495320",
+   "channel": "ui:#incidents",
+   "audience": "on-call",
+   "body": "[SEV2] inc-1797495320: TraceGuard predicts a frontend SLO breach within the next minute (risk 1.0x the alert threshold, scorer mode model); top suspect productcatalogservice. Likely root cause: productcatalogservice (confidence 0.38, planner deterministic).",
+   "sent_at": 1797495355.860342,
+   "idempotency_key": "inc-1797495320:ui:#incidents:on-call",
+   "meta": {
+    "severity": "SEV2"
+   }
+  }
+ ],
+ "injected": {
+  "fault": "net-delay",
+  "target": "productcatalogservice",
+  "demo_summary": "results/demo/20261217-134243.json"
+ }
+}

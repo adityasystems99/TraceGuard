@@ -44,6 +44,9 @@ FE_ERR = Gauge("traceguard_frontend_error_rate", "Frontend error rate in the las
 FE_RPS = Gauge("traceguard_frontend_rps", "Frontend requests/second in the last window")
 SLO_P99 = Gauge("traceguard_slo_p99_ms", "Frontend p99 latency SLO (ms)")
 SVC_P95 = Gauge("traceguard_service_p95_ms", "Per-service p95 latency (ms)", ["service"])
+CALLER_P95 = Gauge("traceguard_service_caller_p95_ms",
+                   "p95 latency (ms) of calls to the service, as measured by its callers",
+                   ["service"])
 SUSPECT = Gauge("traceguard_suspect_service", "Service suggested for mitigation (value=1)",
                 ["service", "symptom", "suggestion"])
 SVC_RISK = Gauge("traceguard_service_risk",
@@ -92,6 +95,8 @@ def record(pred: dict) -> None:
     FE_RPS.set(pred["frontend_rps"])
     for s, v in pred["service_p95_ms"].items():
         SVC_P95.labels(service=s).set(v)
+    for s, v in pred.get("service_caller_p95_ms", {}).items():
+        CALLER_P95.labels(service=s).set(v)
     for s, v in pred["service_risk"].items():
         SVC_RISK.labels(service=s).set(v)
     ttf = pred.get("estimated_seconds_to_failure")

@@ -1,0 +1,43 @@
+{
+ "type": "incident_opened",
+ "incident_id": "inc-1797496120",
+ "window_start": 1797496120,
+ "risk_ratio": 1.3305662875006021,
+ "mode": "model",
+ "suspects": [
+  {
+   "service": "recommendationservice",
+   "score": 3.69,
+   "signal": "srv_p95"
+  },
+  {
+   "service": "productcatalogservice",
+   "score": 1.95,
+   "signal": "srv_p95"
+  },
+  {
+   "service": "checkoutservice",
+   "score": 1.59,
+   "signal": "srv_p95"
+  }
+ ],
+ "ranking_rule": "call-path",
+ "top_signals": [
+  {
+   "service": "recommendationservice",
+   "signal": "srv_p95",
+   "z": 3.69
+  },
+  {
+   "service": "productcatalogservice",
+   "signal": "srv_p95",
+   "z": 1.95
+  },
+  {
+   "service": "frontend",
+   "signal": "srv_p95",
+   "z": 1.66
+  }
+ ],
+ "model_version": "e3a8997c54b7"
+}

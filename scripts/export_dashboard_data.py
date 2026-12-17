@@ -42,8 +42,9 @@ def clean(x):
     return x
 
 
-def write(out: Path, name: str, payload: dict, source: str, run: str) -> None:
-    payload = {"provenance": {"kind": "recorded", "run": run, "source": source,
+def write(out: Path, name: str, payload: dict, source: str, run: str,
+          kind: str = "recorded") -> None:
+    payload = {"provenance": {"kind": kind, "run": run, "source": source,
                               "exported_at": time.strftime("%Y-%m-%dT%H:%M:%S%z")},
                **payload}
     (out / name).write_text(json.dumps(clean(payload), separators=(",", ":")), encoding="utf-8")
@@ -139,6 +140,20 @@ def main() -> None:
     demos = sorted(demo_dir.glob("*[0-9].json")) if demo_dir.exists() else []
     demo_list = [json.loads(f.read_text(encoding="utf-8")) for f in demos[-3:]]
     write(out, "demo_runs.json", {"runs": demo_list}, "results/demo/*.json", a.run)
+    # ---------- incident agent: incidents recorded during live demo runs
+    live = sorted((ROOT / "results/live").glob("*_incident.json"))
+    write(out, "incidents.json",
+          {"incidents": [json.loads(f.read_text(encoding="utf-8")) for f in live]},
+          "results/live/*_incident.json (agent service during make demo runs)", a.run)
+
+    # ---------- RefundGuard: SYNTHETIC claims (there is no real claims data)
+    rg = ROOT / "results/refundguard"
+    if (rg / "report.json").exists():
+        write(out, "refundguard.json",
+              {"report": json.loads((rg / "report.json").read_text(encoding="utf-8")),
+               "queue": json.loads((rg / "review_queue.json").read_text(encoding="utf-8"))},
+              "results/refundguard/report.json + review_queue.json (synthetic claims)", a.run,
+              kind="synthetic")
     shutil.copy(ROOT / "docs/INTERVIEW_NOTES.md", out / "interview_notes.md")
     print("copied interview notes")
 

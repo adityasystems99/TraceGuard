@@ -1,0 +1,3896 @@
+{
+ "now": 1797496150.7251976,
+ "records": {
+  "[\"http\", \"api\", \"/predict\", {}]": {
+   "alert": true,
+   "estimated_seconds_to_failure": 80.28357982635498,
+   "failure_probability": 0.007555060088634491,
+   "frontend_error_rate": 0.0,
+   "frontend_p99_ms": 444.1644287109375,
+   "frontend_rps": 8.4,
+   "horizon_s": 60,
+   "incident_id": "inc-1797496120",
+   "inference_seconds": 0.0034032289986498654,
+   "mitigation": {
+    "service": "recommendationservice",
+    "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2).",
+    "symptom": "latency rising"
+   },
+   "mode": "model",
+   "model_version": "e3a8997c54b7",
+   "ranking_rule": "call-path",
+   "risk_ratio": 1.3305662875006021,
+   "service_caller_p95_ms": {
+    "adservice": 2.371476650238037,
+    "cartservice": 2.559274911880493,
+    "checkoutservice": 286.55780029296875,
+    "currencyservice": 12.497288703918457,
+    "emailservice": 3.2561914920806885,
+    "frontend": 0.0,
+    "paymentservice": 1.959538221359253,
+    "productcatalogservice": 53.314544677734375,
+    "recommendationservice": 60.863590240478516,
+    "shippingservice": 1.2462573051452637
+   },
+   "service_p95_ms": {
+    "adservice": 1.4563782215118408,
+    "cartservice": 2.559274911880493,
+    "checkoutservice": 285.6297912597656,
+    "currencyservice": 0.2685312032699585,
+    "emailservice": 0.247365802526474,
+    "frontend": 354.59686279296875,
+    "paymentservice": 0.28088319301605225,
+    "productcatalogservice": 0.18794959783554077,
+    "recommendationservice": 53.841732025146484,
+    "shippingservice": 1.2462573051452637
+   },
+   "service_risk": {
+    "adservice": 0.27000001072883606,
+    "cartservice": 0.0,
+    "checkoutservice": 1.590000033378601,
+    "currencyservice": 0.46000000834465027,
+    "emailservice": 0.5699999928474426,
+    "frontend": 1.659999966621399,
+    "paymentservice": 0.0,
+    "productcatalogservice": 1.9500000476837158,
+    "recommendationservice": 3.690000057220459,
+    "shippingservice": 0.0
+   },
+   "slo_breach_now": false,
+   "suspects": [
+    {
+     "score": 3.69,
+     "service": "recommendationservice",
+     "signal": "srv_p95"
+    },
+    {
+     "score": 1.95,
+     "service": "productcatalogservice",
+     "signal": "srv_p95"
+    },
+    {
+     "score": 1.59,
+     "service": "checkoutservice",
+     "signal": "srv_p95"
+    }
+   ],
+   "threshold": 0.005678078694467954,
+   "top_signals": [
+    {
+     "service": "recommendationservice",
+     "signal": "srv_p95",
+     "z": 3.69
+    },
+    {
+     "service": "productcatalogservice",
+     "signal": "srv_p95",
+     "z": 1.95
+    },
+    {
+     "service": "frontend",
+     "signal": "srv_p95",
+     "z": 1.66
+    }
+   ],
+   "window_start": 1797496120
+  },
+  "[\"http\", \"jaeger\", \"/api/traces\", {\"limit\": 20, \"lookback\": \"10m\", \"minDuration\": \"300ms\", \"service\": \"recommendationservice\"}]": {
+   "data": [
+    {
+     "processes": {
+      "p1": {
+       "serviceName": "frontend"
+      },
+      "p2": {
+       "serviceName": "productcatalogservice"
+      },
+      "p3": {
+       "serviceName": "currencyservice"
+      },
+      "p4": {
+       "serviceName": "adservice"
+      },
+      "p5": {
+       "serviceName": "recommendationservice"
+      }
+     },
+     "spans": [
+      {
+       "duration": 330576,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 594372,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1290,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 2802963,
+       "operationName": "GET",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 30,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 199,
+       "operationName": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 348969,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 321751,
+       "operationName": "hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 360435,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 320994,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1545,
+       "operationName": "hipstershop.CartService/GetCart",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 779,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 978,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 87,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 319066,
+       "operationName": "/hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 153,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 79,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 115,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 109,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 1888,
+       "operationName": "hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 518893,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 110,
+       "operationName": "hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 174,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 319472,
+       "operationName": "/hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p5",
+       "tags": []
+      }
+     ],
+     "traceID": "a7eba685aefcc2a46b27a358f220f752"
+    },
+    {
+     "processes": {
+      "p1": {
+       "serviceName": "frontend"
+      },
+      "p2": {
+       "serviceName": "adservice"
+      },
+      "p3": {
+       "serviceName": "productcatalogservice"
+      },
+      "p4": {
+       "serviceName": "currencyservice"
+      },
+      "p5": {
+       "serviceName": "recommendationservice"
+      }
+     },
+     "spans": [
+      {
+       "duration": 1482,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 415732,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1162,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 51,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 116,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 109,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 364664,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 2608948,
+       "operationName": "GET",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 209,
+       "operationName": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 105,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 118,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 319842,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 471872,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 321367,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 78,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 326169,
+       "operationName": "/hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 325794,
+       "operationName": "/hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 327759,
+       "operationName": "hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 321791,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1951,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 135,
+       "operationName": "hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 115,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 59557,
+       "operationName": "hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1549,
+       "operationName": "hipstershop.CartService/GetCart",
+       "processID": "p1",
+       "tags": []
+      }
+     ],
+     "traceID": "6bf48aebc3f66ada6d70b0d2aa1d9511"
+    },
+    {
+     "processes": {
+      "p1": {
+       "serviceName": "recommendationservice"
+      },
+      "p2": {
+       "serviceName": "frontend"
+      },
+      "p3": {
+       "serviceName": "productcatalogservice"
+      },
+      "p4": {
+       "serviceName": "adservice"
+      },
+      "p5": {
+       "serviceName": "currencyservice"
+      }
+     },
+     "spans": [
+      {
+       "duration": 319495,
+       "operationName": "/hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1987,
+       "operationName": "hipstershop.CartService/GetCart",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 323629,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1426,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 91,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 1466,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 322223,
+       "operationName": "hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 318302,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 121,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 318872,
+       "operationName": "/hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 911,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 320567,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1533,
+       "operationName": "hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 414711,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 401198,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 168,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 79,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 80,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 136,
+       "operationName": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 392135,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 2500636,
+       "operationName": "GET",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 97,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 35,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 139,
+       "operationName": "hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p3",
+       "tags": []
+      }
+     ],
+     "traceID": "92f7c0edcb3f623cc7673031e2bb9f20"
+    },
+    {
+     "processes": {
+      "p1": {
+       "serviceName": "frontend"
+      },
+      "p2": {
+       "serviceName": "productcatalogservice"
+      },
+      "p3": {
+       "serviceName": "currencyservice"
+      },
+      "p4": {
+       "serviceName": "adservice"
+      },
+      "p5": {
+       "serviceName": "recommendationservice"
+      }
+     },
+     "spans": [
+      {
+       "duration": 1756,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 466187,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 323487,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 81,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 178,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 330,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 1899,
+       "operationName": "hipstershop.CartService/GetCart",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 424755,
+       "operationName": "hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1498,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 185,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 121,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1086,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 187,
+       "operationName": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 1650,
+       "operationName": "hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 2645852,
+       "operationName": "GET",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 99,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 139,
+       "operationName": "hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 20,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 422130,
+       "operationName": "/hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 421707,
+       "operationName": "/hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 351891,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 328907,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 406658,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 335652,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      }
+     ],
+     "traceID": "4a36647fd0e32e78541928cf9aed6043"
+    },
+    {
+     "processes": {
+      "p1": {
+       "serviceName": "frontend"
+      },
+      "p2": {
+       "serviceName": "productcatalogservice"
+      },
+      "p3": {
+       "serviceName": "currencyservice"
+      },
+      "p4": {
+       "serviceName": "recommendationservice"
+      },
+      "p5": {
+       "serviceName": "adservice"
+      }
+     },
+     "spans": [
+      {
+       "duration": 415885,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 160,
+       "operationName": "hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 81,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 2553682,
+       "operationName": "GET",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 139,
+       "operationName": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 51,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 322408,
+       "operationName": "/hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 367253,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 345792,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 321729,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 2185,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 93,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1416,
+       "operationName": "hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 324892,
+       "operationName": "hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 321618,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 448493,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 129,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 72,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1556,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 322898,
+       "operationName": "/hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 1595,
+       "operationName": "hipstershop.CartService/GetCart",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1142,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 174,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 134,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      }
+     ],
+     "traceID": "2ffee2a65fd40f71a2693231fb10a8bd"
+    },
+    {
+     "processes": {
+      "p1": {
+       "serviceName": "currencyservice"
+      },
+      "p2": {
+       "serviceName": "frontend"
+      },
+      "p3": {
+       "serviceName": "productcatalogservice"
+      },
+      "p4": {
+       "serviceName": "recommendationservice"
+      },
+      "p5": {
+       "serviceName": "adservice"
+      }
+     },
+     "spans": [
+      {
+       "duration": 336,
+       "operationName": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 342969,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 461447,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 181,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 122,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 1737,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 2586435,
+       "operationName": "GET",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 325117,
+       "operationName": "/hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 4075,
+       "operationName": "hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 328088,
+       "operationName": "hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 318295,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 323437,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 456,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 91,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 86,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 325764,
+       "operationName": "/hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 1971,
+       "operationName": "hipstershop.CartService/GetCart",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1961,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 393073,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 407850,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 29,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 137,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 183,
+       "operationName": "hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 1116,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p5",
+       "tags": []
+      }
+     ],
+     "traceID": "85eb9b9f55096891dc5a7cb5f26692c1"
+    },
+    {
+     "processes": {
+      "p1": {
+       "serviceName": "recommendationservice"
+      },
+      "p2": {
+       "serviceName": "productcatalogservice"
+      },
+      "p3": {
+       "serviceName": "frontend"
+      },
+      "p4": {
+       "serviceName": "currencyservice"
+      }
+     },
+     "spans": [
+      {
+       "duration": 323544,
+       "operationName": "/hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 133,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 40376,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 217,
+       "operationName": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 321586,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 214,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 134,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 227,
+       "operationName": "hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 22,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 77,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 8,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 83,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 54,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 1645,
+       "operationName": "hipstershop.ShippingService/GetQuote",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 377333,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 3582,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 2594245,
+       "operationName": "GET",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 324227,
+       "operationName": "/hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 448821,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 326887,
+       "operationName": "hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 321407,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 181,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 19,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 108,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 695873,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 2773,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 2619,
+       "operationName": "hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 2272,
+       "operationName": "hipstershop.CartService/GetCart",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 18,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 809,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 43314,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 1224,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 1985,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p3",
+       "tags": []
+      }
+     ],
+     "traceID": "fc68048edd73d2ecdfd799e9b54961f8"
+    },
+    {
+     "processes": {
+      "p1": {
+       "serviceName": "frontend"
+      },
+      "p2": {
+       "serviceName": "recommendationservice"
+      },
+      "p3": {
+       "serviceName": "productcatalogservice"
+      },
+      "p4": {
+       "serviceName": "currencyservice"
+      },
+      "p5": {
+       "serviceName": "adservice"
+      }
+     },
+     "spans": [
+      {
+       "duration": 320593,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 526675,
+       "operationName": "/hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 317418,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 530364,
+       "operationName": "hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 325250,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 367869,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 527291,
+       "operationName": "/hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 3910,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 71,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 88,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 2697724,
+       "operationName": "GET",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1801,
+       "operationName": "hipstershop.CartService/GetCart",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 326800,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 126,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 153,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 134,
+       "operationName": "hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 79,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 88,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 17,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 240,
+       "operationName": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 1453,
+       "operationName": "hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1453,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1131,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 499528,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      }
+     ],
+     "traceID": "621ec513486afbec2153db5ed8d6f066"
+    },
+    {
+     "processes": {
+      "p1": {
+       "serviceName": "frontend"
+      },
+      "p2": {
+       "serviceName": "currencyservice"
+      },
+      "p3": {
+       "serviceName": "productcatalogservice"
+      },
+      "p4": {
+       "serviceName": "recommendationservice"
+      },
+      "p5": {
+       "serviceName": "adservice"
+      }
+     },
+     "spans": [
+      {
+       "duration": 320653,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 194,
+       "operationName": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 86,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 2682169,
+       "operationName": "GET",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 471832,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 325255,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 356865,
+       "operationName": "hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 326592,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 47,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 120,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 352758,
+       "operationName": "/hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 353378,
+       "operationName": "/hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 150,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1852,
+       "operationName": "hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 129,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 1085,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 50,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 1369,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 369707,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 89,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 499601,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 5765,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1679,
+       "operationName": "hipstershop.CartService/GetCart",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 177,
+       "operationName": "hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p3",
+       "tags": []
+      }
+     ],
+     "traceID": "dc1ee4200a4afcf51e04e03fd96c6d7c"
+    },
+    {
+     "processes": {
+      "p1": {
+       "serviceName": "checkoutservice"
+      },
+      "p2": {
+       "serviceName": "productcatalogservice"
+      },
+      "p3": {
+       "serviceName": "frontend"
+      },
+      "p4": {
+       "serviceName": "recommendationservice"
+      },
+      "p5": {
+       "serviceName": "paymentservice"
+      },
+      "p6": {
+       "serviceName": "currencyservice"
+      },
+      "p7": {
+       "serviceName": "emailservice"
+      }
+     },
+     "spans": [
+      {
+       "duration": 320579,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 19,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 3070,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 1035,
+       "operationName": "hipstershop.ShippingService/ShipOrder",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 975603,
+       "operationName": "hipstershop.CheckoutService/PlaceOrder",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 658381,
+       "operationName": "/hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 877,
+       "operationName": "hipstershop.ShippingService/GetQuote",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 106,
+       "operationName": "hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 110,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 83,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 660997,
+       "operationName": "hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 94,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 2138803,
+       "operationName": "POST",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 44358,
+       "operationName": "hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 974814,
+       "operationName": "hipstershop.CheckoutService/PlaceOrder",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 320705,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 283,
+       "operationName": "grpc.hipstershop.PaymentService/Charge",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 50,
+       "operationName": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p6",
+       "tags": []
+      },
+      {
+       "duration": 409305,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 39887,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 1520,
+       "operationName": "hipstershop.CartService/GetCart",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1587,
+       "operationName": "hipstershop.CartService/EmptyCart",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 317932,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 116,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1870,
+       "operationName": "hipstershop.PaymentService/Charge",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 30,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 2472,
+       "operationName": "hipstershop.EmailService/SendOrderConfirmation",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 818,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 108,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 658943,
+       "operationName": "/hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 37,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 3895,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 233,
+       "operationName": "/hipstershop.EmailService/SendOrderConfirmation",
+       "processID": "p7",
+       "tags": []
+      }
+     ],
+     "traceID": "8d5e576a60fa33d85557bbd23931fdf1"
+    },
+    {
+     "processes": {
+      "p1": {
+       "serviceName": "productcatalogservice"
+      },
+      "p2": {
+       "serviceName": "currencyservice"
+      },
+      "p3": {
+       "serviceName": "frontend"
+      },
+      "p4": {
+       "serviceName": "recommendationservice"
+      },
+      "p5": {
+       "serviceName": "adservice"
+      }
+     },
+     "spans": [
+      {
+       "duration": 37,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 248,
+       "operationName": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1933,
+       "operationName": "hipstershop.CartService/GetCart",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 320945,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 122,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 30,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 15,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 489568,
+       "operationName": "/hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 2469,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 346036,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 373382,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 335479,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 2935,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 189,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 87,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 2379994,
+       "operationName": "GET",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 150,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1873,
+       "operationName": "hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 492626,
+       "operationName": "hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 648,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 499677,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 1464,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 132,
+       "operationName": "hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 490156,
+       "operationName": "/hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p4",
+       "tags": []
+      }
+     ],
+     "traceID": "95d561e98037d324accb556b008e8bf9"
+    },
+    {
+     "processes": {
+      "p1": {
+       "serviceName": "currencyservice"
+      },
+      "p2": {
+       "serviceName": "frontend"
+      },
+      "p3": {
+       "serviceName": "productcatalogservice"
+      },
+      "p4": {
+       "serviceName": "recommendationservice"
+      },
+      "p5": {
+       "serviceName": "adservice"
+      }
+     },
+     "spans": [
+      {
+       "duration": 142,
+       "operationName": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 320976,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 225,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 69,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 31,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 2437,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 112,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1752,
+       "operationName": "hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 369386,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 354141,
+       "operationName": "/hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 2283259,
+       "operationName": "GET",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 390194,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 100,
+       "operationName": "hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 354578,
+       "operationName": "/hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 131,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 1132,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 499141,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 2125,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1470,
+       "operationName": "hipstershop.CartService/GetCart",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1052,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 356422,
+       "operationName": "hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 335656,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 93,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 19,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      }
+     ],
+     "traceID": "23bd95353d38c1e09558827926e7bd56"
+    },
+    {
+     "processes": {
+      "p1": {
+       "serviceName": "productcatalogservice"
+      },
+      "p2": {
+       "serviceName": "frontend"
+      },
+      "p3": {
+       "serviceName": "recommendationservice"
+      },
+      "p4": {
+       "serviceName": "currencyservice"
+      },
+      "p5": {
+       "serviceName": "adservice"
+      }
+     },
+     "spans": [
+      {
+       "duration": 33,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1494,
+       "operationName": "hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 922,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 119,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 57,
+       "operationName": "hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 576653,
+       "operationName": "/hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 36,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 21,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 2159487,
+       "operationName": "GET",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 112,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 140,
+       "operationName": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 385433,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 576254,
+       "operationName": "/hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 109,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1406,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 2257,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 364130,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 578345,
+       "operationName": "hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 110,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 716,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 499426,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 2768,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1418,
+       "operationName": "hipstershop.CartService/GetCart",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 320902,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      }
+     ],
+     "traceID": "ea12f6fd54e7762f7b3932d256bee1d4"
+    },
+    {
+     "processes": {
+      "p1": {
+       "serviceName": "currencyservice"
+      },
+      "p2": {
+       "serviceName": "recommendationservice"
+      },
+      "p3": {
+       "serviceName": "productcatalogservice"
+      },
+      "p4": {
+       "serviceName": "adservice"
+      },
+      "p5": {
+       "serviceName": "frontend"
+      }
+     },
+     "spans": [
+      {
+       "duration": 81,
+       "operationName": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 496319,
+       "operationName": "/hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 101,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 1621,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 428096,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 496871,
+       "operationName": "/hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 122,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 11,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 1760877,
+       "operationName": "GET",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 2288,
+       "operationName": "hipstershop.CartService/GetCart",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 319906,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 159,
+       "operationName": "hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 412994,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 44752,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 2469,
+       "operationName": "hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 1772,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 500693,
+       "operationName": "hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 35,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 108,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 16,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 159,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 3403,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 3591,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 39972,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p5",
+       "tags": []
+      }
+     ],
+     "traceID": "93994919a55f3878e9fc87d98211e8b3"
+    },
+    {
+     "processes": {
+      "p1": {
+       "serviceName": "frontend"
+      },
+      "p2": {
+       "serviceName": "productcatalogservice"
+      },
+      "p3": {
+       "serviceName": "recommendationservice"
+      },
+      "p4": {
+       "serviceName": "currencyservice"
+      },
+      "p5": {
+       "serviceName": "adservice"
+      }
+     },
+     "spans": [
+      {
+       "duration": 1188,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 103,
+       "operationName": "hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 116,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 20,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 9,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1372,
+       "operationName": "hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 535500,
+       "operationName": "hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 89,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1872314,
+       "operationName": "GET",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 77,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 533137,
+       "operationName": "/hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 533723,
+       "operationName": "/hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 14,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 143,
+       "operationName": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 399723,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1357,
+       "operationName": "hipstershop.CartService/GetCart",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 321829,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 151,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 44948,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1975,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 517737,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 5945,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 2239,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 39650,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      }
+     ],
+     "traceID": "58a21bb005c714bb1437c50dbb5348ad"
+    },
+    {
+     "processes": {
+      "p1": {
+       "serviceName": "frontend"
+      },
+      "p2": {
+       "serviceName": "productcatalogservice"
+      },
+      "p3": {
+       "serviceName": "recommendationservice"
+      },
+      "p4": {
+       "serviceName": "adservice"
+      },
+      "p5": {
+       "serviceName": "currencyservice"
+      }
+     },
+     "spans": [
+      {
+       "duration": 359187,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 2254,
+       "operationName": "hipstershop.CartService/GetCart",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 116,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 31,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1665317,
+       "operationName": "GET",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 502022,
+       "operationName": "hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 497960,
+       "operationName": "/hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 70,
+       "operationName": "hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 11,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1864,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 372579,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 168,
+       "operationName": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 497539,
+       "operationName": "/hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 55,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 25,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1884,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 2812,
+       "operationName": "hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 148,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 112,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 4542,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 2244,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 39895,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 45152,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 331764,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      }
+     ],
+     "traceID": "01f75d7f81a2acd1c6818ff575a32f57"
+    },
+    {
+     "processes": {
+      "p1": {
+       "serviceName": "adservice"
+      },
+      "p2": {
+       "serviceName": "frontend"
+      },
+      "p3": {
+       "serviceName": "currencyservice"
+      },
+      "p4": {
+       "serviceName": "productcatalogservice"
+      },
+      "p5": {
+       "serviceName": "recommendationservice"
+      }
+     },
+     "spans": [
+      {
+       "duration": 1695,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 39883,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 44128,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 63,
+       "operationName": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 458211,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 4862,
+       "operationName": "hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1312,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 30,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 897,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 133,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 207,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 43,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 752376,
+       "operationName": "/hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 1430,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 475277,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1790416,
+       "operationName": "GET",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1569,
+       "operationName": "hipstershop.CartService/GetCart",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 756875,
+       "operationName": "hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 64,
+       "operationName": "hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 15,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 62,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 122,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 751802,
+       "operationName": "/hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 3707,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      }
+     ],
+     "traceID": "c613f366f804fd124625ee6daba84b05"
+    },
+    {
+     "processes": {
+      "p1": {
+       "serviceName": "currencyservice"
+      },
+      "p2": {
+       "serviceName": "frontend"
+      },
+      "p3": {
+       "serviceName": "productcatalogservice"
+      },
+      "p4": {
+       "serviceName": "recommendationservice"
+      },
+      "p5": {
+       "serviceName": "adservice"
+      }
+     },
+     "spans": [
+      {
+       "duration": 143,
+       "operationName": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 913,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1549404,
+       "operationName": "GET",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 117,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 45,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 11,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 1168,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 39710,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1226,
+       "operationName": "hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 693407,
+       "operationName": "hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 102,
+       "operationName": "hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 690671,
+       "operationName": "/hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 42,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 554,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 366393,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 3834,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 394187,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 928,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 114,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 27,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 43103,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 1732,
+       "operationName": "hipstershop.CartService/GetCart",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 102,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 691310,
+       "operationName": "/hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p4",
+       "tags": []
+      }
+     ],
+     "traceID": "0705da1daa53f33713d6157741e979c8"
+    },
+    {
+     "processes": {
+      "p1": {
+       "serviceName": "frontend"
+      },
+      "p2": {
+       "serviceName": "currencyservice"
+      },
+      "p3": {
+       "serviceName": "productcatalogservice"
+      },
+      "p4": {
+       "serviceName": "adservice"
+      },
+      "p5": {
+       "serviceName": "recommendationservice"
+      }
+     },
+     "spans": [
+      {
+       "duration": 1367544,
+       "operationName": "GET",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 238,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 90,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 117,
+       "operationName": "hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 30,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 16,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 1466,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 824,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 52578,
+       "operationName": "hipstershop.AdService/GetAds",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 324420,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1999,
+       "operationName": "hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 898552,
+       "operationName": "/hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 22,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 936133,
+       "operationName": "hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 801,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 310,
+       "operationName": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 2107,
+       "operationName": "hipstershop.CartService/GetCart",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1749,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 897828,
+       "operationName": "/hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p5",
+       "tags": []
+      },
+      {
+       "duration": 39,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 89,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 42225,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 871,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 2581,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      }
+     ],
+     "traceID": "6bfb6a9445b0ad0d95fd20ba444ea8d3"
+    },
+    {
+     "processes": {
+      "p1": {
+       "serviceName": "frontend"
+      },
+      "p2": {
+       "serviceName": "recommendationservice"
+      },
+      "p3": {
+       "serviceName": "currencyservice"
+      },
+      "p4": {
+       "serviceName": "productcatalogservice"
+      }
+     },
+     "spans": [
+      {
+       "duration": 857,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 553917,
+       "operationName": "/hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 64,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 627,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 2088,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 29,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 91,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 33,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 2552,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 50950,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 20,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 68,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 42028,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1027,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1402,
+       "operationName": "hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 45,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 31,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 45,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 1477,
+       "operationName": "hipstershop.CartService/GetCart",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 21,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 42121,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 743093,
+       "operationName": "GET",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 151,
+       "operationName": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 590045,
+       "operationName": "hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 620,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1116,
+       "operationName": "hipstershop.ShippingService/GetQuote",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 1960,
+       "operationName": "hipstershop.CurrencyService/Convert",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 956,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      },
+      {
+       "duration": 82,
+       "operationName": "hipstershop.ProductCatalogService/ListProducts",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 44,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p4",
+       "tags": []
+      },
+      {
+       "duration": 554975,
+       "operationName": "/hipstershop.RecommendationService/ListRecommendations",
+       "processID": "p2",
+       "tags": []
+      },
+      {
+       "duration": 49,
+       "operationName": "grpc.hipstershop.CurrencyService/Convert",
+       "processID": "p3",
+       "tags": []
+      },
+      {
+       "duration": 1248,
+       "operationName": "hipstershop.ProductCatalogService/GetProduct",
+       "processID": "p1",
+       "tags": []
+      }
+     ],
+     "traceID": "7f538d2ba62496e733134ca190717a21"
+    }
+   ],
+   "errors": null,
+   "limit": 0,
+   "offset": 0,
+   "total": 0
+  },
+  "[\"http\", \"prom\", \"/api/v1/query_range\", {\"query\": \"traceguard_frontend_p99_ms\", \"step\": \"30s\"}]": {
+   "data": {
+    "result": [
+     {
+      "metric": {
+       "__name__": "traceguard_frontend_p99_ms",
+       "instance": "traceguard-api:8000",
+       "job": "traceguard-api"
+      },
+      "values": [
+       [
+        1797495250.725,
+        "182.75021362304688"
+       ],
+       [
+        1797495280.725,
+        "240.3850555419922"
+       ],
+       [
+        1797495310.725,
+        "230.7243194580078"
+       ],
+       [
+        1797495340.725,
+        "395.3547058105469"
+       ],
+       [
+        1797495370.725,
+        "506.6845397949219"
+       ],
+       [
+        1797495400.725,
+        "706.1250610351562"
+       ],
+       [
+        1797495430.725,
+        "1358.131591796875"
+       ],
+       [
+        1797495460.725,
+        "1107.3560791015625"
+       ],
+       [
+        1797495490.725,
+        "2191.0771484375"
+       ],
+       [
+        1797495520.725,
+        "4646.666015625"
+       ],
+       [
+        1797495550.725,
+        "2683.10302734375"
+       ],
+       [
+        1797495580.725,
+        "235.36183166503906"
+       ],
+       [
+        1797495610.725,
+        "152.60751342773438"
+       ],
+       [
+        1797495640.725,
+        "237.09027099609375"
+       ],
+       [
+        1797495670.725,
+        "226.89622497558594"
+       ],
+       [
+        1797495700.725,
+        "204.88633728027344"
+       ],
+       [
+        1797495730.725,
+        "218.1014404296875"
+       ],
+       [
+        1797495760.725,
+        "172.9447784423828"
+       ],
+       [
+        1797495790.725,
+        "0"
+       ],
+       [
+        1797495820.725,
+        "0"
+       ],
+       [
+        1797495850.725,
+        "0"
+       ],
+       [
+        1797495880.725,
+        "0"
+       ],
+       [
+        1797495910.725,
+        "0"
+       ],
+       [
+        1797495940.725,
+        "0"
+       ],
+       [
+        1797495970.725,
+        "283.9281311035156"
+       ],
+       [
+        1797496000.725,
+        "425.79437255859375"
+       ],
+       [
+        1797496030.725,
+        "233.2472686767578"
+       ],
+       [
+        1797496060.725,
+        "173.31597900390625"
+       ],
+       [
+        1797496090.725,
+        "245.96116638183594"
+       ],
+       [
+        1797496120.725,
+        "195.95396423339844"
+       ],
+       [
+        1797496150.725,
+        "328.88629150390625"
+       ]
+      ]
+     }
+    ],
+    "resultType": "matrix"
+   },
+   "status": "success"
+  },
+  "[\"http\", \"prom\", \"/api/v1/query_range\", {\"query\": \"traceguard_service_caller_p95_ms{service=\\\"recommendationservice\\\"}\", \"step\": \"30s\"}]": {
+   "data": {
+    "result": [
+     {
+      "metric": {
+       "__name__": "traceguard_service_caller_p95_ms",
+       "instance": "traceguard-api:8000",
+       "job": "traceguard-api",
+       "service": "recommendationservice"
+      },
+      "values": [
+       [
+        1797495970.725,
+        "21.070344924926758"
+       ],
+       [
+        1797496000.725,
+        "100.41503143310547"
+       ],
+       [
+        1797496030.725,
+        "29.557939529418945"
+       ],
+       [
+        1797496060.725,
+        "34.162078857421875"
+       ],
+       [
+        1797496090.725,
+        "152.89578247070312"
+       ],
+       [
+        1797496120.725,
+        "19.862205505371094"
+       ],
+       [
+        1797496150.725,
+        "84.26878356933594"
+       ]
+      ]
+     }
+    ],
+    "resultType": "matrix"
+   },
+   "status": "success"
+  },
+  "[\"http\", \"prom\", \"/api/v1/query_range\", {\"query\": \"traceguard_service_p95_ms{service=\\\"recommendationservice\\\"}\", \"step\": \"30s\"}]": {
+   "data": {
+    "result": [
+     {
+      "metric": {
+       "__name__": "traceguard_service_p95_ms",
+       "instance": "traceguard-api:8000",
+       "job": "traceguard-api",
+       "service": "recommendationservice"
+      },
+      "values": [
+       [
+        1797495250.725,
+        "5.022157669067383"
+       ],
+       [
+        1797495280.725,
+        "84.92320251464844"
+       ],
+       [
+        1797495310.725,
+        "17.834510803222656"
+       ],
+       [
+        1797495340.725,
+        "26.75223159790039"
+       ],
+       [
+        1797495370.725,
+        "45.346805572509766"
+       ],
+       [
+        1797495400.725,
+        "75.56294250488281"
+       ],
+       [
+        1797495430.725,
+        "148.82852172851562"
+       ],
+       [
+        1797495460.725,
+        "166.81118774414062"
+       ],
+       [
+        1797495490.725,
+        "333.01025390625"
+       ],
+       [
+        1797495520.725,
+        "620.2482299804688"
+       ],
+       [
+        1797495550.725,
+        "570.5709838867188"
+       ],
+       [
+        1797495580.725,
+        "17.061416625976562"
+       ],
+       [
+        1797495610.725,
+        "4.255979537963867"
+       ],
+       [
+        1797495640.725,
+        "5.730902194976807"
+       ],
+       [
+        1797495670.725,
+        "4.930908679962158"
+       ],
+       [
+        1797495700.725,
+        "3.767045497894287"
+       ],
+       [
+        1797495730.725,
+        "4.7258710861206055"
+       ],
+       [
+        1797495760.725,
+        "4.427683353424072"
+       ],
+       [
+        1797495970.725,
+        "4.204112529754639"
+       ],
+       [
+        1797496000.725,
+        "81.17642211914062"
+       ],
+       [
+        1797496030.725,
+        "3.7458724975585938"
+       ],
+       [
+        1797496060.725,
+        "13.763090133666992"
+       ],
+       [
+        1797496090.725,
+        "15.397834777832031"
+       ],
+       [
+        1797496120.725,
+        "17.1204833984375"
+       ],
+       [
+        1797496150.725,
+        "28.067834854125977"
+       ]
+      ]
+     }
+    ],
+    "resultType": "matrix"
+   },
+   "status": "success"
+  },
+  "[\"kubectl\", [\"get\", \"pods\", \"-l\", \"app=recommendationservice\", \"-o\", \"json\"]]": "{\"items\": [{\"kind\": \"Pod\", \"metadata\": {\"name\": \"recommendationservice-f5bb946-28ltp\", \"creationTimestamp\": \"2026-12-16T15:28:45Z\", \"annotations\": {}, \"managedFields\": []}, \"status\": {\"conditions\": [{\"lastProbeTime\": null, \"lastTransitionTime\": \"2026-12-16T15:28:47Z\", \"status\": \"True\", \"type\": \"PodReadyToStartContainers\"}, {\"lastProbeTime\": null, \"lastTransitionTime\": \"2026-12-16T15:28:45Z\", \"status\": \"True\", \"type\": \"Initialized\"}, {\"lastProbeTime\": null, \"lastTransitionTime\": \"2026-12-16T15:47:16Z\", \"status\": \"True\", \"type\": \"Ready\"}, {\"lastProbeTime\": null, \"lastTransitionTime\": \"2026-12-16T15:47:16Z\", \"status\": \"True\", \"type\": \"ContainersReady\"}, {\"lastProbeTime\": null, \"lastTransitionTime\": \"2026-12-16T15:28:45Z\", \"status\": \"True\", \"type\": \"PodScheduled\"}], \"containerStatuses\": [{\"containerID\": \"containerd://d32f5c19ea57a1a35b4e019c356a06842378c42c539bbbc27887ff7a389ec647\", \"image\": \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/recommendationservice:v0.10.7\", \"imageID\": \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/recommendationservice@sha256:69291992f5511e9199d08c24a3ceb6470b39461933304fbdad1c7ddfc7358fd9\", \"lastState\": {\"terminated\": {\"containerID\": \"containerd://6c424eb050eb7ff7d6ccb4523341314be2ebd11c8dc5fb8280373f88ea3e15a5\", \"exitCode\": 137, \"finishedAt\": \"2026-12-16T15:41:46Z\", \"reason\": \"Error\", \"startedAt\": \"2026-12-16T15:41:27Z\"}}, \"name\": \"server\", \"ready\": true, \"restartCount\": 10, \"started\": true, \"state\": {\"running\": {\"startedAt\": \"2026-12-16T15:47:00Z\"}}, \"volumeMounts\": [{\"mountPath\": \"/var/run/secrets/kubernetes.io/serviceaccount\", \"name\": \"kube-api-access-m8g2x\", \"readOnly\": true, \"recursiveReadOnly\": \"Disabled\"}]}], \"hostIP\": \"172.18.0.2\", \"hostIPs\": [{\"ip\": \"172.18.0.2\"}], \"phase\": \"Running\", \"podIP\": \"10.244.0.22\", \"podIPs\": [{\"ip\": \"10.244.0.22\"}], \"qosClass\": \"Burstable\", \"startTime\": \"2026-12-16T15:28:45Z\"}, \"spec\": {\"containers\": [{\"name\": \"server\", \"image\": \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/recommendationservice:v0.10.7\"}]}}]}",
+  "[\"kubectl\", [\"get\", \"rs\", \"-o\", \"json\"]]": "{\"items\": [{\"kind\": \"ReplicaSet\", \"metadata\": {\"name\": \"adservice-66f7c7bfd8\", \"creationTimestamp\": \"2026-12-15T16:10:15Z\", \"annotations\": {\"deployment.kubernetes.io/revision\": \"2\"}, \"managedFields\": []}, \"status\": {\"observedGeneration\": 2, \"replicas\": 0}, \"spec\": {\"replicas\": 0, \"template\": {\"spec\": {\"containers\": [{\"name\": \"server\", \"image\": \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/adservice:v0.10.7\"}]}}}}, {\"kind\": \"ReplicaSet\", \"metadata\": {\"name\": \"adservice-7c77658c5b\", \"creationTimestamp\": \"2026-12-15T14:33:57Z\", \"annotations\": {\"deployment.kubernetes.io/revision\": \"1\"}, \"managedFields\": []}, \"status\": {\"observedGeneration\": 2, \"replicas\": 0}, \"spec\": {\"replicas\": 0, \"template\": {\"spec\": {\"containers\": [{\"name\": \"server\", \"image\": \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/adservice:v0.10.7\"}]}}}}, {\"kind\": \"ReplicaSet\", \"metadata\": {\"name\": \"adservice-7d9947fbbd\", \"creationTimestamp\": \"2026-12-15T16:14:34Z\", \"annotations\": {\"deployment.kubernetes.io/revision\": \"3\"}, \"managedFields\": []}, \"status\": {\"availableReplicas\": 1, \"fullyLabeledReplicas\": 1, \"observedGeneration\": 1, \"readyReplicas\": 1, \"replicas\": 1}, \"spec\": {\"replicas\": 1, \"template\": {\"spec\": {\"containers\": [{\"name\": \"server\", \"image\": \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/adservice:v0.10.7\"}]}}}}, {\"kind\": \"ReplicaSet\", \"metadata\": {\"name\": \"cartservice-5f489855fb\", \"creationTimestamp\": \"2026-12-15T14:33:57Z\", \"annotations\": {\"deployment.kubernetes.io/revision\": \"1\"}, \"managedFields\": []}, \"status\": {\"availableReplicas\": 1, \"fullyLabeledReplicas\": 1, \"observedGeneration\": 1, \"readyReplicas\": 1, \"replicas\": 1}, \"spec\": {\"replicas\": 1, \"template\": {\"spec\": {\"containers\": [{\"name\": \"server\", \"image\": \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/cartservice:v0.10.7\"}]}}}}, {\"kind\": \"ReplicaSet\", \"metadata\": {\"name\": \"checkoutservice-7f64744d45\", \"creationTimestamp\": \"2026-12-15T14:33:57Z\", \"annotations\": {\"deployment.kubernetes.io/revision\": \"1\"}, \"managedFields\": []}, \"status\": {\"availableReplicas\": 1, \"fullyLabeledReplicas\": 1, \"observedGeneration\": 1, \"readyReplicas\": 1, \"replicas\": 1}, \"spec\": {\"replicas\": 1, \"template\": {\"spec\": {\"containers\": [{\"name\": \"server\", \"image\": \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/checkoutservice:v0.10.7\"}]}}}}, {\"kind\": \"ReplicaSet\", \"metadata\": {\"name\": \"currencyservice-58484ddcb6\", \"creationTimestamp\": \"2026-12-15T14:33:57Z\", \"annotations\": {\"deployment.kubernetes.io/revision\": \"1\"}, \"managedFields\": []}, \"status\": {\"availableReplicas\": 1, \"fullyLabeledReplicas\": 1, \"observedGeneration\": 1, \"readyReplicas\": 1, \"replicas\": 1}, \"spec\": {\"replicas\": 1, \"template\": {\"spec\": {\"containers\": [{\"name\": \"server\", \"image\": \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/currencyservice:v0.10.7\"}]}}}}, {\"kind\": \"ReplicaSet\", \"metadata\": {\"name\": \"emailservice-6977d6bd59\", \"creationTimestamp\": \"2026-12-15T14:33:57Z\", \"annotations\": {\"deployment.kubernetes.io/revision\": \"1\"}, \"managedFields\": []}, \"status\": {\"availableReplicas\": 1, \"fullyLabeledReplicas\": 1, \"observedGeneration\": 1, \"readyReplicas\": 1, \"replicas\": 1}, \"spec\": {\"replicas\": 1, \"template\": {\"spec\": {\"containers\": [{\"name\": \"server\", \"image\": \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/emailservice:v0.10.7\"}]}}}}, {\"kind\": \"ReplicaSet\", \"metadata\": {\"name\": \"frontend-6c95cbd7fc\", \"creationTimestamp\": \"2026-12-15T14:33:57Z\", \"annotations\": {\"deployment.kubernetes.io/revision\": \"1\"}, \"managedFields\": []}, \"status\": {\"availableReplicas\": 1, \"fullyLabeledReplicas\": 1, \"observedGeneration\": 1, \"readyReplicas\": 1, \"replicas\": 1}, \"spec\": {\"replicas\": 1, \"template\": {\"spec\": {\"containers\": [{\"name\": \"server\", \"image\": \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/frontend:v0.10.7\"}]}}}}, {\"kind\": \"ReplicaSet\", \"metadata\": {\"name\": \"loadgenerator-6fff97bdcb\", \"creationTimestamp\": \"2026-12-15T14:33:57Z\", \"annotations\": {\"deployment.kubernetes.io/revision\": \"1\"}, \"managedFields\": []}, \"status\": {\"observedGeneration\": 2, \"replicas\": 0}, \"spec\": {\"replicas\": 0, \"template\": {\"spec\": {\"containers\": [{\"name\": \"main\", \"image\": \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/loadgenerator:v0.10.7\"}]}}}}, {\"kind\": \"ReplicaSet\", \"metadata\": {\"name\": \"loadgenerator-7499cbbf8\", \"creationTimestamp\": \"2026-12-15T14:44:10Z\", \"annotations\": {\"deployment.kubernetes.io/revision\": \"2\"}, \"managedFields\": []}, \"status\": {\"availableReplicas\": 1, \"fullyLabeledReplicas\": 1, \"observedGeneration\": 1, \"readyReplicas\": 1, \"replicas\": 1}, \"spec\": {\"replicas\": 1, \"template\": {\"spec\": {\"containers\": [{\"name\": \"main\", \"image\": \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/loadgenerator:v0.10.7\"}]}}}}, {\"kind\": \"ReplicaSet\", \"metadata\": {\"name\": \"opentelemetrycollector-5df8dfc6cb\", \"creationTimestamp\": \"2026-12-16T15:27:39Z\", \"annotations\": {\"deployment.kubernetes.io/revision\": \"2\"}, \"managedFields\": []}, \"status\": {\"availableReplicas\": 1, \"fullyLabeledReplicas\": 1, \"observedGeneration\": 1, \"readyReplicas\": 1, \"replicas\": 1}, \"spec\": {\"replicas\": 1, \"template\": {\"spec\": {\"containers\": [{\"name\": \"otelcol\", \"image\": \"otel/opentelemetry-collector-contrib:0.115.1\"}]}}}}, {\"kind\": \"ReplicaSet\", \"metadata\": {\"name\": \"opentelemetrycollector-7bd855bc9\", \"creationTimestamp\": \"2026-12-15T14:32:16Z\", \"annotations\": {\"deployment.kubernetes.io/revision\": \"1\"}, \"managedFields\": []}, \"status\": {\"observedGeneration\": 2, \"replicas\": 0}, \"spec\": {\"replicas\": 0, \"template\": {\"spec\": {\"containers\": [{\"name\": \"otelcol\", \"image\": \"otel/opentelemetry-collector-contrib:0.115.1\"}]}}}}, {\"kind\": \"ReplicaSet\", \"metadata\": {\"name\": \"paymentservice-5b4d5c8879\", \"creationTimestamp\": \"2026-12-15T14:33:58Z\", \"annotations\": {\"deployment.kubernetes.io/revision\": \"1\"}, \"managedFields\": []}, \"status\": {\"availableReplicas\": 1, \"fullyLabeledReplicas\": 1, \"observedGeneration\": 1, \"readyReplicas\": 1, \"replicas\": 1}, \"spec\": {\"replicas\": 1, \"template\": {\"spec\": {\"containers\": [{\"name\": \"server\", \"image\": \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/paymentservice:v0.10.7\"}]}}}}, {\"kind\": \"ReplicaSet\", \"metadata\": {\"name\": \"productcatalogservice-7974df5487\", \"creationTimestamp\": \"2026-12-15T14:33:58Z\", \"annotations\": {\"deployment.kubernetes.io/revision\": \"1\"}, \"managedFields\": []}, \"status\": {\"availableReplicas\": 1, \"fullyLabeledReplicas\": 1, \"observedGeneration\": 1, \"readyReplicas\": 1, \"replicas\": 1}, \"spec\": {\"replicas\": 1, \"template\": {\"spec\": {\"containers\": [{\"name\": \"server\", \"image\": \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/productcatalogservice:v0.10.7\"}]}}}}, {\"kind\": \"ReplicaSet\", \"metadata\": {\"name\": \"recommendationservice-f5bb946\", \"creationTimestamp\": \"2026-12-15T14:33:58Z\", \"annotations\": {\"deployment.kubernetes.io/revision\": \"1\"}, \"managedFields\": []}, \"status\": {\"availableReplicas\": 1, \"fullyLabeledReplicas\": 1, \"observedGeneration\": 1, \"readyReplicas\": 1, \"replicas\": 1}, \"spec\": {\"replicas\": 1, \"template\": {\"spec\": {\"containers\": [{\"name\": \"server\", \"image\": \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/recommendationservice:v0.10.7\"}]}}}}, {\"kind\": \"ReplicaSet\", \"metadata\": {\"name\": \"redis-cart-c4fc658fb\", \"creationTimestamp\": \"2026-12-15T14:33:58Z\", \"annotations\": {\"deployment.kubernetes.io/revision\": \"1\"}, \"managedFields\": []}, \"status\": {\"availableReplicas\": 1, \"fullyLabeledReplicas\": 1, \"observedGeneration\": 1, \"readyReplicas\": 1, \"replicas\": 1}, \"spec\": {\"replicas\": 1, \"template\": {\"spec\": {\"containers\": [{\"name\": \"redis\", \"image\": \"redis:alpine\"}]}}}}, {\"kind\": \"ReplicaSet\", \"metadata\": {\"name\": \"shippingservice-7d48b5cb45\", \"creationTimestamp\": \"2026-12-15T14:33:58Z\", \"annotations\": {\"deployment.kubernetes.io/revision\": \"1\"}, \"managedFields\": []}, \"status\": {\"availableReplicas\": 1, \"fullyLabeledReplicas\": 1, \"observedGeneration\": 1, \"readyReplicas\": 1, \"replicas\": 1}, \"spec\": {\"replicas\": 1, \"template\": {\"spec\": {\"containers\": [{\"name\": \"server\", \"image\": \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/shippingservice:v0.10.7\"}]}}}}]}",
+  "[\"kubectl\", [\"logs\", \"deploy/recommendationservice\", \"--since=15m\", \"--tail=2000\"]]": "{\"timestamp\": 1797496134.511853, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['2ZYFJ3GM2N', 'OLJCESPC7Z', '9SIQT8TOJO', '66VCHSJNUP', '6E92ZMYYFZ']\"}\n{\"timestamp\": 1797496134.715065, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['1YMWWN1N4O', 'OLJCESPC7Z', 'LS4PSXUNUM', '66VCHSJNUP', '6E92ZMYYFZ']\"}\n{\"timestamp\": 1797496134.8771772, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['66VCHSJNUP', 'OLJCESPC7Z', 'L9ECAV7KIM', '0PUK6V6EV0', '9SIQT8TOJO']\"}\n{\"timestamp\": 1797496135.1676955, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['0PUK6V6EV0', 'L9ECAV7KIM', 'LS4PSXUNUM', '9SIQT8TOJO', '1YMWWN1N4O']\"}\n{\"timestamp\": 1797496135.3009312, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['OLJCESPC7Z', '66VCHSJNUP', '2ZYFJ3GM2N', '1YMWWN1N4O', 'L9ECAV7KIM']\"}\n{\"timestamp\": 1797496135.3578806, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['0PUK6V6EV0', '6E92ZMYYFZ', '2ZYFJ3GM2N', 'L9ECAV7KIM', '66VCHSJNUP']\"}\n{\"timestamp\": 1797496135.4147933, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['OLJCESPC7Z', '9SIQT8TOJO', '2ZYFJ3GM2N', 'LS4PSXUNUM', '1YMWWN1N4O']\"}\n{\"timestamp\": 1797496135.5788171, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['9SIQT8TOJO', 'LS4PSXUNUM', '1YMWWN1N4O', 'OLJCESPC7Z', '66VCHSJNUP']\"}\n{\"timestamp\": 1797496135.620889, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['L9ECAV7KIM', '66VCHSJNUP', '9SIQT8TOJO', '2ZYFJ3GM2N', 'OLJCESPC7Z']\"}\n{\"timestamp\": 1797496135.744006, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['9SIQT8TOJO', '6E92ZMYYFZ', '0PUK6V6EV0', 'LS4PSXUNUM']\"}\n{\"timestamp\": 1797496136.2367437, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['9SIQT8TOJO', 'OLJCESPC7Z', 'LS4PSXUNUM', 'L9ECAV7KIM', '1YMWWN1N4O']\"}\n{\"timestamp\": 1797496136.2843258, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['L9ECAV7KIM', '1YMWWN1N4O', '9SIQT8TOJO', '0PUK6V6EV0', 'OLJCESPC7Z']\"}\n{\"timestamp\": 1797496136.4831042, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['OLJCESPC7Z', '9SIQT8TOJO', '0PUK6V6EV0', 'L9ECAV7KIM']\"}\n{\"timestamp\": 1797496136.728198, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['0PUK6V6EV0', '1YMWWN1N4O', 'L9ECAV7KIM', 'OLJCESPC7Z', '9SIQT8TOJO']\"}\n{\"timestamp\": 1797496136.7767954, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['66VCHSJNUP', 'LS4PSXUNUM', 'L9ECAV7KIM', 'OLJCESPC7Z', '0PUK6V6EV0']\"}\n{\"timestamp\": 1797496136.919734, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['66VCHSJNUP', '6E92ZMYYFZ', '1YMWWN1N4O', '0PUK6V6EV0', '9SIQT8TOJO']\"}\n{\"timestamp\": 1797496137.3088176, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['OLJCESPC7Z', 'L9ECAV7KIM', '9SIQT8TOJO', 'LS4PSXUNUM', '0PUK6V6EV0']\"}\n{\"timestamp\": 1797496137.469065, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['9SIQT8TOJO', 'LS4PSXUNUM', 'OLJCESPC7Z', 'L9ECAV7KIM', '66VCHSJNUP']\"}\n{\"timestamp\": 1797496137.7721462, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['L9ECAV7KIM', 'OLJCESPC7Z', '9SIQT8TOJO', '0PUK6V6EV0', '6E92ZMYYFZ']\"}\n{\"timestamp\": 1797496137.7915976, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['L9ECAV7KIM', '0PUK6V6EV0', '2ZYFJ3GM2N', 'OLJCESPC7Z', '1YMWWN1N4O']\"}\n{\"timestamp\": 1797496137.8155313, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['0PUK6V6EV0', '66VCHSJNUP', 'L9ECAV7KIM', '2ZYFJ3GM2N', 'OLJCESPC7Z']\"}\n{\"timestamp\": 1797496138.0221236, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['LS4PSXUNUM', '9SIQT8TOJO', '2ZYFJ3GM2N', '66VCHSJNUP', '6E92ZMYYFZ']\"}\n{\"timestamp\": 1797496138.46729, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['1YMWWN1N4O', '66VCHSJNUP', '2ZYFJ3GM2N', '9SIQT8TOJO', 'LS4PSXUNUM']\"}\n{\"timestamp\": 1797496138.5261006, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['0PUK6V6EV0', '6E92ZMYYFZ', 'L9ECAV7KIM', 'LS4PSXUNUM', '2ZYFJ3GM2N']\"}\n{\"timestamp\": 1797496139.0354931, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['1YMWWN1N4O', '9SIQT8TOJO', '2ZYFJ3GM2N', '0PUK6V6EV0', '66VCHSJNUP']\"}\n{\"timestamp\": 1797496139.32587, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['L9ECAV7KIM', '66VCHSJNUP', '6E92ZMYYFZ', '0PUK6V6EV0', '1YMWWN1N4O']\"}\n{\"timestamp\": 1797496139.5139456, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['LS4PSXUNUM', '9SIQT8TOJO', '1YMWWN1N4O', '6E92ZMYYFZ', '66VCHSJNUP']\"}\n{\"timestamp\": 1797496139.682183, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['9SIQT8TOJO', '2ZYFJ3GM2N', '1YMWWN1N4O', '6E92ZMYYFZ', '0PUK6V6EV0']\"}\n{\"timestamp\": 1797496140.1353831, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['1YMWWN1N4O', '66VCHSJNUP', 'OLJCESPC7Z', 'LS4PSXUNUM', '6E92ZMYYFZ']\"}\n{\"timestamp\": 1797496140.188571, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['2ZYFJ3GM2N', 'L9ECAV7KIM', '9SIQT8TOJO', '6E92ZMYYFZ', '0PUK6V6EV0']\"}\n{\"timestamp\": 1797496140.3290143, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['LS4PSXUNUM', 'L9ECAV7KIM', '66VCHSJNUP']\"}\n{\"timestamp\": 1797496140.363066, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['L9ECAV7KIM', '9SIQT8TOJO', 'LS4PSXUNUM', '6E92ZMYYFZ', '1YMWWN1N4O']\"}\n{\"timestamp\": 1797496140.844891, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['1YMWWN1N4O', 'OLJCESPC7Z', '0PUK6V6EV0', '66VCHSJNUP', '6E92ZMYYFZ']\"}\n{\"timestamp\": 1797496140.941473, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['6E92ZMYYFZ', 'LS4PSXUNUM', 'L9ECAV7KIM', 'OLJCESPC7Z', '66VCHSJNUP']\"}\n{\"timestamp\": 1797496140.9992964, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['OLJCESPC7Z', '6E92ZMYYFZ', 'LS4PSXUNUM', '0PUK6V6EV0', '9SIQT8TOJO']\"}\n{\"timestamp\": 1797496141.1613736, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['OLJCESPC7Z', 'LS4PSXUNUM', '2ZYFJ3GM2N', 'L9ECAV7KIM', '9SIQT8TOJO']\"}\n{\"timestamp\": 1797496141.2820885, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['0PUK6V6EV0', '66VCHSJNUP', '6E92ZMYYFZ', 'OLJCESPC7Z', 'LS4PSXUNUM']\"}\n{\"timestamp\": 1797496141.283404, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['LS4PSXUNUM', '9SIQT8TOJO', '1YMWWN1N4O', 'OLJCESPC7Z', '2ZYFJ3GM2N']\"}\n{\"timestamp\": 1797496141.3507395, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['6E92ZMYYFZ', '1YMWWN1N4O', '2ZYFJ3GM2N', '66VCHSJNUP', 'LS4PSXUNUM']\"}\n{\"timestamp\": 1797496141.4846706, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['LS4PSXUNUM', '9SIQT8TOJO', '2ZYFJ3GM2N', 'OLJCESPC7Z', 'L9ECAV7KIM']\"}\n{\"timestamp\": 1797496141.6205058, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['66VCHSJNUP', '6E92ZMYYFZ', '1YMWWN1N4O', '2ZYFJ3GM2N', 'OLJCESPC7Z']\"}\n{\"timestamp\": 1797496142.1203618, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['2ZYFJ3GM2N', 'L9ECAV7KIM', '66VCHSJNUP', 'OLJCESPC7Z', '0PUK6V6EV0']\"}\n{\"timestamp\": 1797496142.2499535, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['L9ECAV7KIM', '1YMWWN1N4O', 'OLJCESPC7Z', '0PUK6V6EV0', 'LS4PSXUNUM']\"}\n{\"timestamp\": 1797496142.4423778, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['L9ECAV7KIM', '2ZYFJ3GM2N', 'LS4PSXUNUM', 'OLJCESPC7Z', '9SIQT8TOJO']\"}\n{\"timestamp\": 1797496142.6701252, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['9SIQT8TOJO', 'LS4PSXUNUM', '6E92ZMYYFZ', 'L9ECAV7KIM', '66VCHSJNUP']\"}\n{\"timestamp\": 1797496142.7449167, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['1YMWWN1N4O', '6E92ZMYYFZ', 'OLJCESPC7Z', '9SIQT8TOJO', '2ZYFJ3GM2N']\"}\n{\"timestamp\": 1797496142.9322355, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['LS4PSXUNUM', '1YMWWN1N4O', 'L9ECAV7KIM', '0PUK6V6EV0', '66VCHSJNUP']\"}\n{\"timestamp\": 1797496142.9513433, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['OLJCESPC7Z', '2ZYFJ3GM2N', '66VCHSJNUP', 'LS4PSXUNUM', '6E92ZMYYFZ']\"}\n{\"timestamp\": 1797496143.2421463, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['66VCHSJNUP', 'LS4PSXUNUM', '6E92ZMYYFZ', 'L9ECAV7KIM', '1YMWWN1N4O']\"}\n{\"timestamp\": 1797496143.2846096, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['OLJCESPC7Z', '1YMWWN1N4O', '66VCHSJNUP', 'L9ECAV7KIM', '6E92ZMYYFZ']\"}\n{\"timestamp\": 1797496143.3382628, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['66VCHSJNUP', '1YMWWN1N4O', '2ZYFJ3GM2N', '6E92ZMYYFZ', 'OLJCESPC7Z']\"}\n{\"timestamp\": 1797496143.4632008, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['OLJCESPC7Z', '0PUK6V6EV0', '6E92ZMYYFZ', '2ZYFJ3GM2N', '66VCHSJNUP']\"}\n{\"timestamp\": 1797496143.7584856, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['1YMWWN1N4O', '9SIQT8TOJO', '66VCHSJNUP', 'L9ECAV7KIM', 'LS4PSXUNUM']\"}\n{\"timestamp\": 1797496143.924188, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['66VCHSJNUP', '0PUK6V6EV0', '2ZYFJ3GM2N', '6E92ZMYYFZ', '1YMWWN1N4O']\"}\n{\"timestamp\": 1797496143.9729056, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['OLJCESPC7Z', 'L9ECAV7KIM', '9SIQT8TOJO', '2ZYFJ3GM2N', '0PUK6V6EV0']\"}\n{\"timestamp\": 1797496144.019334, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['0PUK6V6EV0', '9SIQT8TOJO', 'L9ECAV7KIM', 'OLJCESPC7Z', '2ZYFJ3GM2N']\"}\n{\"timestamp\": 1797496144.0308838, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['9SIQT8TOJO', 'L9ECAV7KIM', 'LS4PSXUNUM', '66VCHSJNUP', '0PUK6V6EV0']\"}\n{\"timestamp\": 1797496144.1628819, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['LS4PSXUNUM', '2ZYFJ3GM2N', '0PUK6V6EV0', 'L9ECAV7KIM', 'OLJCESPC7Z']\"}\n{\"timestamp\": 1797496144.5928686, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['66VCHSJNUP', '9SIQT8TOJO', '2ZYFJ3GM2N', '1YMWWN1N4O', 'L9ECAV7KIM']\"}\n{\"timestamp\": 1797496144.610838, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['6E92ZMYYFZ', 'L9ECAV7KIM', 'OLJCESPC7Z', '1YMWWN1N4O', '0PUK6V6EV0']\"}\n{\"timestamp\": 1797496144.6330974, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['9SIQT8TOJO', 'LS4PSXUNUM', '2ZYFJ3GM2N', '1YMWWN1N4O', '66VCHSJNUP']\"}\n{\"timestamp\": 1797496144.8234947, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['6E92ZMYYFZ', '2ZYFJ3GM2N', 'L9ECAV7KIM', '0PUK6V6EV0', 'OLJCESPC7Z']\"}\n{\"timestamp\": 1797496145.258067, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['L9ECAV7KIM', '2ZYFJ3GM2N', '1YMWWN1N4O', '66VCHSJNUP', 'LS4PSXUNUM']\"}\n{\"timestamp\": 1797496145.3758817, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['LS4PSXUNUM', '0PUK6V6EV0', '6E92ZMYYFZ', '9SIQT8TOJO', 'OLJCESPC7Z']\"}\n{\"timestamp\": 1797496146.001062, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['6E92ZMYYFZ', '66VCHSJNUP', '1YMWWN1N4O', 'LS4PSXUNUM', 'OLJCESPC7Z']\"}\n{\"timestamp\": 1797496146.0102034, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['6E92ZMYYFZ', '2ZYFJ3GM2N', '1YMWWN1N4O', '66VCHSJNUP', '9SIQT8TOJO']\"}\n{\"timestamp\": 1797496146.4823284, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['1YMWWN1N4O', 'LS4PSXUNUM', 'OLJCESPC7Z', 'L9ECAV7KIM', '66VCHSJNUP']\"}\n{\"timestamp\": 1797496146.550447, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['0PUK6V6EV0', 'LS4PSXUNUM', '9SIQT8TOJO', '66VCHSJNUP', '2ZYFJ3GM2N']\"}\n{\"timestamp\": 1797496147.0540895, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['9SIQT8TOJO', '6E92ZMYYFZ', '0PUK6V6EV0', 'L9ECAV7KIM', 'OLJCESPC7Z']\"}\n{\"timestamp\": 1797496147.2766016, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['LS4PSXUNUM', '2ZYFJ3GM2N', 'L9ECAV7KIM', 'OLJCESPC7Z', '6E92ZMYYFZ']\"}\n{\"timestamp\": 1797496147.7235167, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['LS4PSXUNUM', '2ZYFJ3GM2N', '9SIQT8TOJO', '1YMWWN1N4O', '66VCHSJNUP']\"}\n{\"timestamp\": 1797496148.4885302, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['9SIQT8TOJO', 'L9ECAV7KIM', '0PUK6V6EV0', '66VCHSJNUP', '1YMWWN1N4O']\"}\n{\"timestamp\": 1797496148.5027068, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['LS4PSXUNUM', '2ZYFJ3GM2N', 'L9ECAV7KIM', '66VCHSJNUP', '6E92ZMYYFZ']\"}\n{\"timestamp\": 1797496148.5731559, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['OLJCESPC7Z', '9SIQT8TOJO', '0PUK6V6EV0', 'L9ECAV7KIM']\"}\n{\"timestamp\": 1797496148.5759034, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['2ZYFJ3GM2N', '66VCHSJNUP', 'OLJCESPC7Z', '9SIQT8TOJO', 'LS4PSXUNUM']\"}\n{\"timestamp\": 1797496148.7927117, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['66VCHSJNUP', '1YMWWN1N4O', '0PUK6V6EV0', 'LS4PSXUNUM', '6E92ZMYYFZ']\"}\n{\"timestamp\": 1797496149.269863, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['L9ECAV7KIM', 'LS4PSXUNUM', '9SIQT8TOJO', 'OLJCESPC7Z', '2ZYFJ3GM2N']\"}\n{\"timestamp\": 1797496149.3734145, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['66VCHSJNUP', '0PUK6V6EV0', 'LS4PSXUNUM', 'L9ECAV7KIM', '9SIQT8TOJO']\"}\n{\"timestamp\": 1797496149.4638884, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['66VCHSJNUP', '6E92ZMYYFZ', 'L9ECAV7KIM', '1YMWWN1N4O', '2ZYFJ3GM2N']\"}\n{\"timestamp\": 1797496149.5613081, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['1YMWWN1N4O', '2ZYFJ3GM2N', '9SIQT8TOJO', 'LS4PSXUNUM', '66VCHSJNUP']\"}\n{\"timestamp\": 1797496149.6953702, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['66VCHSJNUP', '1YMWWN1N4O', 'OLJCESPC7Z', '6E92ZMYYFZ', '0PUK6V6EV0']\"}\n{\"timestamp\": 1797496149.9926984, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['66VCHSJNUP', 'OLJCESPC7Z', 'L9ECAV7KIM', '2ZYFJ3GM2N', '1YMWWN1N4O']\"}\n{\"timestamp\": 1797496150.193184, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['0PUK6V6EV0', 'OLJCESPC7Z', '6E92ZMYYFZ', '2ZYFJ3GM2N', 'LS4PSXUNUM']\"}\n{\"timestamp\": 1797496150.211492, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['0PUK6V6EV0', '6E92ZMYYFZ', '66VCHSJNUP', 'OLJCESPC7Z', 'LS4PSXUNUM']\"}\n{\"timestamp\": 1797496150.375691, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['1YMWWN1N4O', '0PUK6V6EV0', '9SIQT8TOJO', 'LS4PSXUNUM', '66VCHSJNUP']\"}\n{\"timestamp\": 1797496151.070946, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['L9ECAV7KIM', '9SIQT8TOJO', '0PUK6V6EV0', 'LS4PSXUNUM', '1YMWWN1N4O']\"}\n{\"timestamp\": 1797496151.3265123, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['LS4PSXUNUM', 'L9ECAV7KIM', 'OLJCESPC7Z', '2ZYFJ3GM2N', '6E92ZMYYFZ']\"}\n{\"timestamp\": 1797496151.399237, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['OLJCESPC7Z', '66VCHSJNUP', '6E92ZMYYFZ', '9SIQT8TOJO', '0PUK6V6EV0']\"}\n{\"timestamp\": 1797496151.5573537, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['9SIQT8TOJO', '1YMWWN1N4O', 'L9ECAV7KIM', '66VCHSJNUP', '2ZYFJ3GM2N']\"}\n{\"timestamp\": 1797496151.6567175, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['L9ECAV7KIM', 'OLJCESPC7Z', '66VCHSJNUP', '0PUK6V6EV0', '1YMWWN1N4O']\"}\n{\"timestamp\": 1797496151.6765735, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['1YMWWN1N4O', 'L9ECAV7KIM', '6E92ZMYYFZ', '66VCHSJNUP', '9SIQT8TOJO']\"}\n{\"timestamp\": 1797496151.777882, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['0PUK6V6EV0', '2ZYFJ3GM2N', 'L9ECAV7KIM', '9SIQT8TOJO', '1YMWWN1N4O']\"}\n{\"timestamp\": 1797496151.8782995, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['1YMWWN1N4O', '66VCHSJNUP', 'LS4PSXUNUM', 'L9ECAV7KIM', '2ZYFJ3GM2N']\"}\n{\"timestamp\": 1797496151.9168172, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['2ZYFJ3GM2N', '6E92ZMYYFZ', '66VCHSJNUP', 'L9ECAV7KIM', '9SIQT8TOJO']\"}\n{\"timestamp\": 1797496151.9284809, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['L9ECAV7KIM', '6E92ZMYYFZ', '2ZYFJ3GM2N', 'LS4PSXUNUM', '0PUK6V6EV0']\"}\n{\"timestamp\": 1797496152.2174475, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['66VCHSJNUP', 'OLJCESPC7Z', 'LS4PSXUNUM', '2ZYFJ3GM2N', '6E92ZMYYFZ']\"}\n{\"timestamp\": 1797496152.4461684, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['66VCHSJNUP', 'LS4PSXUNUM', '9SIQT8TOJO', '6E92ZMYYFZ', 'OLJCESPC7Z']\"}\n{\"timestamp\": 1797496152.4893677, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['6E92ZMYYFZ', 'L9ECAV7KIM', '0PUK6V6EV0', '1YMWWN1N4O', 'OLJCESPC7Z']\"}\n{\"timestamp\": 1797496153.2379394, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['6E92ZMYYFZ', 'LS4PSXUNUM', 'OLJCESPC7Z', '2ZYFJ3GM2N', 'L9ECAV7KIM']\"}\n{\"timestamp\": 1797496153.424957, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['OLJCESPC7Z', 'L9ECAV7KIM', '66VCHSJNUP', '9SIQT8TOJO', '1YMWWN1N4O']\"}\n{\"timestamp\": 1797496153.5964832, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['0PUK6V6EV0', '9SIQT8TOJO', 'LS4PSXUNUM', '1YMWWN1N4O', '2ZYFJ3GM2N']\"}\n{\"timestamp\": 1797496153.6154668, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['L9ECAV7KIM', 'LS4PSXUNUM', '2ZYFJ3GM2N', '1YMWWN1N4O', 'OLJCESPC7Z']\"}\n{\"timestamp\": 1797496153.6733515, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['2ZYFJ3GM2N', 'L9ECAV7KIM', '9SIQT8TOJO', '0PUK6V6EV0', 'LS4PSXUNUM']\"}\n{\"timestamp\": 1797496153.8105159, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['LS4PSXUNUM', '9SIQT8TOJO', '6E92ZMYYFZ', '0PUK6V6EV0']\"}\n{\"timestamp\": 1797496153.829099, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['2ZYFJ3GM2N', 'LS4PSXUNUM', '1YMWWN1N4O', '66VCHSJNUP', 'L9ECAV7KIM']\"}\n{\"timestamp\": 1797496154.0148509, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['9SIQT8TOJO', '1YMWWN1N4O', '6E92ZMYYFZ', 'OLJCESPC7Z', 'LS4PSXUNUM']\"}\n{\"timestamp\": 1797496154.114849, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['L9ECAV7KIM', 'OLJCESPC7Z', '1YMWWN1N4O', 'LS4PSXUNUM', '2ZYFJ3GM2N']\"}\n{\"timestamp\": 1797496154.2239628, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['1YMWWN1N4O', '6E92ZMYYFZ', 'L9ECAV7KIM', 'OLJCESPC7Z', '2ZYFJ3GM2N']\"}\n{\"timestamp\": 1797496154.8628478, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['OLJCESPC7Z', '66VCHSJNUP', 'LS4PSXUNUM', '0PUK6V6EV0', 'L9ECAV7KIM']\"}\n{\"timestamp\": 1797496155.024635, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['2ZYFJ3GM2N', '1YMWWN1N4O', '6E92ZMYYFZ', '9SIQT8TOJO', '66VCHSJNUP']\"}\n{\"timestamp\": 1797496155.57784, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['0PUK6V6EV0', 'OLJCESPC7Z', '66VCHSJNUP', '1YMWWN1N4O', '9SIQT8TOJO']\"}\n{\"timestamp\": 1797496155.6870947, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['9SIQT8TOJO', 'LS4PSXUNUM', 'L9ECAV7KIM', 'OLJCESPC7Z', '0PUK6V6EV0']\"}\n{\"timestamp\": 1797496155.7215676, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['9SIQT8TOJO', 'L9ECAV7KIM', 'LS4PSXUNUM', '6E92ZMYYFZ', 'OLJCESPC7Z']\"}\n{\"timestamp\": 1797496155.7901907, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['66VCHSJNUP', '2ZYFJ3GM2N', 'LS4PSXUNUM', '9SIQT8TOJO', 'OLJCESPC7Z']\"}\n{\"timestamp\": 1797496156.8595138, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['9SIQT8TOJO', '0PUK6V6EV0', 'LS4PSXUNUM', 'OLJCESPC7Z']\"}\n{\"timestamp\": 1797496156.9959476, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['L9ECAV7KIM', 'OLJCESPC7Z', '2ZYFJ3GM2N', '66VCHSJNUP', '0PUK6V6EV0']\"}\n{\"timestamp\": 1797496157.1208954, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['0PUK6V6EV0', 'OLJCESPC7Z', '66VCHSJNUP', '2ZYFJ3GM2N', '1YMWWN1N4O']\"}\n{\"timestamp\": 1797496157.1548333, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['2ZYFJ3GM2N', 'L9ECAV7KIM', 'OLJCESPC7Z', '6E92ZMYYFZ', '66VCHSJNUP']\"}\n{\"timestamp\": 1797496157.2196603, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['1YMWWN1N4O', '66VCHSJNUP', 'OLJCESPC7Z', '2ZYFJ3GM2N', 'LS4PSXUNUM']\"}\n{\"timestamp\": 1797496157.323082, \"severity\": \"INFO\", \"name\": \"recommendationservice-server\", \"message\": \"[Recv ListRecommendations] product_ids=['9SIQT8TOJO', '6E92ZMYYFZ', '66VCHSJNUP', 'OLJCESPC7Z', '0PUK6V6EV0']\"}"
+ }
+}

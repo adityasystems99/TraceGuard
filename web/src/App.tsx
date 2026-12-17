@@ -9,8 +9,10 @@ import { RiskView } from "./components/RiskView";
 import { ModelsView } from "./components/ModelsView";
 import { LiveView } from "./components/LiveView";
 import { ArchitectureView } from "./components/ArchitectureView";
+import { IncidentsView } from "./components/IncidentsView";
+import { RefundView } from "./components/RefundView";
 
-const TABS = ["Overview", "Fault timeline", "Service risk", "Models", "Live", "Architecture", "Interview notes"] as const;
+const TABS = ["Overview", "Fault timeline", "Service risk", "Models", "Live", "Incidents", "Refund queue", "Architecture", "Interview notes"] as const;
 type Tab = (typeof TABS)[number];
 
 function Overview({ data }: { data: Recorded }) {
@@ -140,12 +142,14 @@ export default function App() {
         {data && tab === "Service risk" && <RiskView data={data} />}
         {data && tab === "Models" && <ModelsView data={data} />}
         {tab === "Live" && <LiveView />}
+        {data && tab === "Incidents" && <IncidentsView recorded={data.incidents} />}
+        {data && tab === "Refund queue" && <RefundView data={data.refund} />}
         {data && tab === "Architecture" && <ArchitectureView data={data} />}
         {data && tab === "Interview notes" && <Card><Markdown text={data.notes} /></Card>}
       </main>
       <footer>
-        Recorded data are real artifacts exported by <code>scripts/export_dashboard_data.py</code> from a pipeline run; nothing is simulated.
-        Mitigations are suggestions only.
+        Recorded data are real artifacts exported by <code>scripts/export_dashboard_data.py</code> from a pipeline run; the only
+        simulated data are RefundGuard's synthetic claims, labelled as such. Mitigations are suggestions only.
       </footer>
     </div>
   );

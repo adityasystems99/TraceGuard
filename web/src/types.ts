@@ -132,4 +132,51 @@ export interface Recorded {
   sample: SampleFile;
   demos: DemoFile;
   notes: string;
+  incidents: IncidentsFile | null;
+  refund: RefundFile | null;
+}
+
+export interface BriefClaim { text: string; evidence: string[] }
+export interface Brief {
+  incident_id: string;
+  planner: "llm" | "deterministic";
+  severity: "SEV1" | "SEV2" | "SEV3";
+  summary: BriefClaim;
+  likely_root_cause: { service: string; claims: BriefClaim[] };
+  blast_radius: string[];
+  affected_customers_estimate: { value: number | null; method: string; evidence: string[] };
+  recommended_actions: { action: string; service: string; replicas?: number | null; reason: string; evidence: string[] }[];
+  confidence: number;
+  evidence: { id: string; kind: string; detail: string }[];
+  removed_claims: { where: string; text: string; reason: string }[];
+  notes: string[];
+}
+export interface Incident {
+  id: string;
+  status: string;
+  planner: string | null;
+  opened_at: number;
+  closed_at: number | null;
+  alert: Record<string, unknown>;
+  brief: Brief | null;
+  audit: { id: number; ts: number; step: number; kind: string; payload: unknown }[];
+  approvals: { id: number; action: string; args: Record<string, unknown>; status: string; decided_by: string | null }[];
+  tasks: { id: number; title: string; team: string; owner: string; due_at: number; reminded_at: number | null; escalated_at: number | null; status: string }[];
+  notifications: { id: number; channel: string; audience: string; body: string; sent_at: number }[];
+  postmortem?: string;
+  injected?: { fault: string; target: string };
+}
+export interface IncidentsFile { provenance: Provenance; incidents: Incident[] }
+
+export interface RefundClaimRow {
+  claim_id: string; decision: string; score: number; reasons: string[];
+  simulated_truth: string; simulated_fraud: boolean;
+}
+export interface RefundFile {
+  provenance: Provenance;
+  report: {
+    split: { train: number; val: number; test: number };
+    signal_sets: Record<"video_only" | "all_signals", Record<string, unknown>>;
+  };
+  queue: { claims: RefundClaimRow[] };
 }

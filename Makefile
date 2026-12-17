@@ -7,7 +7,7 @@ PY := .venv/bin/python
 endif
 RUN ?= full
 
-.PHONY: help up down demo venv test lint dataset train results report collect-short collect-full dashboard
+.PHONY: help up down demo venv test lint dataset train results report collect-short collect-full dashboard agent agent-once rootcause-rules
 
 help:            ## list targets
 	@grep -E '^[a-z-]+:.*##' Makefile | sed 's/:.*##/\t/'
@@ -55,3 +55,12 @@ results: $(PY)   ## results table + plots from results/RUN/*.json
 
 dashboard: $(PY) ## regenerate the Grafana dashboard JSON
 	$(PY) scripts/make_dashboard.py
+
+agent: $(PY)     ## incident agent service on the host (port 8001; reads traceguard.alerts)
+	$(PY) -m traceguard.agent.service
+
+agent-once: $(PY) ## investigate the current live state once and print the brief
+	$(PY) -m traceguard.agent.service --once
+
+rootcause-rules: $(PY) ## compare root-cause ranking rules (chosen on dev incidents only)
+	$(PY) scripts/eval_rootcause_rules.py --run $(RUN)

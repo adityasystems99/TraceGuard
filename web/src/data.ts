@@ -1,4 +1,4 @@
-import type { LivePrediction, Recorded } from "./types";
+import type { IncidentsFile, LivePrediction, Recorded, RefundFile } from "./types";
 
 const base = import.meta.env.BASE_URL;
 
@@ -19,7 +19,12 @@ export async function loadRecorded(): Promise<Recorded> {
     getJson<Recorded["demos"]>("demo_runs.json"),
     fetch(`${base}data/interview_notes.md`).then((r) => r.text()),
   ]);
-  return { meta, results, timeline, risk, sample, demos, notes };
+  // optional files (older exports may not have them)
+  const [incidents, refund] = await Promise.all([
+    getJson<IncidentsFile>("incidents.json").catch(() => null),
+    getJson<RefundFile>("refundguard.json").catch(() => null),
+  ]);
+  return { meta, results, timeline, risk, sample, demos, notes, incidents, refund };
 }
 
 /** Live API base URL: build-time VITE_API_URL, overridable in the UI (saved in localStorage). */
