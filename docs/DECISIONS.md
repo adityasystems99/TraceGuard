@@ -195,3 +195,18 @@ A synthetic sanity test also showed batch 64 / lr 1e-3 learned an easy rule far 
   single breaching window. All three demo summaries were recomputed from their unchanged
   timelines, and RESULTS.md shows both definitions, including that run 3 has no warning
   under the single-window one.
+
+## 2026-12-17 — Owner's extended build plan: extend, don't rebuild
+The owner pasted a 7-phase plan that describes a different stack (a custom "ShopLite" shop
+with Postgres, Redpanda, Tempo, Loki, Slack). Asked and answered (owner's choices):
+- **Extend the finished system** instead of rebuilding. Online Boutique, the 8 h dataset, the
+  trained Transformer and RESULTS.md stay; the plan's Phase 1 (ShopLite: saga, outbox, payment
+  idempotency) is not built, and Phase 2 is covered by the existing collection (Loki logs, DB
+  connection exhaustion and bad-deploy faults are not covered).
+- **No LLM API key for now**: LLM code is written against the official Anthropic SDK and tested
+  with a mocked LLM; live runs use a deterministic planner that is clearly labelled.
+- **No Slack**: approvals and briefs go to the web UI and a local log; a Slack adapter
+  interface exists for later.
+- **CLAUDE.md merged**, not replaced: the honesty rules and hardware notes stay.
+State for the new parts lives in SQLite (`data/traceguard.db`, ignored) instead of Postgres:
+one file, no extra container in Docker's 16 GB, and enough for one laptop.

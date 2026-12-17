@@ -17,6 +17,11 @@ Decisions and fallbacks: [docs/DECISIONS.md](docs/DECISIONS.md).
 - `traceguard/models`: thresholds, IsolationForest, LSTM, GRU, and the call-graph Transformer
   (masked-reconstruction pre-training, then fine-tuning).
 - `traceguard/serve`: FastAPI service (`/health`, `/predict`, `/metrics`) reading Kafka live.
+- Extension (owner's build plan, 2026-12-17; phases 8-12 in PLAN.md): alert policy + Kafka
+  `traceguard.risk` / `traceguard.alerts`, an incident agent (`traceguard/agent`), customer/team/
+  postmortem workflows, an MCP server (`traceguard/mcp_server`), RefundGuard
+  (`traceguard/refundguard`), a bigger eval (`make eval`) and the control-room UI (`web/`).
+  ShopLite (the plan's own demo shop) is NOT built: Online Boutique stays (see DECISIONS).
 
 ## Commands (run in Git Bash on Windows; make lives in ~/bin)
 - `make up` / `make down`: whole system. `make demo`: inject a fault and watch Grafana.
@@ -36,6 +41,28 @@ Decisions and fallbacks: [docs/DECISIONS.md](docs/DECISIONS.md).
 7. Long jobs: do a short run first, then the full run in the background with logs in `logs/`.
 8. Never commit data/, models/, .env, kubeconfig or secrets. Pin all dependencies.
 9. Ask the owner only for admin rights, manual installs, passwords or money. Note it in STATUS.
+
+## Engineering rules (from the build plan, applied to code we own)
+- Every service: liveness and readiness endpoints (`/healthz`, `/readyz`).
+- Every outbound call: timeout, retries with exponential backoff + jitter, circuit breaker.
+- Every state-changing endpoint: idempotency key; repeating a request must not create duplicates.
+- Consumers are idempotent. Degrade gracefully when a non-critical dependency is down.
+- Structured JSON logs with trace_id where one exists; no print in services (CLIs may print).
+- Config only from env vars; no secrets in code; keep `.env.example` current.
+
+## AI rules (non-negotiable)
+- The agent may call read-only tools freely. Reversible actions (scale, rollback) need human
+  approval (UI button now; a Slack adapter can be plugged in). Destructive actions (delete
+  data, force refunds/rejections) are never tools.
+- Every claim in an agent output cites evidence (trace id, metric query, log line, deploy id)
+  gathered by a tool call in the same incident; unsupported claims are removed.
+- Hard limits per incident (tool calls, tokens, wall time) come from config.
+- Every agent step (prompt, tool call, result, decision) goes to the audit log table.
+- RefundGuard never auto-rejects: it can only approve, request more evidence, or send to a human.
+- LLM outputs that drive code paths are validated with Pydantic; one retry, then a safe fallback.
+- LLM: Anthropic Claude via the official SDK, model from `LLM_MODEL`. No API key is configured
+  (owner's choice): tests use a mocked LLM, and the live agent falls back to a deterministic
+  planner, labelled as such. Never present mocked or deterministic output as an LLM result.
 
 ## Hardware (measured 2026-12-15)
 Ryzen 7 8840HS (8C/16T), 31 GB RAM (Docker gets 16 GB), 40 GB free disk, AMD iGPU, so no

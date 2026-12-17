@@ -1,14 +1,10 @@
 # TraceGuard — Plan
 
 ## STATUS
-- **Current phase:** done — all plan items ticked (2026-12-17).
-- **Last completed:** clean-clone check: fresh `git clone` → `make venv` → `make up` → `make test` (52 passed)
-  → `make lint` → `make demo` all worked. 3 live demos: alert sustained 120 / 90 / 120 s before the SLO
-  incident (≥2 consecutive breaching windows; RESULTS.md also shows the single-window view). gitleaks:
-  no leaks in history or staged files. Full v2 results in RESULTS.md (Transformer best on seen faults;
-  every model weak on unseen faults).
-- **Next (optional, owner):** push to a GitHub remote so CI runs there; deploy `web/` on Vercel
-  (Root Directory = web); for live mode expose the API with a tunnel and set `VITE_API_URL`.
+- **Current phase:** 8 — predictor upgrades (owner's extended build plan, phases 8-12, 2026-12-17).
+- **Last completed:** phases 0-7 (core TraceGuard, results, clean-clone check). Owner chose: extend the
+  current system (no ShopLite rebuild), mocked LLM (no API key), UI instead of Slack, merged CLAUDE.md.
+- **Next:** 8.1 alert policy.
 - **Blockers:** none. No GitHub remote exists, so CI is verified locally with the same commands.
 - **Note:** the original brief file was empty. docs/BRIEF.md is rebuilt from the kickoff instructions.
 
@@ -68,3 +64,34 @@
 - [x] 7.3 Pages: overview + architecture, per-service risk, fault timeline vs alerts, model comparison, interview notes — *done when* each renders with recorded data in a browser.
 - [x] 7.4 Live mode: `VITE_API_URL` → polls `/predict` + `/health` (CORS enabled on the API) — *done when* it shows live predictions from the local API.
 - [x] 7.5 Deploy docs (README section) — *done when* the steps to deploy on Vercel are written and the build output is verified locally.
+
+## Phase 8 — Predictor upgrades (build plan "Phase 3")
+- [ ] 8.1 Alert policy: threshold + hysteresis + dedup → one incident id per incident; unit-tested — *done when* tests show a flickering score yields one alert and a gap re-arms it.
+- [ ] 8.2 Ranked root-cause suspects (top-3 with scores) and top signals in every prediction — *done when* unit-tested and present in `/predict`.
+- [ ] 8.3 Publish `traceguard.risk` (every window) and `traceguard.alerts` (on incident open/close) to Kafka, with retries; `/healthz`, `/readyz`, model version + mode in `/metrics` — *done when* a consumer reads both topics from the live API.
+- [ ] 8.4 Fallback detector: if the bundle fails to load or inference throws, a static SLO-proximity rule takes over and alerts are marked `fallback` — *done when* a test with a broken bundle still produces alerts marked fallback.
+- [ ] 8.5 Live check — *done when* during `make demo` an alert appears on `traceguard.alerts` before the SLO incident.
+
+## Phase 9 — Incident agent (build plan "Phase 4")
+- [ ] 9.1 Typed read-only tools (Pydantic in/out): risk, root-cause ranking, traces (Jaeger), metrics (Prometheus), logs (kubectl logs; no Loki), deploys/config changes (k8s rollout history), describe, runbook search, service owner — *done when* each is unit-tested with recorded responses.
+- [ ] 9.2 Approval-gated tools (scale, rollback) that only run after an approval recorded via the API/UI — *done when* a test proves nothing executes before approval and a rejected action never executes.
+- [ ] 9.3 Agent loop with limits + IncidentBrief schema + evidence verifier + SQLite audit log; LLM planner (Anthropic SDK, mocked in tests) and a deterministic planner fallback — *done when* tests with a mocked LLM pass, including invalid-output retry → fallback and unsupported-claim removal.
+- [ ] 9.4 Live check — *done when* during a chaos run the agent (deterministic planner) posts a brief naming the injected service with evidence ids.
+
+## Phase 10 — Workflows + MCP (build plan "Phase 5")
+- [ ] 10.1 Customer notices per affected segment (template + LLM option), rate-limited, recorded — *done when* tested.
+- [ ] 10.2 Team tasks from the ownership map with due times from severity, reminders and escalation; support reply draft — *done when* a test shows an overdue task escalates.
+- [ ] 10.3 Postmortem markdown from the audit log, every statement linked to evidence — *done when* tested.
+- [ ] 10.4 MCP server exposing get_risk, get_root_cause_ranking, get_incident_brief, list_open_tasks — *done when* an MCP client session lists and calls the tools.
+- [ ] 10.5 Live check — *done when* one chaos run produces notices, tasks with due times, an escalation and a postmortem.
+
+## Phase 11 — RefundGuard (build plan "Phase 6")
+- [ ] 11.1 Signals (video metadata/C2PA/hash/detector/live-capture, behaviour, order facts); missing = unknown — *done when* unit-tested.
+- [ ] 11.2 Explainable scoring (logistic regression + hard rules) with decisions approve / ask for live recording / human review; no reject path — *done when* a test proves no input can produce a rejection.
+- [ ] 11.3 Synthetic claims dataset + evaluation (precision, recall, false-accusation rate; video-only vs all signals) — *done when* one command writes the report to `results/refundguard/`.
+- [ ] 11.4 Review queue in the web UI — *done when* it renders claims with score, decision and reasons.
+
+## Phase 12 — Evaluation harness + control-room UI (build plan "Phase 7")
+- [ ] 12.1 `make eval`: lead-time buckets, root-cause top-1/top-3, agent metrics, RefundGuard → markdown + JSON — *done when* it runs end to end from a clean state.
+- [ ] 12.2 UI: incidents (briefs, tasks, approvals), refund queue, results page from the eval report — *done when* each renders with real data.
+- [ ] 12.3 Docs: README, RESULTS, INTERVIEW_NOTES, DECISIONS updated with measured numbers only — *done when* every number traces to `results/`.
