@@ -1,10 +1,11 @@
 # TraceGuard — Plan
 
 ## STATUS
-- **Current phase:** 8 — predictor upgrades (owner's extended build plan, phases 8-12, 2026-12-17).
+- **Current phase:** 9 — incident agent (owner's extended build plan, phases 8-12, 2026-12-17).
 - **Last completed:** phases 0-7 (core TraceGuard, results, clean-clone check). Owner chose: extend the
   current system (no ShopLite rebuild), mocked LLM (no API key), UI instead of Slack, merged CLAUDE.md.
-- **Next:** 8.1 alert policy.
+- **Next:** phase 9 (incident agent). Phase 8 live check: incident_opened reached traceguard.alerts
+  ~70 s before the SLO incident window began (`results/live/phase8_alerts_only.jsonl`, `logs/demo-phase8.log`).
 - **Blockers:** none. No GitHub remote exists, so CI is verified locally with the same commands.
 - **Note:** the original brief file was empty. docs/BRIEF.md is rebuilt from the kickoff instructions.
 
@@ -66,11 +67,11 @@
 - [x] 7.5 Deploy docs (README section) — *done when* the steps to deploy on Vercel are written and the build output is verified locally.
 
 ## Phase 8 — Predictor upgrades (build plan "Phase 3")
-- [ ] 8.1 Alert policy: threshold + hysteresis + dedup → one incident id per incident; unit-tested — *done when* tests show a flickering score yields one alert and a gap re-arms it.
-- [ ] 8.2 Ranked root-cause suspects (top-3 with scores) and top signals in every prediction — *done when* unit-tested and present in `/predict`.
-- [ ] 8.3 Publish `traceguard.risk` (every window) and `traceguard.alerts` (on incident open/close) to Kafka, with retries; `/healthz`, `/readyz`, model version + mode in `/metrics` — *done when* a consumer reads both topics from the live API.
-- [ ] 8.4 Fallback detector: if the bundle fails to load or inference throws, a static SLO-proximity rule takes over and alerts are marked `fallback` — *done when* a test with a broken bundle still produces alerts marked fallback.
-- [ ] 8.5 Live check — *done when* during `make demo` an alert appears on `traceguard.alerts` before the SLO incident.
+- [x] 8.1 Alert policy: threshold + hysteresis + dedup → one incident id per incident; unit-tested — *done when* tests show a flickering score yields one alert and a gap re-arms it.
+- [x] 8.2 Ranked root-cause suspects (top-3 with scores) and top signals in every prediction — *done when* unit-tested and present in `/predict`.
+- [x] 8.3 Publish `traceguard.risk` (every window) and `traceguard.alerts` (on incident open/close) to Kafka, with retries; `/healthz`, `/readyz`, model version + mode in `/metrics` — *done when* a consumer reads both topics from the live API.
+- [x] 8.4 Fallback detector: if the bundle fails to load or inference throws, a static SLO-proximity rule takes over and alerts are marked `fallback` — *done when* a test with a broken bundle still produces alerts marked fallback.
+- [x] 8.5 Live check — *done when* during `make demo` an alert appears on `traceguard.alerts` before the SLO incident.
 
 ## Phase 9 — Incident agent (build plan "Phase 4")
 - [ ] 9.1 Typed read-only tools (Pydantic in/out): risk, root-cause ranking, traces (Jaeger), metrics (Prometheus), logs (kubectl logs; no Loki), deploys/config changes (k8s rollout history), describe, runbook search, service owner — *done when* each is unit-tested with recorded responses.

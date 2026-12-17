@@ -9,7 +9,7 @@ import { fmtProb } from "../format";
 export function LiveView() {
   const [api, setApi] = useState(defaultApiUrl());
   const [draft, setDraft] = useState(api);
-  const [status, setStatus] = useState<string>(api ? "connecting…" : "not connected");
+  const [status, setStatus] = useState<string>(api ? "connectingâ€¦" : "not connected");
   const [latest, setLatest] = useState<LivePrediction | null>(null);
   const [history, setHistory] = useState<LivePrediction[]>([]);
   const seen = useRef(new Set<number>());
@@ -67,14 +67,14 @@ export function LiveView() {
       {latest && (
         <>
           <div className="tiles">
-            <StatTile label={`failure probability (next ${latest.horizon_s} s)`} value={fmtProb(latest.failure_probability)} sub={`alert threshold ${fmtProb(latest.threshold)} � ${(latest.failure_probability / latest.threshold).toFixed(1)}� threshold`} />
+            <StatTile label={latest.mode === "fallback" ? "FALLBACK rule: SLO proximity (no model)" : `failure probability (next ${latest.horizon_s} s)`} value={latest.mode === "fallback" ? `${(latest.risk_ratio ?? 0).toFixed(2)}× threshold` : fmtProb(latest.failure_probability)} sub={`alert threshold ${latest.mode === "fallback" ? latest.threshold.toFixed(2) : fmtProb(latest.threshold)} · ${(latest.risk_ratio ?? (latest.failure_probability ?? 0) / latest.threshold).toFixed(1)}× threshold${latest.incident_id ? ` · incident ${latest.incident_id}` : ""}`} />
             <StatTile label="TraceGuard alert" value={latest.alert ? "ALERT" : "OK"} sub={latest.estimated_seconds_to_failure != null ? `est. ~${latest.estimated_seconds_to_failure.toFixed(0)} s to failure` : undefined} />
-            <StatTile label="frontend SLO now" value={latest.slo_breach_now ? "BREACHED" : "within SLO"} sub={`p99 ${latest.frontend_p99_ms.toFixed(0)} ms · ${latest.frontend_rps.toFixed(1)} req/s`} />
+            <StatTile label="frontend SLO now" value={latest.slo_breach_now ? "BREACHED" : "within SLO"} sub={`p99 ${latest.frontend_p99_ms.toFixed(0)} ms Â· ${latest.frontend_rps.toFixed(1)} req/s`} />
             <StatTile label="inference time" value={`${(latest.inference_seconds * 1000).toFixed(1)} ms`} sub={`window ${fmtTime(latest.window_start)}`} />
           </div>
           <Card title="Failure probability (live, log scale)" note="The raw probabilities are small; what matters is crossing the dashed alert threshold, which was chosen by cross-validation.">
             <ResponsiveContainer width="100%" height={220}>
-              <LineChart data={history.map((h) => ({ t: h.window_start, p: Math.max(1e-4, h.failure_probability), breach: h.slo_breach_now ? 1 : null }))}>
+              <LineChart data={history.map((h) => ({ t: h.window_start, p: h.failure_probability == null ? null : Math.max(1e-4, h.failure_probability), breach: h.slo_breach_now ? 1 : null }))}>
                 <CartesianGrid stroke="#eee" vertical={false} />
                 <XAxis dataKey="t" type="number" domain={["dataMin", "dataMax"]} tickFormatter={fmtTime} stroke={TEXT2} fontSize={11} minTickGap={40} />
                 <YAxis scale="log" domain={[1e-4, 1]} allowDataOverflow tickFormatter={(v: number) => fmtProb(v)} stroke={TEXT2} fontSize={11} width={56} />

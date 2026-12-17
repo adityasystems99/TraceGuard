@@ -7,6 +7,8 @@ hyper-parameters, call graph, scaler, alert threshold and SLO.
 
 from __future__ import annotations
 
+import hashlib
+import os
 import time
 from collections import deque
 from pathlib import Path
@@ -17,8 +19,10 @@ import torch
 
 from traceguard.collect.consumer import windows_to_rows
 from traceguard.data.dataset import FEATURES, SERVICES, apply_scaler, build_tensor, transform
+from traceguard.models.baselines import slo_proximity_score
 from traceguard.models.neural import CallGraphTransformer
-from traceguard.rootcause import service_risk, suspect_service
+from traceguard.rootcause import rank_suspects, service_risk, suspect_service, top_signals
+from traceguard.serve.alerting import AlertPolicy
 
 FI = {f: i for i, f in enumerate(FEATURES)}
 
@@ -69,30 +73,85 @@ def suggest_mitigation(x_norm_last: np.ndarray, x_raw_last: np.ndarray, slo: dic
                           f"(kubectl scale deploy/{s} --replicas=2)."}
 
 
+def fallback_bundle() -> dict:
+    """Settings for the fallback detector, from env vars (defaults = the full run's SLO)."""
+    env = os.environ.get
+    return {"name": "fallback-slo-proximity-rule", "threshold": float(env("TG_FALLBACK_THRESHOLD",
+                                                                          "0.8")),
+            "lookback": 6, "horizon": 6, "window_s": 10, "services": SERVICES,
+            "features": FEATURES,
+            "slo": {"p99_ms": float(env("TG_SLO_P99_MS", "1200")),
+                    "error_rate": float(env("TG_SLO_ERROR_RATE", "0.05")),
+                    "min_count": float(env("TG_SLO_MIN_COUNT", "32"))}}
+
+
+def buffer_zscores(raw: np.ndarray) -> np.ndarray:
+    """Robust z of the last window vs the buffer itself [N, F] (fallback mode has no scaler)."""
+    x = transform(raw)
+    med = np.median(x, axis=0)
+    mad = np.median(np.abs(x - med), axis=0) * 1.4826 + 0.1
+    return (x[-1] - med) / mad
+
+
 class Predictor:
+    """Rolling buffer + model, with a fallback detector.
+
+    mode "model":    the exported Transformer scores each window (failure probability).
+    mode "fallback": the bundle failed to load, or inference raised. A static SLO-proximity rule
+                     (frontend p99 / error rate / traffic vs the SLO) scores the window instead,
+                     and every output and alert is marked mode="fallback".
+    In both modes `risk_ratio` = score / threshold, so 1.0 always means "alerting"."""
+
     def __init__(self, bundle_path: Path):
-        b = torch.load(bundle_path, map_location="cpu", weights_only=False)
+        self.mode, self.load_error, self.model = "model", None, None
+        try:
+            b = torch.load(bundle_path, map_location="cpu", weights_only=False)
+            self.model = CallGraphTransformer(len(b["services"]), len(b["features"]),
+                                              b["lookback"], torch.from_numpy(b["adj"]),
+                                              use_graph=b["use_graph"])
+            self.model.load_state_dict(b["state_dict"])
+            self.model.eval()
+            self.med, self.scale = b["scaler_med"], b["scaler_scale"]
+            self.version = hashlib.sha256(Path(bundle_path).read_bytes()).hexdigest()[:12]
+        except Exception as e:  # missing/corrupt bundle: keep serving with the fallback rule
+            self.mode, self.load_error, self.model = "fallback", repr(e), None
+            b = fallback_bundle()
+            self.version = "fallback"
         self.bundle = b
         self.lookback, self.threshold, self.slo = b["lookback"], b["threshold"], b["slo"]
-        self.med, self.scale = b["scaler_med"], b["scaler_scale"]
-        self.model = CallGraphTransformer(len(b["services"]), len(b["features"]), b["lookback"],
-                                          torch.from_numpy(b["adj"]), use_graph=b["use_graph"])
-        self.model.load_state_dict(b["state_dict"])
-        self.model.eval()
         torch.set_num_threads(2)
         self.buffer: deque = deque(maxlen=self.lookback)  # (window_start, raw [N, F])
         self.latest: dict | None = None
+        self.policy = AlertPolicy()
+        self.events: list[dict] = []  # alert events not yet published
 
     def predict_raw(self, raw_windows: np.ndarray) -> float:
-        """raw_windows [L, N, F] of raw values -> failure probability."""
+        """raw_windows [L, N, F] of raw values -> failure probability (model mode only)."""
         return self.predict_both(raw_windows)[0]
 
     def predict_both(self, raw_windows: np.ndarray) -> tuple[float, float]:
         """-> (failure probability, estimated seconds to failure)."""
+        if self.model is None:
+            raise RuntimeError(f"no model loaded: {self.load_error}")
         x = apply_scaler(transform(raw_windows), self.med, self.scale)
         with torch.no_grad():
             logit, ttf_min = self.model.forward_both(torch.from_numpy(x[None]))
         return float(torch.sigmoid(logit).item()), max(float(ttf_min.item()) * 60.0, 0.0)
+
+    def _score(self, raw: np.ndarray) -> tuple[str, float, float | None, float | None,
+                                               np.ndarray, float]:
+        """-> (mode, risk_ratio, probability, ttf_s, normalized last window, threshold)."""
+        if self.model is not None:
+            try:
+                prob, ttf_s = self.predict_both(raw)
+                norm = apply_scaler(transform(raw[-1:]), self.med, self.scale)[0]
+                return "model", prob / self.threshold, prob, ttf_s, norm, self.threshold
+            except Exception as e:
+                self.load_error = f"inference failed: {e!r}"
+        fb = fallback_bundle()
+        score = float(slo_proximity_score(raw[-1:], self.slo)[0])
+        return ("fallback", score / fb["threshold"], None, None, buffer_zscores(raw),
+                fb["threshold"])
 
     def push(self, window: dict) -> dict | None:
         """Add a finished window; return a prediction once the buffer holds L windows."""
@@ -101,22 +160,31 @@ class Predictor:
             return None
         raw = np.stack([r for _, r in self.buffer])
         t0 = time.perf_counter()
-        prob, ttf_s = self.predict_both(raw)
+        mode, ratio, prob, ttf_s, last_norm, thr = self._score(raw)
         latency = time.perf_counter() - t0
         last_raw = raw[-1]
-        last_norm = apply_scaler(transform(raw[-1:]), self.med, self.scale)[0]
         fe = SERVICES.index("frontend")
         p99 = float(last_raw[fe, FI["srv_p99"]])
         err = float(last_raw[fe, FI["srv_err"]])
         cnt = float(last_raw[fe, FI["srv_count"]])
         breaching = (p99 > self.slo["p99_ms"] or err > self.slo["error_rate"]
                      or cnt < self.slo["min_count"])
+        alert = ratio >= 1.0
+        w0 = int(window["window_start"])
+        suspects = rank_suspects(last_norm)
+        signals = top_signals(last_norm)
+        events = self.policy.update(w0, ratio, {"mode": mode, "suspects": suspects,
+                                                "top_signals": signals,
+                                                "model_version": self.version})
+        self.events.extend(events)
         self.latest = {
-            "window_start": int(window["window_start"]), "failure_probability": prob,
-            "alert": prob >= self.threshold, "threshold": self.threshold,
-            "estimated_seconds_to_failure": ttf_s if prob >= self.threshold else None,
+            "window_start": w0, "mode": mode, "model_version": self.version,
+            "failure_probability": prob, "risk_ratio": ratio, "alert": alert, "threshold": thr,
+            "incident_id": self.policy.incident_id,
+            "estimated_seconds_to_failure": ttf_s if (alert and ttf_s is not None) else None,
             "service_risk": dict(zip(SERVICES, service_risk(last_norm).round(2).tolist(),
                                      strict=True)),
+            "suspects": suspects, "top_signals": signals,
             "horizon_s": self.bundle["horizon"] * self.bundle["window_s"],
             "frontend_p99_ms": p99, "frontend_error_rate": err,
             "frontend_rps": cnt / self.bundle["window_s"], "slo_breach_now": bool(breaching),

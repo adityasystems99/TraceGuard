@@ -2,17 +2,21 @@
 
 A background thread reads OTLP spans from Kafka, builds 10 s windows and scores each finished
 window with the model. Endpoints:
-  GET  /health   liveness + readiness details
+  GET  /health   liveness + readiness details (human-readable)
+  GET  /healthz  liveness (the process is up)
+  GET  /readyz   readiness: 200 only when a scorer is loaded and Kafka is connected
   GET  /predict  latest prediction (failure probability, alert, suggested mitigation)
   POST /predict  score a caller-supplied [L, N, F] block of raw windows (testing/benchmarks)
   GET  /metrics  Prometheus metrics (scraped by Prometheus, shown in Grafana)
 
 Environment: TG_BUNDLE (model bundle path), TG_KAFKA (bootstrap servers),
-TG_CONSUME=0 disables the Kafka thread (tests).
+TG_CONSUME=0 disables the Kafka thread (tests), TG_PUBLISH=0 disables publishing to
+traceguard.risk / traceguard.alerts.
 """
 
 from __future__ import annotations
 
+import logging
 import os
 import threading
 import time
@@ -25,9 +29,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
 from pydantic import BaseModel
 
+from traceguard import logjson
 from traceguard.collect.otlp import decode_traces
 from traceguard.collect.windows import WindowAggregator
 from traceguard.serve.predictor import Predictor
+from traceguard.serve.publish import Publisher
 
 PROB = Gauge("traceguard_failure_probability", "Predicted probability of an SLO breach soon")
 ALERT = Gauge("traceguard_alert", "1 if failure probability >= alert threshold")
@@ -46,6 +52,11 @@ TTF = Gauge("traceguard_estimated_seconds_to_failure",
             "Model's time-to-failure estimate while alerting (-1 when not alerting)")
 WINDOWS = Counter("traceguard_windows_total", "Windows processed")
 SPANS = Counter("traceguard_spans_total", "Spans consumed from Kafka")
+RISK_RATIO = Gauge("traceguard_risk_ratio", "Risk score / alert threshold (>= 1 means alerting)")
+INCIDENT_OPEN = Gauge("traceguard_incident_open", "1 while the alert policy has an open incident")
+MODEL_INFO = Gauge("traceguard_model_info", "Scorer in use (value=1)", ["name", "version", "mode"])
+FALLBACK = Gauge("traceguard_fallback_mode", "1 when the fallback rule scores instead of the model")
+PUBLISHED = Gauge("traceguard_published_messages", "Messages published to Kafka", ["outcome"])
 INFER = Histogram("traceguard_inference_seconds", "Model inference time per window",
                   buckets=(0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0))
 
@@ -53,6 +64,7 @@ INFER = Histogram("traceguard_inference_seconds", "Model inference time per wind
 class State:
     predictor: Predictor | None = None
     kafka_ok: bool = False
+    publisher: Publisher | None = None
     last_window_at: float = 0.0
     stop = threading.Event()
     error: str | None = None
@@ -61,8 +73,18 @@ class State:
 state = State()
 
 
+log = logging.getLogger("traceguard.serve")
+
+
 def record(pred: dict) -> None:
-    PROB.set(pred["failure_probability"])
+    if pred["failure_probability"] is not None:
+        PROB.set(pred["failure_probability"])
+    RISK_RATIO.set(pred["risk_ratio"])
+    INCIDENT_OPEN.set(1.0 if pred["incident_id"] else 0.0)
+    FALLBACK.set(1.0 if pred["mode"] == "fallback" else 0.0)
+    MODEL_INFO.clear()
+    MODEL_INFO.labels(name=state.predictor.bundle["name"], version=pred["model_version"],
+                      mode=pred["mode"]).set(1)
     ALERT.set(1.0 if pred["alert"] else 0.0)
     SLO_BREACH.set(1.0 if pred["slo_breach_now"] else 0.0)
     FE_P99.set(pred["frontend_p99_ms"])
@@ -80,6 +102,14 @@ def record(pred: dict) -> None:
         SUSPECT.labels(service=m["service"], symptom=m["symptom"],
                        suggestion=m["suggestion"]).set(1)
     INFER.observe(pred["inference_seconds"])
+    events, state.predictor.events = state.predictor.events, []
+    for ev in events:
+        log.info("alert event", extra={"event": ev["type"], "incident_id": ev["incident_id"],
+                                       "mode": ev["mode"]})
+    if state.publisher is not None:
+        state.publisher.publish(pred, events)
+        PUBLISHED.labels(outcome="sent").set(state.publisher.sent)
+        PUBLISHED.labels(outcome="dropped").set(state.publisher.dropped)
 
 
 def consume_loop(bootstrap: str) -> None:
@@ -119,16 +149,28 @@ def consume_loop(bootstrap: str) -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    logjson.setup()
     bundle = Path(os.environ.get("TG_BUNDLE", "models/serve/bundle.pt"))
     state.predictor = Predictor(bundle)
+    if state.predictor.mode == "fallback":
+        log.error("model bundle failed to load; serving with the fallback rule",
+                  extra={"error": state.predictor.load_error})
     THRESH.set(state.predictor.threshold)
     SLO_P99.set(state.predictor.slo["p99_ms"])
+    FALLBACK.set(1.0 if state.predictor.mode == "fallback" else 0.0)
+    MODEL_INFO.labels(name=state.predictor.bundle["name"], version=state.predictor.version,
+                      mode=state.predictor.mode).set(1)
+    kafka = os.environ.get("TG_KAFKA", "kafka:9092")
+    if os.environ.get("TG_PUBLISH", "1") == "1" and os.environ.get("TG_CONSUME", "1") == "1":
+        state.publisher = Publisher(kafka)
     if os.environ.get("TG_CONSUME", "1") == "1":
         t = threading.Thread(target=consume_loop,
-                             args=(os.environ.get("TG_KAFKA", "kafka:9092"),), daemon=True)
+                             args=(kafka,), daemon=True)
         t.start()
     yield
     state.stop.set()
+    if state.publisher is not None:
+        state.publisher.flush()
 
 
 app = FastAPI(title="TraceGuard", lifespan=lifespan)
@@ -147,10 +189,28 @@ class PredictRequest(BaseModel):
 def health() -> dict:
     p = state.predictor
     return {"status": "ok" if p else "loading", "model": p.bundle["name"] if p else None,
+            "mode": p.mode if p else None, "model_version": p.version if p else None,
             "kafka_connected": state.kafka_ok, "buffered_windows": len(p.buffer) if p else 0,
             "lookback": p.lookback if p else None,
             "seconds_since_last_window": (time.time() - state.last_window_at)
             if state.last_window_at else None, "last_error": state.error}
+
+
+@app.get("/healthz")
+def healthz() -> dict:
+    return {"status": "alive"}
+
+
+@app.get("/readyz")
+def readyz(response: Response) -> dict:
+    p = state.predictor
+    consuming = os.environ.get("TG_CONSUME", "1") == "1"
+    checks = {"scorer_loaded": p is not None,
+              "kafka_connected": state.kafka_ok or not consuming}
+    ready = all(checks.values())
+    if not ready:
+        response.status_code = 503
+    return {"ready": ready, "checks": checks, "mode": p.mode if p else None}
 
 
 @app.get("/predict")
@@ -164,6 +224,8 @@ def latest_prediction() -> dict:
 @app.post("/predict")
 def predict(req: PredictRequest) -> dict:
     p = state.predictor
+    if p.model is None:
+        raise HTTPException(503, "fallback mode: no model loaded, raw scoring is unavailable")
     x = np.asarray(req.windows, dtype=np.float32)
     expected = (p.lookback, len(p.bundle["services"]), len(p.bundle["features"]))
     if x.shape != expected:

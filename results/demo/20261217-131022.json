@@ -1,0 +1,3858 @@
+{
+  "summary": {
+    "fault": "net-delay",
+    "target": "productcatalogservice",
+    "fault_start": 1797493282.5845833,
+    "fault_end": 1797493572.6164508,
+    "first_breach_window": 1797493490,
+    "first_single_breach_window": 1797493460,
+    "first_alert_window": 1797493390,
+    "first_alert_lead_s": 100,
+    "sustained_alert_window": 1797493390,
+    "sustained_alert_lead_s": 100,
+    "confident_alert_window": 1797493420,
+    "confident_alert_lead_s": 70
+  },
+  "timeline": [
+    {
+      "window_start": 1797493190,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.00024182254855986685,
+      "risk_ratio": 0.042588798354533206,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.1899999976158142,
+        "productcatalogservice": 0.5600000023841858,
+        "currencyservice": 0.6700000166893005,
+        "cartservice": 5.210000038146973,
+        "recommendationservice": 0.0,
+        "checkoutservice": 0.0,
+        "shippingservice": 0.0,
+        "paymentservice": 0.10000000149011612,
+        "emailservice": 1.0800000429153442,
+        "adservice": 0.15000000596046448
+      },
+      "suspects": [
+        {
+          "service": "cartservice",
+          "score": 5.21,
+          "signal": "in_p95"
+        },
+        {
+          "service": "emailservice",
+          "score": 1.08,
+          "signal": "in_p95"
+        },
+        {
+          "service": "currencyservice",
+          "score": 0.67,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "cartservice",
+          "signal": "in_p95",
+          "z": 5.21
+        },
+        {
+          "service": "emailservice",
+          "signal": "in_p95",
+          "z": 1.08
+        },
+        {
+          "service": "currencyservice",
+          "signal": "srv_p95",
+          "z": 0.67
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 175.78494262695312,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 8.5,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 142.458740234375,
+        "productcatalogservice": 0.16217249631881714,
+        "currencyservice": 0.28535041213035583,
+        "cartservice": 18.456689834594727,
+        "recommendationservice": 3.9192144870758057,
+        "checkoutservice": 17.938627243041992,
+        "shippingservice": 1.1177458763122559,
+        "paymentservice": 0.31308799982070923,
+        "emailservice": 0.3063650131225586,
+        "adservice": 1.3816776275634766
+      },
+      "mitigation": {
+        "service": "cartservice",
+        "symptom": "latency rising",
+        "suggestion": "Check cartservice CPU/network; consider scaling out cartservice (kubectl scale deploy/cartservice --replicas=2)."
+      },
+      "inference_seconds": 0.005276275001961039
+    },
+    {
+      "window_start": 1797493200,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 9.7524760349188e-05,
+      "risk_ratio": 0.017175661979501017,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.0,
+        "productcatalogservice": 0.3199999928474426,
+        "currencyservice": 0.10999999940395355,
+        "cartservice": 0.2199999988079071,
+        "recommendationservice": 0.11999999731779099,
+        "checkoutservice": 0.0,
+        "shippingservice": 0.23000000417232513,
+        "paymentservice": 0.0,
+        "emailservice": 0.0,
+        "adservice": 0.2800000011920929
+      },
+      "suspects": [
+        {
+          "service": "frontend",
+          "score": 0.0,
+          "signal": "in_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 0.32,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "adservice",
+          "score": 0.28,
+          "signal": "in_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "productcatalogservice",
+          "signal": "srv_p95",
+          "z": 0.32
+        },
+        {
+          "service": "adservice",
+          "signal": "in_p95",
+          "z": 0.28
+        },
+        {
+          "service": "shippingservice",
+          "signal": "in_p95",
+          "z": 0.23
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 155.26876831054688,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 6.6,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 104.62501525878906,
+        "productcatalogservice": 0.1578233540058136,
+        "currencyservice": 0.2664192020893097,
+        "cartservice": 3.2861409187316895,
+        "recommendationservice": 4.036562442779541,
+        "checkoutservice": 0.0,
+        "shippingservice": 3.5099854469299316,
+        "paymentservice": 0.0,
+        "emailservice": 0.0,
+        "adservice": 1.4370301961898804
+      },
+      "mitigation": {
+        "service": "frontend",
+        "symptom": "latency rising",
+        "suggestion": "Check frontend CPU/network; consider scaling out frontend (kubectl scale deploy/frontend --replicas=2)."
+      },
+      "inference_seconds": 0.008405641001445474
+    },
+    {
+      "window_start": 1797493210,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 7.795691635692492e-05,
+      "risk_ratio": 0.013729453315410525,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 1.2000000476837158,
+        "productcatalogservice": 1.9299999475479126,
+        "currencyservice": 0.33000001311302185,
+        "cartservice": 0.3799999952316284,
+        "recommendationservice": 4.360000133514404,
+        "checkoutservice": 0.0,
+        "shippingservice": 0.0,
+        "paymentservice": 0.5,
+        "emailservice": 1.340000033378601,
+        "adservice": 2.2200000286102295
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 4.36,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "adservice",
+          "score": 2.22,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 1.93,
+          "signal": "in_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 4.36
+        },
+        {
+          "service": "adservice",
+          "signal": "srv_p95",
+          "z": 2.22
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "in_p95",
+          "z": 1.93
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 333.62591552734375,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 9.1,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 267.0984191894531,
+        "productcatalogservice": 0.15249450504779816,
+        "currencyservice": 0.2618879973888397,
+        "cartservice": 3.495924949645996,
+        "recommendationservice": 83.02759552001953,
+        "checkoutservice": 21.84796905517578,
+        "shippingservice": 1.434874415397644,
+        "paymentservice": 0.3596031963825226,
+        "emailservice": 0.4385657012462616,
+        "adservice": 2.033975124359131
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.005597898998530582
+    },
+    {
+      "window_start": 1797493220,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.00010761347220977768,
+      "risk_ratio": 0.0189524446560812,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.9100000262260437,
+        "productcatalogservice": 0.7900000214576721,
+        "currencyservice": 1.2699999809265137,
+        "cartservice": 0.0,
+        "recommendationservice": 1.7200000286102295,
+        "checkoutservice": 0.8199999928474426,
+        "shippingservice": 1.309999942779541,
+        "paymentservice": 9.029999732971191,
+        "emailservice": 0.7200000286102295,
+        "adservice": 0.8500000238418579
+      },
+      "suspects": [
+        {
+          "service": "paymentservice",
+          "score": 9.03,
+          "signal": "in_p95"
+        },
+        {
+          "service": "recommendationservice",
+          "score": 1.72,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "shippingservice",
+          "score": 1.31,
+          "signal": "in_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "paymentservice",
+          "signal": "in_p95",
+          "z": 9.03
+        },
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 1.72
+        },
+        {
+          "service": "shippingservice",
+          "signal": "in_p95",
+          "z": 1.31
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 312.0317687988281,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 8.5,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 222.97119140625,
+        "productcatalogservice": 0.1602039933204651,
+        "currencyservice": 0.3059839904308319,
+        "cartservice": 2.439615249633789,
+        "recommendationservice": 14.505017280578613,
+        "checkoutservice": 86.37346649169922,
+        "shippingservice": 39.93898010253906,
+        "paymentservice": 0.4197503924369812,
+        "emailservice": 0.36174559593200684,
+        "adservice": 1.6155455112457275
+      },
+      "mitigation": {
+        "service": "paymentservice",
+        "symptom": "latency rising",
+        "suggestion": "Check paymentservice CPU/network; consider scaling out paymentservice (kubectl scale deploy/paymentservice --replicas=2)."
+      },
+      "inference_seconds": 0.005544358999031829
+    },
+    {
+      "window_start": 1797493230,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.00016838731244206429,
+      "risk_ratio": 0.02965568487208902,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.5600000023841858,
+        "productcatalogservice": 0.7900000214576721,
+        "currencyservice": 0.9599999785423279,
+        "cartservice": 0.0,
+        "recommendationservice": 0.5099999904632568,
+        "checkoutservice": 0.2199999988079071,
+        "shippingservice": 0.8100000023841858,
+        "paymentservice": 2.2300000190734863,
+        "emailservice": 1.100000023841858,
+        "adservice": 7.510000228881836
+      },
+      "suspects": [
+        {
+          "service": "adservice",
+          "score": 7.51,
+          "signal": "in_p95"
+        },
+        {
+          "service": "paymentservice",
+          "score": 2.23,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "emailservice",
+          "score": 1.1,
+          "signal": "in_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "adservice",
+          "signal": "in_p95",
+          "z": 7.51
+        },
+        {
+          "service": "paymentservice",
+          "signal": "srv_p95",
+          "z": 2.23
+        },
+        {
+          "service": "paymentservice",
+          "signal": "in_p95",
+          "z": 1.78
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 230.4210662841797,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 9.4,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 178.85093688964844,
+        "productcatalogservice": 0.16638945043087006,
+        "currencyservice": 0.2710016071796417,
+        "cartservice": 2.569977283477783,
+        "recommendationservice": 5.080660343170166,
+        "checkoutservice": 22.177207946777344,
+        "shippingservice": 13.704930305480957,
+        "paymentservice": 0.5791231989860535,
+        "emailservice": 0.36325374245643616,
+        "adservice": 1.5183318853378296
+      },
+      "mitigation": {
+        "service": "adservice",
+        "symptom": "latency rising",
+        "suggestion": "Check adservice CPU/network; consider scaling out adservice (kubectl scale deploy/adservice --replicas=2)."
+      },
+      "inference_seconds": 0.0084437949990388
+    },
+    {
+      "window_start": 1797493240,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.0001753201213432476,
+      "risk_ratio": 0.03087666282506065,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 1.0099999904632568,
+        "productcatalogservice": 2.009999990463257,
+        "currencyservice": 0.0,
+        "cartservice": 0.0,
+        "recommendationservice": 4.650000095367432,
+        "checkoutservice": 0.17000000178813934,
+        "shippingservice": 0.5600000023841858,
+        "paymentservice": 1.7699999809265137,
+        "emailservice": 0.8299999833106995,
+        "adservice": 0.9599999785423279
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 4.65,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 2.01,
+          "signal": "in_p95"
+        },
+        {
+          "service": "paymentservice",
+          "score": 1.77,
+          "signal": "in_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 4.65
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "in_p95",
+          "z": 2.01
+        },
+        {
+          "service": "paymentservice",
+          "signal": "in_p95",
+          "z": 1.77
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 377.10107421875,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 7.3,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 236.45697021484375,
+        "productcatalogservice": 0.17208510637283325,
+        "currencyservice": 0.261516809463501,
+        "cartservice": 2.864114284515381,
+        "recommendationservice": 100.09365844726562,
+        "checkoutservice": 31.280717849731445,
+        "shippingservice": 7.783777713775635,
+        "paymentservice": 0.29043200612068176,
+        "emailservice": 0.32702386379241943,
+        "adservice": 1.4627447128295898
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.0030234930018195882
+    },
+    {
+      "window_start": 1797493250,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.00029068056028336287,
+      "risk_ratio": 0.05119347158160515,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.4000000059604645,
+        "productcatalogservice": 0.9200000166893005,
+        "currencyservice": 0.6200000047683716,
+        "cartservice": 0.0,
+        "recommendationservice": 0.07000000029802322,
+        "checkoutservice": 0.0,
+        "shippingservice": 0.0,
+        "paymentservice": 1.4600000381469727,
+        "emailservice": 0.0,
+        "adservice": 0.49000000953674316
+      },
+      "suspects": [
+        {
+          "service": "frontend",
+          "score": 0.4,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "paymentservice",
+          "score": 1.46,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 0.92,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "paymentservice",
+          "signal": "srv_p95",
+          "z": 1.46
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "srv_p95",
+          "z": 0.92
+        },
+        {
+          "service": "currencyservice",
+          "signal": "srv_p95",
+          "z": 0.62
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 186.73619079589844,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 6.7,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 162.8426971435547,
+        "productcatalogservice": 0.1687811017036438,
+        "currencyservice": 0.28385278582572937,
+        "cartservice": 2.7156147956848145,
+        "recommendationservice": 4.381481647491455,
+        "checkoutservice": 21.652099609375,
+        "shippingservice": 1.1774523258209229,
+        "paymentservice": 0.4766975939273834,
+        "emailservice": 0.2655094563961029,
+        "adservice": 1.516083002090454
+      },
+      "mitigation": {
+        "service": "frontend",
+        "symptom": "latency rising",
+        "suggestion": "Check frontend CPU/network; consider scaling out frontend (kubectl scale deploy/frontend --replicas=2)."
+      },
+      "inference_seconds": 0.004105672000150662
+    },
+    {
+      "window_start": 1797493260,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.0003244809922762215,
+      "risk_ratio": 0.0571462654422802,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.0,
+        "productcatalogservice": 1.0399999618530273,
+        "currencyservice": 1.0299999713897705,
+        "cartservice": 0.0,
+        "recommendationservice": 0.019999999552965164,
+        "checkoutservice": 0.0,
+        "shippingservice": 0.3799999952316284,
+        "paymentservice": 1.149999976158142,
+        "emailservice": 0.7699999809265137,
+        "adservice": 10.0
+      },
+      "suspects": [
+        {
+          "service": "adservice",
+          "score": 10.0,
+          "signal": "in_p95"
+        },
+        {
+          "service": "paymentservice",
+          "score": 1.15,
+          "signal": "in_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 1.04,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "adservice",
+          "signal": "in_p95",
+          "z": 10.0
+        },
+        {
+          "service": "paymentservice",
+          "signal": "in_p95",
+          "z": 1.15
+        },
+        {
+          "service": "adservice",
+          "signal": "srv_p95",
+          "z": 1.09
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 149.1527862548828,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 9.0,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 107.03144073486328,
+        "productcatalogservice": 0.17101365327835083,
+        "currencyservice": 0.2879999876022339,
+        "cartservice": 2.74737811088562,
+        "recommendationservice": 4.229368209838867,
+        "checkoutservice": 22.361377716064453,
+        "shippingservice": 5.12237024307251,
+        "paymentservice": 0.32556799054145813,
+        "emailservice": 0.3679232597351074,
+        "adservice": 1.6858514547348022
+      },
+      "mitigation": {
+        "service": "adservice",
+        "symptom": "latency rising",
+        "suggestion": "Check adservice CPU/network; consider scaling out adservice (kubectl scale deploy/adservice --replicas=2)."
+      },
+      "inference_seconds": 0.0034610759976203553
+    },
+    {
+      "window_start": 1797493270,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.0003119863977190107,
+      "risk_ratio": 0.05494576854367539,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.0,
+        "productcatalogservice": 0.8299999833106995,
+        "currencyservice": 0.6200000047683716,
+        "cartservice": 0.0,
+        "recommendationservice": 0.0,
+        "checkoutservice": 0.0,
+        "shippingservice": 1.399999976158142,
+        "paymentservice": 0.7099999785423279,
+        "emailservice": 0.25999999046325684,
+        "adservice": 0.09000000357627869
+      },
+      "suspects": [
+        {
+          "service": "frontend",
+          "score": 0.0,
+          "signal": "in_p95"
+        },
+        {
+          "service": "shippingservice",
+          "score": 1.4,
+          "signal": "in_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 0.83,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "shippingservice",
+          "signal": "in_p95",
+          "z": 1.4
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "srv_p95",
+          "z": 0.83
+        },
+        {
+          "service": "paymentservice",
+          "signal": "in_p95",
+          "z": 0.71
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 196.38623046875,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 7.3,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 120.81755065917969,
+        "productcatalogservice": 0.16715869307518005,
+        "currencyservice": 0.28367361426353455,
+        "cartservice": 2.899322271347046,
+        "recommendationservice": 3.7845213413238525,
+        "checkoutservice": 16.899356842041016,
+        "shippingservice": 47.67922592163086,
+        "paymentservice": 0.3333120048046112,
+        "emailservice": 0.30793800950050354,
+        "adservice": 1.4080698490142822
+      },
+      "mitigation": {
+        "service": "frontend",
+        "symptom": "latency rising",
+        "suggestion": "Check frontend CPU/network; consider scaling out frontend (kubectl scale deploy/frontend --replicas=2)."
+      },
+      "inference_seconds": 0.003756030997465132
+    },
+    {
+      "window_start": 1797493280,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.00016993963799905032,
+      "risk_ratio": 0.029929074101177802,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.5299999713897705,
+        "productcatalogservice": 1.4199999570846558,
+        "currencyservice": 1.100000023841858,
+        "cartservice": 0.5,
+        "recommendationservice": 1.600000023841858,
+        "checkoutservice": 0.0,
+        "shippingservice": 0.8600000143051147,
+        "paymentservice": 0.0,
+        "emailservice": 0.23999999463558197,
+        "adservice": 7.329999923706055
+      },
+      "suspects": [
+        {
+          "service": "adservice",
+          "score": 7.33,
+          "signal": "in_p95"
+        },
+        {
+          "service": "recommendationservice",
+          "score": 1.6,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 1.42,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "adservice",
+          "signal": "in_p95",
+          "z": 7.33
+        },
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 1.6
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "srv_p95",
+          "z": 1.42
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 347.1930847167969,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 7.6,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 175.9180145263672,
+        "productcatalogservice": 0.17816995084285736,
+        "currencyservice": 0.300083190202713,
+        "cartservice": 3.667794942855835,
+        "recommendationservice": 13.39467716217041,
+        "checkoutservice": 20.27084732055664,
+        "shippingservice": 15.330297470092773,
+        "paymentservice": 0.2962687909603119,
+        "emailservice": 0.30536556243896484,
+        "adservice": 1.348181128501892
+      },
+      "mitigation": {
+        "service": "adservice",
+        "symptom": "latency rising",
+        "suggestion": "Check adservice CPU/network; consider scaling out adservice (kubectl scale deploy/adservice --replicas=2)."
+      },
+      "inference_seconds": 0.004533994997473201
+    },
+    {
+      "window_start": 1797493290,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.000903284118976444,
+      "risk_ratio": 0.15908270518626252,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.3400000035762787,
+        "productcatalogservice": 1.9700000286102295,
+        "currencyservice": 0.0,
+        "cartservice": 0.0,
+        "recommendationservice": 1.5399999618530273,
+        "checkoutservice": 0.8199999928474426,
+        "shippingservice": 0.0,
+        "paymentservice": 0.0,
+        "emailservice": 1.3799999952316284,
+        "adservice": 0.029999999329447746
+      },
+      "suspects": [
+        {
+          "service": "frontend",
+          "score": 0.34,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 1.97,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "recommendationservice",
+          "score": 1.54,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "productcatalogservice",
+          "signal": "srv_p95",
+          "z": 1.97
+        },
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 1.54
+        },
+        {
+          "service": "emailservice",
+          "signal": "in_p95",
+          "z": 1.38
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 199.9744873046875,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 5.5,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 156.11099243164062,
+        "productcatalogservice": 0.18838495016098022,
+        "currencyservice": 0.25484800338745117,
+        "cartservice": 2.6943562030792236,
+        "recommendationservice": 12.850133895874023,
+        "checkoutservice": 86.91234588623047,
+        "shippingservice": 1.118371844291687,
+        "paymentservice": 0.28469759225845337,
+        "emailservice": 0.34816285967826843,
+        "adservice": 1.3924877643585205
+      },
+      "mitigation": {
+        "service": "frontend",
+        "symptom": "latency rising",
+        "suggestion": "Check frontend CPU/network; consider scaling out frontend (kubectl scale deploy/frontend --replicas=2)."
+      },
+      "inference_seconds": 0.06622626600074
+    },
+    {
+      "window_start": 1797493300,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.0009107253281399608,
+      "risk_ratio": 0.16039322051440805,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.3499999940395355,
+        "productcatalogservice": 2.2799999713897705,
+        "currencyservice": 0.4099999964237213,
+        "cartservice": 6.619999885559082,
+        "recommendationservice": 1.600000023841858,
+        "checkoutservice": 0.949999988079071,
+        "shippingservice": 0.0,
+        "paymentservice": 0.10999999940395355,
+        "emailservice": 0.3199999928474426,
+        "adservice": 7.849999904632568
+      },
+      "suspects": [
+        {
+          "service": "adservice",
+          "score": 7.85,
+          "signal": "in_p95"
+        },
+        {
+          "service": "cartservice",
+          "score": 6.62,
+          "signal": "in_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 2.28,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "adservice",
+          "signal": "in_p95",
+          "z": 7.85
+        },
+        {
+          "service": "cartservice",
+          "signal": "in_p95",
+          "z": 6.62
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "srv_p95",
+          "z": 2.28
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 195.08523559570312,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 6.8,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 157.6785888671875,
+        "productcatalogservice": 0.19427180290222168,
+        "currencyservice": 0.27673599123954773,
+        "cartservice": 28.787221908569336,
+        "recommendationservice": 13.38999080657959,
+        "checkoutservice": 106.79695129394531,
+        "shippingservice": 1.5669502019882202,
+        "paymentservice": 0.31436800956726074,
+        "emailservice": 0.25079500675201416,
+        "adservice": 1.3311890363693237
+      },
+      "mitigation": {
+        "service": "adservice",
+        "symptom": "latency rising",
+        "suggestion": "Check adservice CPU/network; consider scaling out adservice (kubectl scale deploy/adservice --replicas=2)."
+      },
+      "inference_seconds": 0.005841897000209428
+    },
+    {
+      "window_start": 1797493310,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.0005792845040559769,
+      "risk_ratio": 0.10202121795535574,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.8600000143051147,
+        "productcatalogservice": 2.299999952316284,
+        "currencyservice": 0.8799999952316284,
+        "cartservice": 0.5699999928474426,
+        "recommendationservice": 1.5399999618530273,
+        "checkoutservice": 0.6200000047683716,
+        "shippingservice": 0.0,
+        "paymentservice": 1.350000023841858,
+        "emailservice": 0.6200000047683716,
+        "adservice": 0.3499999940395355
+      },
+      "suspects": [
+        {
+          "service": "frontend",
+          "score": 0.86,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 2.3,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "recommendationservice",
+          "score": 1.54,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "productcatalogservice",
+          "signal": "srv_p95",
+          "z": 2.3
+        },
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 1.54
+        },
+        {
+          "service": "paymentservice",
+          "signal": "in_p95",
+          "z": 1.35
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 302.9776306152344,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 6.9,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 215.71188354492188,
+        "productcatalogservice": 0.19461014866828918,
+        "currencyservice": 0.2925567924976349,
+        "cartservice": 3.765658140182495,
+        "recommendationservice": 12.837095260620117,
+        "checkoutservice": 63.72305679321289,
+        "shippingservice": 1.2448445558547974,
+        "paymentservice": 0.28436478972435,
+        "emailservice": 0.34944775700569153,
+        "adservice": 1.4359029531478882
+      },
+      "mitigation": {
+        "service": "frontend",
+        "symptom": "latency rising",
+        "suggestion": "Check frontend CPU/network; consider scaling out frontend (kubectl scale deploy/frontend --replicas=2)."
+      },
+      "inference_seconds": 0.009390909999638097
+    },
+    {
+      "window_start": 1797493320,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.0007584300474263728,
+      "risk_ratio": 0.13357159846433567,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.6600000262260437,
+        "productcatalogservice": 2.049999952316284,
+        "currencyservice": 0.25999999046325684,
+        "cartservice": 0.7599999904632568,
+        "recommendationservice": 4.380000114440918,
+        "checkoutservice": 0.3100000023841858,
+        "shippingservice": 0.0,
+        "paymentservice": 0.0,
+        "emailservice": 0.7599999904632568,
+        "adservice": 0.0
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 4.38,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 2.05,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "cartservice",
+          "score": 0.76,
+          "signal": "in_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 4.38
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "srv_p95",
+          "z": 2.05
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "in_p95",
+          "z": 1.93
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 259.10369873046875,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 8.7,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 191.3665008544922,
+        "productcatalogservice": 0.18985219299793243,
+        "currencyservice": 0.2715007960796356,
+        "cartservice": 4.051873683929443,
+        "recommendationservice": 83.98140716552734,
+        "checkoutservice": 38.7540397644043,
+        "shippingservice": 1.2763707637786865,
+        "paymentservice": 0.29992958903312683,
+        "emailservice": 0.34603819251060486,
+        "adservice": 1.380182147026062
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.003358055997523479
+    },
+    {
+      "window_start": 1797493330,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.0013844076311215758,
+      "risk_ratio": 0.24381621066125383,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.8399999737739563,
+        "productcatalogservice": 1.7699999809265137,
+        "currencyservice": 1.159999966621399,
+        "cartservice": 0.0,
+        "recommendationservice": 2.0299999713897705,
+        "checkoutservice": 0.0,
+        "shippingservice": 0.0,
+        "paymentservice": 0.0,
+        "emailservice": 0.0,
+        "adservice": 1.8899999856948853
+      },
+      "suspects": [
+        {
+          "service": "frontend",
+          "score": 0.84,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "recommendationservice",
+          "score": 2.03,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "adservice",
+          "score": 1.89,
+          "signal": "in_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 2.03
+        },
+        {
+          "service": "adservice",
+          "signal": "in_p95",
+          "z": 1.89
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "srv_p95",
+          "z": 1.77
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 245.7980194091797,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 7.5,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 213.21902465820312,
+        "productcatalogservice": 0.18472610414028168,
+        "currencyservice": 0.3022080063819885,
+        "cartservice": 2.86261248588562,
+        "recommendationservice": 17.912845611572266,
+        "checkoutservice": 19.669740676879883,
+        "shippingservice": 1.358115792274475,
+        "paymentservice": 0.2462719976902008,
+        "emailservice": 0.23060700297355652,
+        "adservice": 1.6580374240875244
+      },
+      "mitigation": {
+        "service": "frontend",
+        "symptom": "latency rising",
+        "suggestion": "Check frontend CPU/network; consider scaling out frontend (kubectl scale deploy/frontend --replicas=2)."
+      },
+      "inference_seconds": 0.0067133169977751095
+    },
+    {
+      "window_start": 1797493340,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.001842073630541563,
+      "risk_ratio": 0.3244184749211491,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.75,
+        "productcatalogservice": 2.2899999618530273,
+        "currencyservice": 1.0800000429153442,
+        "cartservice": 0.0,
+        "recommendationservice": 2.059999942779541,
+        "checkoutservice": 1.1399999856948853,
+        "shippingservice": 0.009999999776482582,
+        "paymentservice": 0.4699999988079071,
+        "emailservice": 6.389999866485596,
+        "adservice": 0.0
+      },
+      "suspects": [
+        {
+          "service": "emailservice",
+          "score": 6.39,
+          "signal": "in_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 2.29,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "recommendationservice",
+          "score": 2.06,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "emailservice",
+          "signal": "in_p95",
+          "z": 6.39
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "srv_p95",
+          "z": 2.29
+        },
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 2.06
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 252.4781494140625,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 8.3,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 201.25820922851562,
+        "productcatalogservice": 0.19437070190906525,
+        "currencyservice": 0.27228158712387085,
+        "cartservice": 2.790407180786133,
+        "recommendationservice": 18.314083099365234,
+        "checkoutservice": 142.46324157714844,
+        "shippingservice": 1.8336325883865356,
+        "paymentservice": 0.3564800024032593,
+        "emailservice": 0.3500092625617981,
+        "adservice": 1.3240416049957275
+      },
+      "mitigation": {
+        "service": "emailservice",
+        "symptom": "latency rising",
+        "suggestion": "Check emailservice CPU/network; consider scaling out emailservice (kubectl scale deploy/emailservice --replicas=2)."
+      },
+      "inference_seconds": 0.007867726002587005
+    },
+    {
+      "window_start": 1797493350,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.002531193196773529,
+      "risk_ratio": 0.445783394872569,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.800000011920929,
+        "productcatalogservice": 1.9900000095367432,
+        "currencyservice": 0.0,
+        "cartservice": 0.0,
+        "recommendationservice": 4.21999979019165,
+        "checkoutservice": 0.6700000166893005,
+        "shippingservice": 0.15000000596046448,
+        "paymentservice": 0.0,
+        "emailservice": 0.23999999463558197,
+        "adservice": 0.3799999952316284
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 4.22,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 1.99,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "checkoutservice",
+          "score": 0.67,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 4.22
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "srv_p95",
+          "z": 1.99
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "in_p95",
+          "z": 1.13
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 359.24835205078125,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 7.4,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 208.37054443359375,
+        "productcatalogservice": 0.1888207495212555,
+        "currencyservice": 0.262963205575943,
+        "cartservice": 2.550729274749756,
+        "recommendationservice": 75.838134765625,
+        "checkoutservice": 68.21076965332031,
+        "shippingservice": 2.803532838821411,
+        "paymentservice": 0.26342400908470154,
+        "emailservice": 0.305418998003006,
+        "adservice": 1.4559639692306519
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.004548235003312584
+    },
+    {
+      "window_start": 1797493360,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.0020343619398772717,
+      "risk_ratio": 0.3582835056265269,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 1.1399999856948853,
+        "productcatalogservice": 1.7100000381469727,
+        "currencyservice": 0.11999999731779099,
+        "cartservice": 0.0,
+        "recommendationservice": 2.7100000381469727,
+        "checkoutservice": 0.10000000149011612,
+        "shippingservice": 0.0,
+        "paymentservice": 0.1899999976158142,
+        "emailservice": 1.1299999952316284,
+        "adservice": 0.3799999952316284
+      },
+      "suspects": [
+        {
+          "service": "frontend",
+          "score": 1.14,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "recommendationservice",
+          "score": 2.71,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 1.71,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 2.71
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "srv_p95",
+          "z": 1.71
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "in_p95",
+          "z": 1.41
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 296.3817138671875,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 8.0,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 257.0146179199219,
+        "productcatalogservice": 0.18347999453544617,
+        "currencyservice": 0.2667776048183441,
+        "cartservice": 2.6603634357452393,
+        "recommendationservice": 28.17922019958496,
+        "checkoutservice": 27.616100311279297,
+        "shippingservice": 1.1810059547424316,
+        "paymentservice": 0.3048959970474243,
+        "emailservice": 0.41266998648643494,
+        "adservice": 1.4560514688491821
+      },
+      "mitigation": {
+        "service": "frontend",
+        "symptom": "latency rising",
+        "suggestion": "Check frontend CPU/network; consider scaling out frontend (kubectl scale deploy/frontend --replicas=2)."
+      },
+      "inference_seconds": 0.0030798169973422773
+    },
+    {
+      "window_start": 1797493370,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.00480665871873498,
+      "risk_ratio": 0.8465290774180388,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 1.100000023841858,
+        "productcatalogservice": 3.990000009536743,
+        "currencyservice": 0.38999998569488525,
+        "cartservice": 0.0,
+        "recommendationservice": 2.7200000286102295,
+        "checkoutservice": 0.6200000047683716,
+        "shippingservice": 0.0,
+        "paymentservice": 0.0,
+        "emailservice": 0.3700000047683716,
+        "adservice": 0.20000000298023224
+      },
+      "suspects": [
+        {
+          "service": "productcatalogservice",
+          "score": 3.99,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "recommendationservice",
+          "score": 2.72,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "checkoutservice",
+          "score": 0.62,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "productcatalogservice",
+          "signal": "srv_p95",
+          "z": 3.99
+        },
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 2.72
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "in_p95",
+          "z": 1.51
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 297.9427795410156,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 6.9,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 250.7499237060547,
+        "productcatalogservice": 0.2269172966480255,
+        "currencyservice": 0.27584001421928406,
+        "cartservice": 2.7691190242767334,
+        "recommendationservice": 28.36562728881836,
+        "checkoutservice": 63.35089111328125,
+        "shippingservice": 1.1291075944900513,
+        "paymentservice": 0.29209598898887634,
+        "emailservice": 0.3198550045490265,
+        "adservice": 1.4369779825210571
+      },
+      "mitigation": {
+        "service": "productcatalogservice",
+        "symptom": "latency rising",
+        "suggestion": "Check productcatalogservice CPU/network; consider scaling out productcatalogservice (kubectl scale deploy/productcatalogservice --replicas=2)."
+      },
+      "inference_seconds": 0.004227114997775061
+    },
+    {
+      "window_start": 1797493380,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.002718463307246566,
+      "risk_ratio": 0.47876464091544096,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 1.3700000047683716,
+        "productcatalogservice": 1.75,
+        "currencyservice": 0.28999999165534973,
+        "cartservice": 0.0,
+        "recommendationservice": 3.130000114440918,
+        "checkoutservice": 0.800000011920929,
+        "shippingservice": 0.0,
+        "paymentservice": 0.7300000190734863,
+        "emailservice": 0.25999999046325684,
+        "adservice": 0.25999999046325684
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 3.13,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 1.75,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "checkoutservice",
+          "score": 0.8,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 3.13
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "srv_p95",
+          "z": 1.75
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "in_p95",
+          "z": 1.51
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 325.34954833984375,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 8.9,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 296.42254638671875,
+        "productcatalogservice": 0.1843309998512268,
+        "currencyservice": 0.2724863886833191,
+        "cartservice": 2.917181968688965,
+        "recommendationservice": 37.35561752319336,
+        "checkoutservice": 84.28791046142578,
+        "shippingservice": 1.5866377353668213,
+        "paymentservice": 0.3866879940032959,
+        "emailservice": 0.2778635621070862,
+        "adservice": 1.4542795419692993
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.005262750000838423
+    },
+    {
+      "window_start": 1797493390,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.007398628629744053,
+      "risk_ratio": 1.3030162186643166,
+      "alert": true,
+      "threshold": 0.005678078694467954,
+      "incident_id": "inc-1797493390",
+      "estimated_seconds_to_failure": 82.19448566436768,
+      "service_risk": {
+        "frontend": 1.7200000286102295,
+        "productcatalogservice": 2.619999885559082,
+        "currencyservice": 1.4700000286102295,
+        "cartservice": 0.8799999952316284,
+        "recommendationservice": 3.2300000190734863,
+        "checkoutservice": 1.1399999856948853,
+        "shippingservice": 0.0,
+        "paymentservice": 0.47999998927116394,
+        "emailservice": 0.6399999856948853,
+        "adservice": 0.7400000095367432
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 3.23,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 2.62,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "currencyservice",
+          "score": 1.47,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 3.23
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "srv_p95",
+          "z": 2.62
+        },
+        {
+          "service": "frontend",
+          "signal": "srv_p95",
+          "z": 1.72
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 472.5863342285156,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 8.2,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 367.1448974609375,
+        "productcatalogservice": 0.20073585212230682,
+        "currencyservice": 0.3127039968967438,
+        "cartservice": 4.225014686584473,
+        "recommendationservice": 39.72247314453125,
+        "checkoutservice": 143.61572265625,
+        "shippingservice": 1.2284090518951416,
+        "paymentservice": 0.3567616045475006,
+        "emailservice": 0.31832438707351685,
+        "adservice": 1.5852339267730713
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.0045879919998697005
+    },
+    {
+      "window_start": 1797493400,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.019154399633407593,
+      "risk_ratio": 3.3733945343289036,
+      "alert": true,
+      "threshold": 0.005678078694467954,
+      "incident_id": "inc-1797493390",
+      "estimated_seconds_to_failure": 65.98435163497925,
+      "service_risk": {
+        "frontend": 1.7899999618530273,
+        "productcatalogservice": 1.840000033378601,
+        "currencyservice": 0.0,
+        "cartservice": 0.0,
+        "recommendationservice": 4.5,
+        "checkoutservice": 0.2800000011920929,
+        "shippingservice": 0.0,
+        "paymentservice": 0.5199999809265137,
+        "emailservice": 0.0,
+        "adservice": 0.5400000214576721
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 4.5,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 1.84,
+          "signal": "in_p95"
+        },
+        {
+          "service": "adservice",
+          "score": 0.54,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 4.5
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "in_p95",
+          "z": 1.84
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "srv_p95",
+          "z": 1.82
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 466.4012451171875,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 7.0,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 384.8641662597656,
+        "productcatalogservice": 0.1855420023202896,
+        "currencyservice": 0.258406400680542,
+        "cartservice": 2.5550966262817383,
+        "recommendationservice": 90.97429656982422,
+        "checkoutservice": 36.76401138305664,
+        "shippingservice": 1.2607133388519287,
+        "paymentservice": 0.3622399866580963,
+        "emailservice": 0.1853169947862625,
+        "adservice": 1.530154824256897
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.005953998999757459
+    },
+    {
+      "window_start": 1797493410,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.023480543866753578,
+      "risk_ratio": 4.135297365573717,
+      "alert": true,
+      "threshold": 0.005678078694467954,
+      "incident_id": "inc-1797493390",
+      "estimated_seconds_to_failure": 63.84321212768555,
+      "service_risk": {
+        "frontend": 2.5799999237060547,
+        "productcatalogservice": 2.109999895095825,
+        "currencyservice": 0.3400000035762787,
+        "cartservice": 0.0,
+        "recommendationservice": 3.930000066757202,
+        "checkoutservice": 1.7699999809265137,
+        "shippingservice": 0.0,
+        "paymentservice": 0.4300000071525574,
+        "emailservice": 1.1399999856948853,
+        "adservice": 0.4399999976158142
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 3.93,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 2.11,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "checkoutservice",
+          "score": 1.77,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 3.93
+        },
+        {
+          "service": "frontend",
+          "signal": "srv_p95",
+          "z": 2.58
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "srv_p95",
+          "z": 2.11
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 758.8277587890625,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 7.5,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 624.3325805664062,
+        "productcatalogservice": 0.19094720482826233,
+        "currencyservice": 0.2743423879146576,
+        "cartservice": 2.5170695781707764,
+        "recommendationservice": 62.7691650390625,
+        "checkoutservice": 378.8984680175781,
+        "shippingservice": 1.333053708076477,
+        "paymentservice": 0.35164159536361694,
+        "emailservice": 0.41387489438056946,
+        "adservice": 1.500943660736084
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.003725316000782186
+    },
+    {
+      "window_start": 1797493420,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.9997376799583435,
+      "risk_ratio": 176.06971191370934,
+      "alert": true,
+      "threshold": 0.005678078694467954,
+      "incident_id": "inc-1797493390",
+      "estimated_seconds_to_failure": 30.76634645462036,
+      "service_risk": {
+        "frontend": 2.5199999809265137,
+        "productcatalogservice": 2.0199999809265137,
+        "currencyservice": 2.509999990463257,
+        "cartservice": 0.0,
+        "recommendationservice": 4.570000171661377,
+        "checkoutservice": 1.7100000381469727,
+        "shippingservice": 0.0,
+        "paymentservice": 0.9800000190734863,
+        "emailservice": 1.159999966621399,
+        "adservice": 0.30000001192092896
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 4.57,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "currencyservice",
+          "score": 2.51,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 2.02,
+          "signal": "in_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 4.57
+        },
+        {
+          "service": "frontend",
+          "signal": "srv_p95",
+          "z": 2.52
+        },
+        {
+          "service": "currencyservice",
+          "signal": "srv_p95",
+          "z": 2.51
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 649.5747680664062,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 9.2,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 601.899169921875,
+        "productcatalogservice": 0.18536345660686493,
+        "currencyservice": 0.3493120074272156,
+        "cartservice": 2.7157070636749268,
+        "recommendationservice": 95.45765686035156,
+        "checkoutservice": 343.9259033203125,
+        "shippingservice": 1.1756731271743774,
+        "paymentservice": 0.3490816056728363,
+        "emailservice": 0.4162217974662781,
+        "adservice": 1.464106559753418
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.0035080710003967397
+    },
+    {
+      "window_start": 1797493430,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.9992641806602478,
+      "risk_ratio": 175.98632115363463,
+      "alert": true,
+      "threshold": 0.005678078694467954,
+      "incident_id": "inc-1797493390",
+      "estimated_seconds_to_failure": 28.919538259506226,
+      "service_risk": {
+        "frontend": 2.190000057220459,
+        "productcatalogservice": 1.9900000095367432,
+        "currencyservice": 0.0,
+        "cartservice": 0.0,
+        "recommendationservice": 3.5199999809265137,
+        "checkoutservice": 0.550000011920929,
+        "shippingservice": 0.0,
+        "paymentservice": 1.4600000381469727,
+        "emailservice": 0.0,
+        "adservice": 1.7999999523162842
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 3.52,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 1.99,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "adservice",
+          "score": 1.8,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 3.52
+        },
+        {
+          "service": "frontend",
+          "signal": "srv_p95",
+          "z": 2.19
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "srv_p95",
+          "z": 1.99
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 581.784423828125,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 6.5,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 490.0514831542969,
+        "productcatalogservice": 0.18884949386119843,
+        "currencyservice": 0.25029119849205017,
+        "cartservice": 2.6294281482696533,
+        "recommendationservice": 48.045623779296875,
+        "checkoutservice": 56.771812438964844,
+        "shippingservice": 1.4627227783203125,
+        "paymentservice": 0.4773760139942169,
+        "emailservice": 0.2747204899787903,
+        "adservice": 1.9008915424346924
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.004000869997980772
+    },
+    {
+      "window_start": 1797493440,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.9997860789299011,
+      "risk_ratio": 176.0782357426596,
+      "alert": true,
+      "threshold": 0.005678078694467954,
+      "incident_id": "inc-1797493390",
+      "estimated_seconds_to_failure": 29.395970106124878,
+      "service_risk": {
+        "frontend": 2.2799999713897705,
+        "productcatalogservice": 1.940000057220459,
+        "currencyservice": 0.9599999785423279,
+        "cartservice": 0.0,
+        "recommendationservice": 4.380000114440918,
+        "checkoutservice": 1.440000057220459,
+        "shippingservice": 0.05999999865889549,
+        "paymentservice": 2.0,
+        "emailservice": 0.5299999713897705,
+        "adservice": 0.10999999940395355
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 4.38,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "paymentservice",
+          "score": 2.0,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 1.94,
+          "signal": "in_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 4.38
+        },
+        {
+          "service": "frontend",
+          "signal": "srv_p95",
+          "z": 2.28
+        },
+        {
+          "service": "paymentservice",
+          "signal": "srv_p95",
+          "z": 2.0
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 613.5807495117188,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 6.9,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 519.6425170898438,
+        "productcatalogservice": 0.18599699437618256,
+        "currencyservice": 0.2951680123806,
+        "cartservice": 2.9226162433624268,
+        "recommendationservice": 84.12067413330078,
+        "checkoutservice": 228.9862060546875,
+        "shippingservice": 2.1531474590301514,
+        "paymentservice": 0.5478144288063049,
+        "emailservice": 0.33876049518585205,
+        "adservice": 1.4132252931594849
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.00324618399827159
+    },
+    {
+      "window_start": 1797493450,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.9999082088470459,
+      "risk_ratio": 176.09974476423474,
+      "alert": true,
+      "threshold": 0.005678078694467954,
+      "incident_id": "inc-1797493390",
+      "estimated_seconds_to_failure": 21.986639499664307,
+      "service_risk": {
+        "frontend": 3.390000104904175,
+        "productcatalogservice": 2.390000104904175,
+        "currencyservice": 0.029999999329447746,
+        "cartservice": 0.0,
+        "recommendationservice": 5.389999866485596,
+        "checkoutservice": 1.5499999523162842,
+        "shippingservice": 0.0,
+        "paymentservice": 0.38999998569488525,
+        "emailservice": 1.4800000190734863,
+        "adservice": 1.1699999570846558
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 5.39,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 2.39,
+          "signal": "in_p95"
+        },
+        {
+          "service": "checkoutservice",
+          "score": 1.55,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 5.39
+        },
+        {
+          "service": "frontend",
+          "signal": "srv_p95",
+          "z": 3.39
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "in_p95",
+          "z": 2.39
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 1079.9320068359375,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 8.7,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 1027.3746337890625,
+        "productcatalogservice": 0.19551925361156464,
+        "currencyservice": 0.26385921239852905,
+        "cartservice": 2.87793231010437,
+        "recommendationservice": 161.8804473876953,
+        "checkoutservice": 271.0991516113281,
+        "shippingservice": 1.2172280550003052,
+        "paymentservice": 0.31775999069213867,
+        "emailservice": 0.33581316471099854,
+        "adservice": 1.7066925764083862
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.003083597999648191
+    },
+    {
+      "window_start": 1797493460,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.9999539852142334,
+      "risk_ratio": 176.10780671082807,
+      "alert": true,
+      "threshold": 0.005678078694467954,
+      "incident_id": "inc-1797493390",
+      "estimated_seconds_to_failure": 22.945162653923035,
+      "service_risk": {
+        "frontend": 3.5999999046325684,
+        "productcatalogservice": 2.390000104904175,
+        "currencyservice": 0.0,
+        "cartservice": 0.0,
+        "recommendationservice": 5.440000057220459,
+        "checkoutservice": 2.1500000953674316,
+        "shippingservice": 0.0,
+        "paymentservice": 0.0,
+        "emailservice": 0.07999999821186066,
+        "adservice": 0.75
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 5.44,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 2.39,
+          "signal": "in_p95"
+        },
+        {
+          "service": "checkoutservice",
+          "score": 2.15,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 5.44
+        },
+        {
+          "service": "frontend",
+          "signal": "srv_p95",
+          "z": 3.6
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "in_p95",
+          "z": 2.39
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 1373.3807373046875,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 5.5,
+      "slo_breach_now": true,
+      "service_p95_ms": {
+        "frontend": 1169.1497802734375,
+        "productcatalogservice": 0.19434750080108643,
+        "currencyservice": 0.24417279660701752,
+        "cartservice": 2.4241347312927246,
+        "recommendationservice": 166.5865936279297,
+        "checkoutservice": 685.976806640625,
+        "shippingservice": 1.0511014461517334,
+        "paymentservice": 0.2520832121372223,
+        "emailservice": 0.2769846022129059,
+        "adservice": 1.5880346298217773
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.008189529999071965
+    },
+    {
+      "window_start": 1797493470,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.9999175071716309,
+      "risk_ratio": 176.1013823471365,
+      "alert": true,
+      "threshold": 0.005678078694467954,
+      "incident_id": "inc-1797493390",
+      "estimated_seconds_to_failure": 24.698424339294434,
+      "service_risk": {
+        "frontend": 3.440000057220459,
+        "productcatalogservice": 2.359999895095825,
+        "currencyservice": 0.0,
+        "cartservice": 0.0,
+        "recommendationservice": 5.159999847412109,
+        "checkoutservice": 1.5399999618530273,
+        "shippingservice": 0.0,
+        "paymentservice": 0.75,
+        "emailservice": 0.5400000214576721,
+        "adservice": 2.940000057220459
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 5.16,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "adservice",
+          "score": 2.94,
+          "signal": "in_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 2.36,
+          "signal": "in_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 5.16
+        },
+        {
+          "service": "frontend",
+          "signal": "srv_p95",
+          "z": 3.44
+        },
+        {
+          "service": "adservice",
+          "signal": "in_p95",
+          "z": 2.94
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 1183.8349609375,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 6.3,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 1059.2364501953125,
+        "productcatalogservice": 0.17785419523715973,
+        "currencyservice": 0.2579199969768524,
+        "cartservice": 2.4649670124053955,
+        "recommendationservice": 139.34780883789062,
+        "checkoutservice": 263.8739929199219,
+        "shippingservice": 1.1053067445755005,
+        "paymentservice": 0.389631986618042,
+        "emailservice": 0.3314419984817505,
+        "adservice": 1.4138755798339844
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.0038197929970920086
+    },
+    {
+      "window_start": 1797493480,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.9999425411224365,
+      "risk_ratio": 176.10579122417974,
+      "alert": true,
+      "threshold": 0.005678078694467954,
+      "incident_id": "inc-1797493390",
+      "estimated_seconds_to_failure": 22.91845142841339,
+      "service_risk": {
+        "frontend": 3.2799999713897705,
+        "productcatalogservice": 2.390000104904175,
+        "currencyservice": 0.6800000071525574,
+        "cartservice": 0.0,
+        "recommendationservice": 5.239999771118164,
+        "checkoutservice": 1.9199999570846558,
+        "shippingservice": 0.0,
+        "paymentservice": 1.8899999856948853,
+        "emailservice": 1.0099999904632568,
+        "adservice": 0.2800000011920929
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 5.24,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 2.39,
+          "signal": "in_p95"
+        },
+        {
+          "service": "checkoutservice",
+          "score": 1.92,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 5.24
+        },
+        {
+          "service": "frontend",
+          "signal": "srv_p95",
+          "z": 3.28
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "in_p95",
+          "z": 2.39
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 1146.04296875,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 7.0,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 965.0740356445312,
+        "productcatalogservice": 0.19433650374412537,
+        "currencyservice": 0.2858240008354187,
+        "cartservice": 2.698298931121826,
+        "recommendationservice": 146.9832763671875,
+        "checkoutservice": 483.2121887207031,
+        "shippingservice": 1.2850502729415894,
+        "paymentservice": 0.5335295796394348,
+        "emailservice": 0.3972984552383423,
+        "adservice": 1.4577157497406006
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.00286594999852241
+    },
+    {
+      "window_start": 1797493490,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.9999216794967651,
+      "risk_ratio": 176.10211715997704,
+      "alert": true,
+      "threshold": 0.005678078694467954,
+      "incident_id": "inc-1797493390",
+      "estimated_seconds_to_failure": 22.826027870178223,
+      "service_risk": {
+        "frontend": 4.179999828338623,
+        "productcatalogservice": 2.819999933242798,
+        "currencyservice": 0.6800000071525574,
+        "cartservice": 0.18000000715255737,
+        "recommendationservice": 6.460000038146973,
+        "checkoutservice": 2.109999895095825,
+        "shippingservice": 0.0,
+        "paymentservice": 0.0,
+        "emailservice": 1.2699999809265137,
+        "adservice": 1.2200000286102295
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 6.46,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 2.82,
+          "signal": "in_p95"
+        },
+        {
+          "service": "checkoutservice",
+          "score": 2.11,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 6.46
+        },
+        {
+          "service": "frontend",
+          "signal": "srv_p95",
+          "z": 4.18
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "in_p95",
+          "z": 2.82
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 2088.272216796875,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 6.7,
+      "slo_breach_now": true,
+      "service_p95_ms": {
+        "frontend": 1676.7501220703125,
+        "productcatalogservice": 0.17509424686431885,
+        "currencyservice": 0.28570881485939026,
+        "cartservice": 3.234814405441284,
+        "recommendationservice": 320.8013610839844,
+        "checkoutservice": 644.4759521484375,
+        "shippingservice": 1.5984574556350708,
+        "paymentservice": 0.281497597694397,
+        "emailservice": 0.42976516485214233,
+        "adservice": 1.7214206457138062
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.003646091001428431
+    },
+    {
+      "window_start": 1797493500,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.9977715015411377,
+      "risk_ratio": 175.7234366112692,
+      "alert": true,
+      "threshold": 0.005678078694467954,
+      "incident_id": "inc-1797493390",
+      "estimated_seconds_to_failure": 24.169578552246094,
+      "service_risk": {
+        "frontend": 4.340000152587891,
+        "productcatalogservice": 2.799999952316284,
+        "currencyservice": 0.009999999776482582,
+        "cartservice": 0.0,
+        "recommendationservice": 6.400000095367432,
+        "checkoutservice": 0.0,
+        "shippingservice": 0.0,
+        "paymentservice": 0.0,
+        "emailservice": 0.0,
+        "adservice": 0.3499999940395355
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 6.4,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 2.8,
+          "signal": "in_p95"
+        },
+        {
+          "service": "adservice",
+          "score": 0.35,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 6.4
+        },
+        {
+          "service": "frontend",
+          "signal": "srv_p95",
+          "z": 4.34
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "in_p95",
+          "z": 2.8
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 2119.691650390625,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 7.3,
+      "slo_breach_now": true,
+      "service_p95_ms": {
+        "frontend": 1850.38671875,
+        "productcatalogservice": 0.17701445519924164,
+        "currencyservice": 0.2632448077201843,
+        "cartservice": 2.779121160507202,
+        "recommendationservice": 310.2489013671875,
+        "checkoutservice": 0.0,
+        "shippingservice": 1.595157504081726,
+        "paymentservice": 0.0,
+        "emailservice": 0.0,
+        "adservice": 1.4773974418640137
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.009210477997839916
+    },
+    {
+      "window_start": 1797493510,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.9997050166130066,
+      "risk_ratio": 176.06395937890056,
+      "alert": true,
+      "threshold": 0.005678078694467954,
+      "incident_id": "inc-1797493390",
+      "estimated_seconds_to_failure": 20.622233748435974,
+      "service_risk": {
+        "frontend": 4.409999847412109,
+        "productcatalogservice": 2.809999942779541,
+        "currencyservice": 0.09000000357627869,
+        "cartservice": 0.0,
+        "recommendationservice": 6.440000057220459,
+        "checkoutservice": 1.9299999475479126,
+        "shippingservice": 0.0,
+        "paymentservice": 0.3799999952316284,
+        "emailservice": 0.25999999046325684,
+        "adservice": 0.0
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 6.44,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 2.81,
+          "signal": "in_p95"
+        },
+        {
+          "service": "checkoutservice",
+          "score": 1.93,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 6.44
+        },
+        {
+          "service": "frontend",
+          "signal": "srv_p95",
+          "z": 4.41
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "in_p95",
+          "z": 2.81
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 2228.810302734375,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 6.3,
+      "slo_breach_now": true,
+      "service_p95_ms": {
+        "frontend": 1934.338623046875,
+        "productcatalogservice": 0.16977199912071228,
+        "currencyservice": 0.2659839987754822,
+        "cartservice": 2.9996025562286377,
+        "recommendationservice": 317.2737121582031,
+        "checkoutservice": 487.17620849609375,
+        "shippingservice": 1.40463387966156,
+        "paymentservice": 0.31225600838661194,
+        "emailservice": 0.30048099160194397,
+        "adservice": 1.2660057544708252
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.004643352000130108
+    },
+    {
+      "window_start": 1797493520,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.9996242523193359,
+      "risk_ratio": 176.049735501773,
+      "alert": true,
+      "threshold": 0.005678078694467954,
+      "incident_id": "inc-1797493390",
+      "estimated_seconds_to_failure": 24.123297929763794,
+      "service_risk": {
+        "frontend": 4.639999866485596,
+        "productcatalogservice": 2.809999942779541,
+        "currencyservice": 0.0,
+        "cartservice": 0.0,
+        "recommendationservice": 6.400000095367432,
+        "checkoutservice": 2.259999990463257,
+        "shippingservice": 0.3400000035762787,
+        "paymentservice": 0.0,
+        "emailservice": 0.0,
+        "adservice": 2.8399999141693115
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 6.4,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "adservice",
+          "score": 2.84,
+          "signal": "in_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 2.81,
+          "signal": "in_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 6.4
+        },
+        {
+          "service": "frontend",
+          "signal": "srv_p95",
+          "z": 4.64
+        },
+        {
+          "service": "adservice",
+          "signal": "in_p95",
+          "z": 2.84
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 2279.99365234375,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 8.6,
+      "slo_breach_now": true,
+      "service_p95_ms": {
+        "frontend": 2228.0869140625,
+        "productcatalogservice": 0.1638375073671341,
+        "currencyservice": 0.2489600032567978,
+        "cartservice": 2.958638906478882,
+        "recommendationservice": 309.3419189453125,
+        "checkoutservice": 806.9178466796875,
+        "shippingservice": 4.607807636260986,
+        "paymentservice": 0.258406400680542,
+        "emailservice": 0.268110990524292,
+        "adservice": 1.4776315689086914
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.0036518580018309876
+    },
+    {
+      "window_start": 1797493530,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.9980922341346741,
+      "risk_ratio": 175.77992272405393,
+      "alert": true,
+      "threshold": 0.005678078694467954,
+      "incident_id": "inc-1797493390",
+      "estimated_seconds_to_failure": 23.58028471469879,
+      "service_risk": {
+        "frontend": 5.230000019073486,
+        "productcatalogservice": 3.259999990463257,
+        "currencyservice": 1.0800000429153442,
+        "cartservice": 0.0,
+        "recommendationservice": 7.5,
+        "checkoutservice": 1.6699999570846558,
+        "shippingservice": 0.0,
+        "paymentservice": 1.2400000095367432,
+        "emailservice": 0.09000000357627869,
+        "adservice": 2.180000066757202
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 7.5,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 3.26,
+          "signal": "in_p95"
+        },
+        {
+          "service": "adservice",
+          "score": 2.18,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 7.5
+        },
+        {
+          "service": "frontend",
+          "signal": "srv_p95",
+          "z": 5.23
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "in_p95",
+          "z": 3.26
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 3811.93212890625,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 5.5,
+      "slo_breach_now": true,
+      "service_p95_ms": {
+        "frontend": 3208.49462890625,
+        "productcatalogservice": 0.16039879620075226,
+        "currencyservice": 0.2542208135128021,
+        "cartservice": 2.676564931869507,
+        "recommendationservice": 628.1597290039062,
+        "checkoutservice": 325.4664001464844,
+        "shippingservice": 1.4996384382247925,
+        "paymentservice": 0.30415359139442444,
+        "emailservice": 0.28794071078300476,
+        "adservice": 2.022681951522827
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.0028694809989247005
+    },
+    {
+      "window_start": 1797493540,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.9973637461662292,
+      "risk_ratio": 175.6516244020961,
+      "alert": true,
+      "threshold": 0.005678078694467954,
+      "incident_id": "inc-1797493390",
+      "estimated_seconds_to_failure": 24.717600345611572,
+      "service_risk": {
+        "frontend": 5.670000076293945,
+        "productcatalogservice": 3.2799999713897705,
+        "currencyservice": 0.0,
+        "cartservice": 0.0,
+        "recommendationservice": 7.480000019073486,
+        "checkoutservice": 2.880000114440918,
+        "shippingservice": 0.0,
+        "paymentservice": 0.9399999976158142,
+        "emailservice": 0.05000000074505806,
+        "adservice": 0.1599999964237213
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 7.48,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 3.28,
+          "signal": "in_p95"
+        },
+        {
+          "service": "checkoutservice",
+          "score": 2.88,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 7.48
+        },
+        {
+          "service": "frontend",
+          "signal": "srv_p95",
+          "z": 5.67
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "in_p95",
+          "z": 3.28
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 5130.00439453125,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 4.3,
+      "slo_breach_now": true,
+      "service_p95_ms": {
+        "frontend": 4186.00830078125,
+        "productcatalogservice": 0.17973239719867706,
+        "currencyservice": 0.2546176016330719,
+        "cartservice": 2.590587854385376,
+        "recommendationservice": 620.7273559570312,
+        "checkoutservice": 2110.180419921875,
+        "shippingservice": 1.2521915435791016,
+        "paymentservice": 0.31572479009628296,
+        "emailservice": 0.28359949588775635,
+        "adservice": 1.4282734394073486
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.003890471998602152
+    },
+    {
+      "window_start": 1797493550,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.9575574398040771,
+      "risk_ratio": 168.6411005076431,
+      "alert": true,
+      "threshold": 0.005678078694467954,
+      "incident_id": "inc-1797493390",
+      "estimated_seconds_to_failure": 30.264265537261963,
+      "service_risk": {
+        "frontend": 5.429999828338623,
+        "productcatalogservice": 3.2799999713897705,
+        "currencyservice": 0.0,
+        "cartservice": 0.550000011920929,
+        "recommendationservice": 7.539999961853027,
+        "checkoutservice": 0.0,
+        "shippingservice": 0.0,
+        "paymentservice": 0.0,
+        "emailservice": 0.0,
+        "adservice": 0.5699999928474426
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 7.54,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 3.28,
+          "signal": "in_p95"
+        },
+        {
+          "service": "adservice",
+          "score": 0.57,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 7.54
+        },
+        {
+          "service": "frontend",
+          "signal": "srv_p95",
+          "z": 5.43
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "in_p95",
+          "z": 3.28
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 4433.56494140625,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 4.9,
+      "slo_breach_now": true,
+      "service_p95_ms": {
+        "frontend": 3613.883544921875,
+        "productcatalogservice": 0.16970740258693695,
+        "currencyservice": 0.2590720057487488,
+        "cartservice": 3.735149621963501,
+        "recommendationservice": 642.4598388671875,
+        "checkoutservice": 0.0,
+        "shippingservice": 1.1472158432006836,
+        "paymentservice": 0.0,
+        "emailservice": 0.0,
+        "adservice": 1.5386794805526733
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.0034431519998179283
+    },
+    {
+      "window_start": 1797493560,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.9978381991386414,
+      "risk_ratio": 175.7351831193915,
+      "alert": true,
+      "threshold": 0.005678078694467954,
+      "incident_id": "inc-1797493390",
+      "estimated_seconds_to_failure": 26.05374276638031,
+      "service_risk": {
+        "frontend": 5.579999923706055,
+        "productcatalogservice": 3.3299999237060547,
+        "currencyservice": 0.0,
+        "cartservice": 0.0,
+        "recommendationservice": 7.670000076293945,
+        "checkoutservice": 2.109999895095825,
+        "shippingservice": 0.0,
+        "paymentservice": 0.8600000143051147,
+        "emailservice": 0.7799999713897705,
+        "adservice": 0.7099999785423279
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 7.67,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 3.33,
+          "signal": "in_p95"
+        },
+        {
+          "service": "checkoutservice",
+          "score": 2.11,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 7.67
+        },
+        {
+          "service": "frontend",
+          "signal": "srv_p95",
+          "z": 5.58
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "in_p95",
+          "z": 3.33
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 4202.24658203125,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 4.8,
+      "slo_breach_now": true,
+      "service_p95_ms": {
+        "frontend": 3968.016845703125,
+        "productcatalogservice": 0.16654734313488007,
+        "currencyservice": 0.22808319330215454,
+        "cartservice": 2.871769666671753,
+        "recommendationservice": 698.012939453125,
+        "checkoutservice": 646.2197265625,
+        "shippingservice": 1.2535990476608276,
+        "paymentservice": 0.40275201201438904,
+        "emailservice": 0.36945828795433044,
+        "adservice": 1.5754657983779907
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.003785644999879878
+    },
+    {
+      "window_start": 1797493570,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.07387951016426086,
+      "risk_ratio": 13.011357210712893,
+      "alert": true,
+      "threshold": 0.005678078694467954,
+      "incident_id": "inc-1797493390",
+      "estimated_seconds_to_failure": 67.10645914077759,
+      "service_risk": {
+        "frontend": 5.130000114440918,
+        "productcatalogservice": 3.2799999713897705,
+        "currencyservice": 0.44999998807907104,
+        "cartservice": 0.07000000029802322,
+        "recommendationservice": 7.449999809265137,
+        "checkoutservice": 2.7799999713897705,
+        "shippingservice": 0.0,
+        "paymentservice": 0.5199999809265137,
+        "emailservice": 4.449999809265137,
+        "adservice": 1.7999999523162842
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 7.45,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "emailservice",
+          "score": 4.45,
+          "signal": "in_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 3.28,
+          "signal": "in_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 7.45
+        },
+        {
+          "service": "frontend",
+          "signal": "srv_p95",
+          "z": 5.13
+        },
+        {
+          "service": "emailservice",
+          "signal": "in_p95",
+          "z": 4.45
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 3297.08251953125,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 7.3,
+      "slo_breach_now": true,
+      "service_p95_ms": {
+        "frontend": 3006.16748046875,
+        "productcatalogservice": 0.15831540524959564,
+        "currencyservice": 0.27792638540267944,
+        "cartservice": 3.097407102584839,
+        "recommendationservice": 609.1301879882812,
+        "checkoutservice": 1827.8609619140625,
+        "shippingservice": 1.215345859527588,
+        "paymentservice": 0.3619840145111084,
+        "emailservice": 0.3764551877975464,
+        "adservice": 1.8978430032730103
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.0029573659994639456
+    },
+    {
+      "window_start": 1797493580,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.0011029771994799376,
+      "risk_ratio": 0.19425183390898537,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": "inc-1797493390",
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.0,
+        "productcatalogservice": 0.0,
+        "currencyservice": 0.0,
+        "cartservice": 0.0,
+        "recommendationservice": 0.0,
+        "checkoutservice": 0.0,
+        "shippingservice": 0.0,
+        "paymentservice": 0.33000001311302185,
+        "emailservice": 0.0,
+        "adservice": 0.07000000029802322
+      },
+      "suspects": [
+        {
+          "service": "frontend",
+          "score": 0.0,
+          "signal": "in_p95"
+        },
+        {
+          "service": "paymentservice",
+          "score": 0.33,
+          "signal": "in_p95"
+        },
+        {
+          "service": "adservice",
+          "score": 0.07,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "paymentservice",
+          "signal": "in_p95",
+          "z": 0.33
+        },
+        {
+          "service": "adservice",
+          "signal": "srv_p95",
+          "z": 0.07
+        },
+        {
+          "service": "frontend",
+          "signal": "in_p95",
+          "z": 0.0
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 166.02914428710938,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 8.8,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 100.46483612060547,
+        "productcatalogservice": 0.14122019708156586,
+        "currencyservice": 0.23795199394226074,
+        "cartservice": 2.789823055267334,
+        "recommendationservice": 4.041301727294922,
+        "checkoutservice": 16.231460571289062,
+        "shippingservice": 1.0033258199691772,
+        "paymentservice": 0.22983680665493011,
+        "emailservice": 0.27054738998413086,
+        "adservice": 1.4021923542022705
+      },
+      "mitigation": {
+        "service": "frontend",
+        "symptom": "latency rising",
+        "suggestion": "Check frontend CPU/network; consider scaling out frontend (kubectl scale deploy/frontend --replicas=2)."
+      },
+      "inference_seconds": 0.004273503000149503
+    },
+    {
+      "window_start": 1797493590,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.0005296036833897233,
+      "risk_ratio": 0.09327163498204177,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": "inc-1797493390",
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.20000000298023224,
+        "productcatalogservice": 0.3400000035762787,
+        "currencyservice": 0.550000011920929,
+        "cartservice": 0.1599999964237213,
+        "recommendationservice": 0.699999988079071,
+        "checkoutservice": 0.0,
+        "shippingservice": 1.2899999618530273,
+        "paymentservice": 0.5899999737739563,
+        "emailservice": 0.5600000023841858,
+        "adservice": 0.46000000834465027
+      },
+      "suspects": [
+        {
+          "service": "frontend",
+          "score": 0.2,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "shippingservice",
+          "score": 1.29,
+          "signal": "in_p95"
+        },
+        {
+          "service": "recommendationservice",
+          "score": 0.7,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "shippingservice",
+          "signal": "in_p95",
+          "z": 1.29
+        },
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 0.7
+        },
+        {
+          "service": "paymentservice",
+          "signal": "srv_p95",
+          "z": 0.59
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 247.24261474609375,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 8.3,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 143.6794891357422,
+        "productcatalogservice": 0.14374640583992004,
+        "currencyservice": 0.26181119680404663,
+        "cartservice": 3.2093935012817383,
+        "recommendationservice": 7.078536510467529,
+        "checkoutservice": 20.084638595581055,
+        "shippingservice": 38.33018493652344,
+        "paymentservice": 0.3703295886516571,
+        "emailservice": 0.3421857953071594,
+        "adservice": 1.5069454908370972
+      },
+      "mitigation": {
+        "service": "frontend",
+        "symptom": "latency rising",
+        "suggestion": "Check frontend CPU/network; consider scaling out frontend (kubectl scale deploy/frontend --replicas=2)."
+      },
+      "inference_seconds": 0.00596651899832068
+    },
+    {
+      "window_start": 1797493600,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.0010418329620733857,
+      "risk_ratio": 0.18348336085733086,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.0,
+        "productcatalogservice": 0.09000000357627869,
+        "currencyservice": 0.0,
+        "cartservice": 0.0,
+        "recommendationservice": 0.0,
+        "checkoutservice": 0.0,
+        "shippingservice": 0.8399999737739563,
+        "paymentservice": 0.8700000047683716,
+        "emailservice": 1.2200000286102295,
+        "adservice": 0.6200000047683716
+      },
+      "suspects": [
+        {
+          "service": "frontend",
+          "score": 0.0,
+          "signal": "in_p95"
+        },
+        {
+          "service": "emailservice",
+          "score": 1.22,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "paymentservice",
+          "score": 0.87,
+          "signal": "in_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "emailservice",
+          "signal": "srv_p95",
+          "z": 1.22
+        },
+        {
+          "service": "paymentservice",
+          "signal": "in_p95",
+          "z": 0.87
+        },
+        {
+          "service": "shippingservice",
+          "signal": "in_p95",
+          "z": 0.84
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 147.9977264404297,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 7.8,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 101.91622924804688,
+        "productcatalogservice": 0.1535482555627823,
+        "currencyservice": 0.25551360845565796,
+        "cartservice": 2.749107599258423,
+        "recommendationservice": 3.479693651199341,
+        "checkoutservice": 19.28171157836914,
+        "shippingservice": 14.707709312438965,
+        "paymentservice": 0.2369920015335083,
+        "emailservice": 0.42326095700263977,
+        "adservice": 1.5517393350601196
+      },
+      "mitigation": {
+        "service": "frontend",
+        "symptom": "latency rising",
+        "suggestion": "Check frontend CPU/network; consider scaling out frontend (kubectl scale deploy/frontend --replicas=2)."
+      },
+      "inference_seconds": 0.003391340000234777
+    },
+    {
+      "window_start": 1797493610,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.0007130239973776042,
+      "risk_ratio": 0.12557487061112593,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.8999999761581421,
+        "productcatalogservice": 0.4300000071525574,
+        "currencyservice": 0.0,
+        "cartservice": 0.05000000074505806,
+        "recommendationservice": 0.949999988079071,
+        "checkoutservice": 0.0,
+        "shippingservice": 0.9200000166893005,
+        "paymentservice": 0.0,
+        "emailservice": 0.0,
+        "adservice": 0.1899999976158142
+      },
+      "suspects": [
+        {
+          "service": "frontend",
+          "score": 0.9,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "recommendationservice",
+          "score": 0.95,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "shippingservice",
+          "score": 0.92,
+          "signal": "in_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 0.95
+        },
+        {
+          "service": "shippingservice",
+          "signal": "in_p95",
+          "z": 0.92
+        },
+        {
+          "service": "frontend",
+          "signal": "srv_p95",
+          "z": 0.9
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 265.7427062988281,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 6.8,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 221.2104034423828,
+        "productcatalogservice": 0.14789940416812897,
+        "currencyservice": 0.23147520422935486,
+        "cartservice": 3.0705997943878174,
+        "recommendationservice": 8.448254585266113,
+        "checkoutservice": 19.598100662231445,
+        "shippingservice": 17.172687530517578,
+        "paymentservice": 0.22269439697265625,
+        "emailservice": 0.23541490733623505,
+        "adservice": 1.368628740310669
+      },
+      "mitigation": {
+        "service": "frontend",
+        "symptom": "latency rising",
+        "suggestion": "Check frontend CPU/network; consider scaling out frontend (kubectl scale deploy/frontend --replicas=2)."
+      },
+      "inference_seconds": 0.003273334001278272
+    },
+    {
+      "window_start": 1797493620,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.0006514985579997301,
+      "risk_ratio": 0.11473926182715168,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.18000000715255737,
+        "productcatalogservice": 0.0,
+        "currencyservice": 0.0,
+        "cartservice": 0.7200000286102295,
+        "recommendationservice": 0.4099999964237213,
+        "checkoutservice": 0.0,
+        "shippingservice": 0.0,
+        "paymentservice": 0.0,
+        "emailservice": 0.4300000071525574,
+        "adservice": 1.9299999475479126
+      },
+      "suspects": [
+        {
+          "service": "frontend",
+          "score": 0.18,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "adservice",
+          "score": 1.93,
+          "signal": "in_p95"
+        },
+        {
+          "service": "cartservice",
+          "score": 0.72,
+          "signal": "in_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "adservice",
+          "signal": "in_p95",
+          "z": 1.93
+        },
+        {
+          "service": "adservice",
+          "signal": "srv_p95",
+          "z": 1.05
+        },
+        {
+          "service": "cartservice",
+          "signal": "in_p95",
+          "z": 0.72
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 215.40077209472656,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 7.9,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 141.48526000976562,
+        "productcatalogservice": 0.14498500525951385,
+        "currencyservice": 0.22705920040607452,
+        "cartservice": 3.977776050567627,
+        "recommendationservice": 3.822556257247925,
+        "checkoutservice": 23.041458129882812,
+        "shippingservice": 1.2486692667007446,
+        "paymentservice": 0.2617216110229492,
+        "emailservice": 0.32003486156463623,
+        "adservice": 1.6727800369262695
+      },
+      "mitigation": {
+        "service": "frontend",
+        "symptom": "latency rising",
+        "suggestion": "Check frontend CPU/network; consider scaling out frontend (kubectl scale deploy/frontend --replicas=2)."
+      },
+      "inference_seconds": 0.00381252300212509
+    },
+    {
+      "window_start": 1797493630,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.0002350378781557083,
+      "risk_ratio": 0.04139390994786693,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.0,
+        "productcatalogservice": 0.5799999833106995,
+        "currencyservice": 0.0,
+        "cartservice": 0.3499999940395355,
+        "recommendationservice": 0.4399999976158142,
+        "checkoutservice": 0.0,
+        "shippingservice": 1.100000023841858,
+        "paymentservice": 0.10000000149011612,
+        "emailservice": 0.0,
+        "adservice": 1.5700000524520874
+      },
+      "suspects": [
+        {
+          "service": "frontend",
+          "score": 0.0,
+          "signal": "in_p95"
+        },
+        {
+          "service": "adservice",
+          "score": 1.57,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "shippingservice",
+          "score": 1.1,
+          "signal": "in_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "adservice",
+          "signal": "srv_p95",
+          "z": 1.57
+        },
+        {
+          "service": "shippingservice",
+          "signal": "in_p95",
+          "z": 1.1
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "in_p95",
+          "z": 0.58
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 166.1373748779297,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 9.5,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 105.79171752929688,
+        "productcatalogservice": 0.1593828946352005,
+        "currencyservice": 0.2314240038394928,
+        "cartservice": 3.452263116836548,
+        "recommendationservice": 5.845719814300537,
+        "checkoutservice": 19.67662239074707,
+        "shippingservice": 25.33696937561035,
+        "paymentservice": 0.3139072060585022,
+        "emailservice": 0.2779946029186249,
+        "adservice": 1.8291548490524292
+      },
+      "mitigation": {
+        "service": "frontend",
+        "symptom": "latency rising",
+        "suggestion": "Check frontend CPU/network; consider scaling out frontend (kubectl scale deploy/frontend --replicas=2)."
+      },
+      "inference_seconds": 0.0037864600017201155
+    },
+    {
+      "window_start": 1797493640,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.00022791462833993137,
+      "risk_ratio": 0.04013939231979725,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.6200000047683716,
+        "productcatalogservice": 1.159999966621399,
+        "currencyservice": 0.8700000047683716,
+        "cartservice": 4.5,
+        "recommendationservice": 2.549999952316284,
+        "checkoutservice": 0.11999999731779099,
+        "shippingservice": 0.8799999952316284,
+        "paymentservice": 0.03999999910593033,
+        "emailservice": 1.6299999952316284,
+        "adservice": 0.0
+      },
+      "suspects": [
+        {
+          "service": "cartservice",
+          "score": 4.5,
+          "signal": "in_p95"
+        },
+        {
+          "service": "recommendationservice",
+          "score": 2.55,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "emailservice",
+          "score": 1.63,
+          "signal": "srv_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "cartservice",
+          "signal": "in_p95",
+          "z": 4.5
+        },
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 2.55
+        },
+        {
+          "service": "emailservice",
+          "signal": "srv_p95",
+          "z": 1.63
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 269.2695007324219,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 8.1,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 185.68212890625,
+        "productcatalogservice": 0.14201240241527557,
+        "currencyservice": 0.2566143870353699,
+        "cartservice": 14.694562911987305,
+        "recommendationservice": 25.301973342895508,
+        "checkoutservice": 19.31403923034668,
+        "shippingservice": 15.775116920471191,
+        "paymentservice": 0.30671361088752747,
+        "emailservice": 0.47700679302215576,
+        "adservice": 1.3345539569854736
+      },
+      "mitigation": {
+        "service": "cartservice",
+        "symptom": "latency rising",
+        "suggestion": "Check cartservice CPU/network; consider scaling out cartservice (kubectl scale deploy/cartservice --replicas=2)."
+      },
+      "inference_seconds": 0.006280246001551859
+    },
+    {
+      "window_start": 1797493650,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 0.00040567570249550045,
+      "risk_ratio": 0.07144594577224558,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.0,
+        "productcatalogservice": 0.0,
+        "currencyservice": 0.9900000095367432,
+        "cartservice": 0.0,
+        "recommendationservice": 0.0,
+        "checkoutservice": 0.7900000214576721,
+        "shippingservice": 0.0,
+        "paymentservice": 9.420000076293945,
+        "emailservice": 2.759999990463257,
+        "adservice": 6.989999771118164
+      },
+      "suspects": [
+        {
+          "service": "paymentservice",
+          "score": 9.42,
+          "signal": "in_p95"
+        },
+        {
+          "service": "adservice",
+          "score": 6.99,
+          "signal": "in_p95"
+        },
+        {
+          "service": "emailservice",
+          "score": 2.76,
+          "signal": "in_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "paymentservice",
+          "signal": "in_p95",
+          "z": 9.42
+        },
+        {
+          "service": "adservice",
+          "signal": "in_p95",
+          "z": 6.99
+        },
+        {
+          "service": "emailservice",
+          "signal": "in_p95",
+          "z": 2.76
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 185.06494140625,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 8.5,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 103.31462860107422,
+        "productcatalogservice": 0.1439899057149887,
+        "currencyservice": 0.23070719838142395,
+        "cartservice": 2.8770861625671387,
+        "recommendationservice": 4.10217809677124,
+        "checkoutservice": 83.01467895507812,
+        "shippingservice": 1.1149121522903442,
+        "paymentservice": 0.42757120728492737,
+        "emailservice": 0.5061355233192444,
+        "adservice": 1.2546440362930298
+      },
+      "mitigation": {
+        "service": "paymentservice",
+        "symptom": "latency rising",
+        "suggestion": "Check paymentservice CPU/network; consider scaling out paymentservice (kubectl scale deploy/paymentservice --replicas=2)."
+      },
+      "inference_seconds": 0.021152069999516243
+    },
+    {
+      "window_start": 1797493660,
+      "mode": "model",
+      "model_version": "e3a8997c54b7",
+      "failure_probability": 4.966866617905907e-05,
+      "risk_ratio": 0.008747442374733258,
+      "alert": false,
+      "threshold": 0.005678078694467954,
+      "incident_id": null,
+      "estimated_seconds_to_failure": null,
+      "service_risk": {
+        "frontend": 0.3400000035762787,
+        "productcatalogservice": 1.9600000381469727,
+        "currencyservice": 0.5299999713897705,
+        "cartservice": 0.0,
+        "recommendationservice": 4.440000057220459,
+        "checkoutservice": 0.25999999046325684,
+        "shippingservice": 0.0,
+        "paymentservice": 1.25,
+        "emailservice": 0.28999999165534973,
+        "adservice": 0.8600000143051147
+      },
+      "suspects": [
+        {
+          "service": "recommendationservice",
+          "score": 4.44,
+          "signal": "srv_p95"
+        },
+        {
+          "service": "productcatalogservice",
+          "score": 1.96,
+          "signal": "in_p95"
+        },
+        {
+          "service": "paymentservice",
+          "score": 1.25,
+          "signal": "in_p95"
+        }
+      ],
+      "top_signals": [
+        {
+          "service": "recommendationservice",
+          "signal": "srv_p95",
+          "z": 4.44
+        },
+        {
+          "service": "productcatalogservice",
+          "signal": "in_p95",
+          "z": 1.96
+        },
+        {
+          "service": "paymentservice",
+          "signal": "in_p95",
+          "z": 1.25
+        }
+      ],
+      "horizon_s": 60,
+      "frontend_p99_ms": 325.52032470703125,
+      "frontend_error_rate": 0.0,
+      "frontend_rps": 8.8,
+      "slo_breach_now": false,
+      "service_p95_ms": {
+        "frontend": 156.33555603027344,
+        "productcatalogservice": 0.1572369933128357,
+        "currencyservice": 0.28056320548057556,
+        "cartservice": 2.9779558181762695,
+        "recommendationservice": 87.50009155273438,
+        "checkoutservice": 24.564571380615234,
+        "shippingservice": 1.0398025512695312,
+        "paymentservice": 0.37263360619544983,
+        "emailservice": 0.31150639057159424,
+        "adservice": 1.4917842149734497
+      },
+      "mitigation": {
+        "service": "recommendationservice",
+        "symptom": "latency rising",
+        "suggestion": "Check recommendationservice CPU/network; consider scaling out recommendationservice (kubectl scale deploy/recommendationservice --replicas=2)."
+      },
+      "inference_seconds": 0.005751239001256181
+    }
+  ]
+}

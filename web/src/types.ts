@@ -105,7 +105,11 @@ export interface DemoFile {
 
 export interface LivePrediction {
   window_start: number;
-  failure_probability: number;
+  failure_probability: number | null;
+  risk_ratio?: number;
+  mode?: "model" | "fallback";
+  incident_id?: string | null;
+  suspects?: { service: string; score: number; signal: string }[];
   alert: boolean;
   threshold: number;
   horizon_s: number;

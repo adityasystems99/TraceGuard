@@ -226,3 +226,21 @@ conservative. Reporting all three stops one lucky window from becoming the headl
 milliseconds; a full POST with 18×10×12 numbers as JSON takes ~50 ms, mostly encoding and
 Docker Desktop networking. Dashboards read the latest cached prediction with a cheap GET, so
 the model runs once per 10 s window, not once per viewer.
+
+**Hysteresis and de-duplication.** A raw threshold flickers around the line and would page
+someone several times for one failure. The alert policy opens an incident when risk crosses
+1× the threshold but only closes it after three windows below 0.5×; crossings in between belong
+to the same incident id, so one failure means one alert.
+
+**Circuit breaker.** When a dependency (Kafka, Prometheus, Jaeger, kubectl) keeps failing, we
+stop calling it for a while and fail fast instead of piling up slow timeouts. After the pause,
+one trial call is allowed; if it works the breaker closes again. Retries use exponential
+backoff with jitter so many clients don't retry in lock-step.
+
+**Fallback detector.** If the model file is missing or broken, or inference throws, the API
+keeps working with the static SLO-proximity rule and marks every output and alert
+`mode=fallback`. A degraded answer that says it is degraded beats no answer.
+
+**Liveness vs readiness.** `/healthz` only says the process is alive (restart it if not).
+`/readyz` says whether it can do its job right now (a scorer is loaded and Kafka is connected);
+an orchestrator stops sending traffic to it until it is ready, without restarting it.

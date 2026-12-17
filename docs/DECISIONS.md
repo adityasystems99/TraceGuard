@@ -210,3 +210,21 @@ with Postgres, Redpanda, Tempo, Loki, Slack). Asked and answered (owner's choice
 - **CLAUDE.md merged**, not replaced: the honesty rules and hardware notes stay.
 State for the new parts lives in SQLite (`data/traceguard.db`, ignored) instead of Postgres:
 one file, no extra container in Docker's 16 GB, and enough for one laptop.
+
+## 2026-12-17 — Phase 8: alert policy, Kafka outputs, fallback, universal lock
+- Alerts: hysteresis (open ≥ 1× threshold, clear < 0.5×) + 3-window hold-down + one id per
+  incident. Topics `traceguard.risk` (every window) and `traceguard.alerts` (opened/closed,
+  keyed by incident id so consumers can de-duplicate).
+- Publishing is best-effort (idempotent producer + circuit breaker): a Kafka outage must never
+  stop predictions; dropped messages are counted in /metrics.
+- Fallback = the static SLO-proximity rule (threshold 0.8 × SLO via env), used when the bundle
+  fails to load or inference throws; outputs are marked `mode=fallback` and carry no
+  probability (the rule's score is not one).
+- After a laptop suspend the API replays the span backlog quickly, so the agent must ignore
+  alerts whose window is old (see phase 9).
+- `requirements.lock` is now compiled with `--universal`: adding `mcp` pulled in `pywin32`,
+  which would have broken the Linux image and CI without a platform marker. Versions unchanged.
+- Live check: in a `make demo` run the incident opened ~70 s before the SLO incident window,
+  but the top suspect was recommendationservice (a caller of the injected
+  productcatalogservice, which ranked 2nd). Root-cause ranking is revisited in phase 9/12 with
+  rule selection on dev-period incidents only.

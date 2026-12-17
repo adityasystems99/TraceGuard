@@ -40,7 +40,13 @@ services:
     command:
       - /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists
         --topic otlp_spans --partitions 1 --replication-factor 1
-        --config max.message.bytes=10485760 --config retention.ms=7200000
+        --config max.message.bytes=10485760 --config retention.ms=7200000 &&
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists
+        --topic traceguard.risk --partitions 1 --replication-factor 1
+        --config retention.ms=86400000 &&
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists
+        --topic traceguard.alerts --partitions 1 --replication-factor 1
+        --config retention.ms=604800000
     networks: [kind]
     restart: "no"
 
