@@ -134,6 +134,7 @@ export interface Recorded {
   notes: string;
   incidents: IncidentsFile | null;
   refund: RefundFile | null;
+  evaluation: EvalFile | null;
 }
 
 export interface BriefClaim { text: string; evidence: string[] }
@@ -180,3 +181,31 @@ export interface RefundFile {
   };
   queue: { claims: RefundClaimRow[] };
 }
+
+/** results/eval/report.json (`make eval`), wrapped by the exporter. */
+export interface RuleScore { n: number; top1: number | null; top3: number | null }
+export interface EvalReport {
+  run: string;
+  models_summary: Record<string, Record<string, { pr_auc?: number; incident_recall?: number }>>;
+  early_warning:
+    | { skipped: string }
+    | { horizon_s: number; buckets: string[];
+        models: Record<string, Record<string, { seeds: number; incidents_pooled: number;
+          counts: Record<string, number>; median_lead_s_warned: number | null }>> };
+  live_demos: { file: string; fault: string; target: string; sustained_lead_s: number | null;
+    confident_lead_s: number | null }[];
+  root_cause: {
+    rules: { skipped: string } | { chosen_on_dev: string; chance_top1: number; method: string;
+      descriptions: Record<string, string>; rules: Record<string, Record<string, RuleScore>> };
+    rules_source?: string;
+    live_agent: { incident: string; agent_root_cause: string | null; injected: string | null;
+      correct: boolean }[];
+  };
+  agent: { planner_note: string; incidents: { incident: string; planner: string; severity: string;
+    tool_calls: number; statements_kept: number; statements_removed: number;
+    seconds_alert_window_to_brief: number | null; seconds_open_to_brief: number | null;
+    approvals_requested: number; approvals_executed: number }[] };
+  refundguard: { what: string; test_claims: number;
+    signal_sets: Record<"video_only" | "all_signals", Record<string, number>> };
+}
+export interface EvalFile { provenance: Provenance; report: EvalReport }

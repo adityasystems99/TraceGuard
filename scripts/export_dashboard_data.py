@@ -154,6 +154,11 @@ def main() -> None:
                "queue": json.loads((rg / "review_queue.json").read_text(encoding="utf-8"))},
               "results/refundguard/report.json + review_queue.json (synthetic claims)", a.run,
               kind="synthetic")
+    # ---------- evaluation report (make eval); its RefundGuard part is synthetic, labelled inside
+    ev = ROOT / "results/eval/report.json"
+    if ev.exists():
+        write(out, "eval.json", {"report": json.loads(ev.read_text(encoding="utf-8"))},
+              "results/eval/report.json (make eval)", a.run)
     shutil.copy(ROOT / "docs/INTERVIEW_NOTES.md", out / "interview_notes.md")
     print("copied interview notes")
 

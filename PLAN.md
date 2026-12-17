@@ -1,14 +1,16 @@
 # TraceGuard — Plan
 
 ## STATUS
-- **Current phase:** 12 — evaluation harness + control-room UI (owner's extended build plan, phases 8-12).
-- **Last completed:** phases 9-11 (2026-12-17). Incident agent (read-only tools, approval-gated
-  scale/rollback, evidence verifier, audit log, deterministic planner; LLM planner tested with a
-  mocked client), workflows (notices, tasks, escalation, postmortem), read-only MCP server, and
-  RefundGuard on synthetic claims (`results/refundguard/`). Live checks: run 1 named the injected
-  service, run 2 named its caller (a miss); both in `results/live/`. Root-cause rule (call-path)
-  chosen on dev incidents only (`results/full/rootcause_rules.json`).
-- **Next:** 12.1 `make eval`, 12.2 UI results page, 12.3 docs with measured numbers.
+- **Current phase:** all planned phases (0-12) done (2026-12-17).
+- **Last completed:** phase 12. `make eval` writes `results/eval/report.md` + `.json`
+  (per-incident lead buckets recomputed from saved scores and checked against the recorded
+  counts; root-cause rules; agent metrics from the recorded live incidents; RefundGuard). It
+  runs from an empty `results/eval` and in a fresh clone without `data/` (data parts marked
+  skipped). The dashboard has a Results tab. README, RESULTS, INTERVIEW_NOTES and DECISIONS
+  are updated from those files.
+- **Next:** nothing planned. Optional: run the agent with an LLM once a key is configured
+  (`ant auth login` or `ANTHROPIC_API_KEY`, then `TG_AGENT_LLM=1`) and add its numbers to the
+  report.
 - **Blockers:** none. No LLM key (owner's choice): the live agent uses the deterministic planner.
   No GitHub remote exists, so CI is verified locally with the same commands.
 - **Note:** the original brief file was empty. docs/BRIEF.md is rebuilt from the kickoff instructions.
@@ -97,6 +99,6 @@
 - [x] 11.4 Review queue in the web UI — *done when* it renders claims with score, decision and reasons.
 
 ## Phase 12 — Evaluation harness + control-room UI (build plan "Phase 7")
-- [ ] 12.1 `make eval`: lead-time buckets, root-cause top-1/top-3, agent metrics, RefundGuard → markdown + JSON — *done when* it runs end to end from a clean state.
-- [ ] 12.2 UI: incidents (briefs, tasks, approvals), refund queue, results page from the eval report — *done when* each renders with real data.
-- [ ] 12.3 Docs: README, RESULTS, INTERVIEW_NOTES, DECISIONS updated with measured numbers only — *done when* every number traces to `results/`.
+- [x] 12.1 `make eval`: lead-time buckets, root-cause top-1/top-3, agent metrics, RefundGuard → markdown + JSON — *done when* it runs end to end from a clean state.
+- [x] 12.2 UI: incidents (briefs, tasks, approvals), refund queue, results page from the eval report — *done when* each renders with real data.
+- [x] 12.3 Docs: README, RESULTS, INTERVIEW_NOTES, DECISIONS updated with measured numbers only — *done when* every number traces to `results/`.

@@ -114,19 +114,25 @@ Most of the POST time is JSON encoding and Docker Desktop's network path on Wind
 ## Live demo
 
 `make demo` injects a ramping network delay into productcatalogservice (a fault type seen in
-training) while the deployed model scores live traffic. These are three real runs
-(`results/demo/20261217-*.json`). Run 3 was made from a fresh `git clone` after `make up`.
+training) while the deployed model scores live traffic. These are six real runs
+(`results/demo/20261217-*.json`):
+- Run 3 was made from a fresh `git clone` after `make up`.
+- Runs 4–6 were made while checking phases 8–10 (alert policy, incident agent, workflows), with
+  the same model bundle.
 
 | run | first SLO incident (window) | sustained alert lead | confident alert lead (p ≥ 0.5) | first single breaching window |
 |---|---|---|---|---|
 | 1 | 1797446130 | 120 s | 60 s | 1797446130 |
 | 2 | 1797446700 | 90 s | 80 s | 1797446680 |
 | 3 (clean clone) | 1797447720 | 120 s | 80 s | 1797447510 |
+| 4 | 1797493490 | 100 s | 70 s | 1797493460 |
+| 5 (agent) | 1797495430 | 110 s | 70 s | 1797495390 |
+| 6 (agent + workflows) | 1797496220 | 100 s | 60 s | 1797496220 |
 
 How to read the columns:
 - **SLO incident** uses the same definition as the dataset: at least 2 consecutive breaching windows.
 - **Sustained** means the alert stayed on without a gap until the incident.
-- **First single breaching window** is listed for transparency. In runs 2 and 3, the first breach
+- **First single breaching window** is listed for transparency. In runs 2–5, the first breach
   was a lone 10 s p99 blip with normal windows on both sides.
   - In run 3, that blip happened 5 s after the fault started, while the first ramp stage was still tiny.
   - Under a single-window definition, run 3 has **no** early warning and run 2's lead is 70 s / 60 s.
@@ -138,8 +144,85 @@ How the demo script got here:
 3. All three summaries were recomputed from their unchanged timelines with
    `traceguard.demo.summarize`.
 
-Three runs of one familiar fault type are a demonstration, not a measurement: the test-set table
+Six runs of one familiar fault type are a demonstration, not a measurement: the test-set table
 above is the measurement.
+
+## Evaluation report (`make eval`)
+
+`make eval` writes `results/eval/report.md` and `report.json`. It recomputes or reads every
+number below from `results/` and `data/full`. Without `data/full` (a fresh clone), the parts that
+need it are marked skipped; root-cause numbers are then read from the committed rule comparison.
+
+### Early warning per incident
+
+Each incident's warning time is recomputed from the saved test scores with each model's own
+threshold. The script checks that its counts match the recorded results for every seed.
+Incidents are pooled over 3 seeds (the rules have one).
+
+| model | split (incidents, pooled) | missed | 10–20 s | 30–40 s | 50–60 s | median lead when warned |
+|---|---|---|---|---|---|---|
+| Static SLO rule | test (4) | 0 | 1 | 2 | 1 | 35 s |
+| Isolation Forest | test (12) | 3 | 0 | 2 | 7 | 60 s |
+| Transformer | test (12) | 4 | 1 | 0 | 7 | 60 s |
+| Static SLO rule | unseen (8) | 5 | 1 | 0 | 2 | 50 s |
+| Isolation Forest | unseen (24) | 15 | 9 | 0 | 0 | 20 s |
+| Transformer | unseen (24) | 22 | 2 | 0 | 0 | 15 s |
+
+When the Transformer warns on a familiar fault, it usually warns at the edge of the 60 s
+horizon. On unseen fault types it rarely warns at all. The full table, with LSTM, GRU and the
+z-score rule, is in the report.
+
+### Root cause: is the injected service ranked first?
+
+For every SLO incident caused by a logged fault, services are ranked on the last window before
+the breach and compared with the fault log's target. Three rules were compared. The rule was
+chosen on dev incidents (train + val periods) only, and chance top-1 is 10%. The z-score variant
+with an "abnormal callee" adjustment scored exactly the same as plain z-scores on every split.
+
+| rule | dev top-1 / top-3 (24) | test top-1 / top-3 (4) | unseen top-1 / top-3 (9) |
+|---|---|---|---|
+| z-score (most abnormal service) | 0.125 / 0.417 | 0.250 / 0.500 | 0.111 / 0.444 |
+| **call-path (chosen)** | **0.375 / 0.542** | 0.500 / 0.500 | 0.111 / 0.444 |
+
+The call-path rule puts a common slow caller first. Otherwise it follows elevated latency down
+the call graph to the deepest elevated service. It helps on familiar faults and does not help
+on unseen ones.
+
+### Incident agent (2 live incidents, deterministic planner)
+
+No LLM key is configured, so only the deterministic planner ran live. The LLM planner is
+covered by tests with a mocked client and has no measured numbers.
+
+| incident (demo run) | tool calls | statements kept / removed | alert window → brief | incident opened → brief | root cause named | injected |
+|---|---|---|---|---|---|---|
+| inc-1797495320 (5) | 10 | 8 / 0 | 35.9 s | 5.8 s | productcatalogservice | productcatalogservice |
+| inc-1797496120 (6) | 11 | 8 / 0 | 38.4 s | 7.7 s | recommendationservice (miss) | productcatalogservice |
+
+How to read the table:
+- **Statements** are the summary, the root-cause claims, the actions and the customer estimate.
+  Each one is checked against evidence gathered in the same incident.
+- **Alert window → brief** includes the alert policy's consecutive windows before an incident opens.
+- **Approvals.** Each brief asked for one scale approval. It was never approved, so nothing was
+  executed.
+
+In run 6, productcatalogservice's own latency z-score was 1.95. That is just under the 2.0 at
+which the rule follows the blame to a callee, so the rule stopped at its caller.
+
+### RefundGuard (synthetic claims)
+
+These numbers come from 1,200 synthetic test claims (`results/refundguard/report.json`). They
+show how the method behaves under the simulator's assumptions, not accuracy on real customers.
+
+| test metric | video signals only | all signals |
+|---|---|---|
+| AUROC | 0.779 | 0.902 |
+| flagged precision | 0.346 | 0.473 |
+| flagged recall | 0.578 | 0.807 |
+| honest claims flagged (friction) | 10.9% | 9.0% |
+| honest claims sent to a person | 3.3% | 3.6% |
+| fraudulent claims approved | 42.2% | 19.3% |
+
+There is no reject decision: the strictest outcome is a person's review.
 
 ## Before and after the training fix
 
@@ -188,7 +271,12 @@ Picking thresholds on test would hide this, so they were left as chosen.
    - Incident-level numbers move in 25% / 12.5% steps.
    - The false-alarm rate is measured over only 0.66 h.
    - Treat differences smaller than about one standard deviation as noise.
-6. **Scope.** This is one demo app on one laptop under synthetic load. The model (31,694 parameters)
+6. **Root cause is the weaker half.** The chosen ranking rule names the injected service first
+   in 37.5% of dev incidents (chance 10%), 2 of 4 test incidents and only 1 of 9 unseen-fault
+   incidents. The agent's live briefs inherit that: 1 correct and 1 miss in 2 runs.
+7. **The agent and RefundGuard are demonstrations.** The agent was measured on 2 live incidents
+   with its deterministic planner. RefundGuard was measured on synthetic claims only.
+8. **Scope.** This is one demo app on one laptop under synthetic load. The model (31,694 parameters)
    learns this system's patterns. It is not a general-purpose failure predictor and would need
    retraining for another system.
 
@@ -208,6 +296,6 @@ are never executed automatically, and were never tested to prevent failures.
   at their first epoch) with forward-chaining cross-validation. Transformer test AUPRC went from
   0.480 to 0.569 and false alarms from 10.0 to 6.5 per hour, without tuning on test data.
 - Served the model live with FastAPI reading Kafka (3.8 ms p50 model inference, 3.2 ms p50 for the
-  latest prediction), with Prometheus/Grafana and a React dashboard. In 3 live fault-injection demos the
+  latest prediction), with Prometheus/Grafana and a React dashboard. In 6 live fault-injection demos the
   alert held 90–120 s before the SLO incident, and a train/serve skew test checks that live and
   offline scores agree within 1e-4.

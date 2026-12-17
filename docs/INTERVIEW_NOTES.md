@@ -312,3 +312,18 @@ a typical honest value. It costs some fraud recall, and the evaluation reports h
 simulator whose assumptions are written down (fraud rate, fraud kinds, missing rates). Those
 numbers show that the method behaves as designed and how much each signal group adds under
 those assumptions. They say nothing about accuracy on real customers.
+
+**Lead-time buckets.** A median lead hides how warnings are spread: "60 s median" could mean
+every incident got a minute, or half got a minute and half got nothing. `make eval` lists each
+incident's warning time in buckets (missed, 10–20 s, 30–40 s, 50–60 s), so the misses stay
+visible next to the hits.
+
+**An evaluation that checks itself.** The report recomputes each incident's lead from the
+saved scores rather than trusting a summary. It stops with an error if its warned count differs
+from the count recorded at training time. A silent mismatch would mean the report and the
+results table describe different things.
+
+**Skipped, not filled in.** The large dataset is not in git, so a fresh clone cannot recompute
+everything. Those parts of the report say "skipped" and name the command that rebuilds them.
+Root-cause numbers fall back to the committed result file, and the report says where each
+number came from.

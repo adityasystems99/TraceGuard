@@ -10,6 +10,14 @@ is *already* broken. TraceGuard watches OpenTelemetry traces from a real microse
 like across the service call graph, and raises an alert about a minute ahead, with a suggested
 first action for the on-call engineer.
 
+On top of the predictor sit:
+- an **incident agent** that gathers evidence with read-only tools and writes a cited brief;
+- **workflows** (customer notices, team tasks with escalation, a postmortem from the audit log);
+- a read-only **MCP server**;
+- **RefundGuard**, a refund-claim triage model evaluated on synthetic claims.
+
+`make eval` scores all of it in one report.
+
 ## Architecture
 
 ```mermaid
@@ -27,6 +35,7 @@ flowchart LR
     K --> C[collector consumer<br/>10 s windows → Parquet]
     K --> API[TraceGuard API<br/>FastAPI + Transformer]
     API -- /metrics --> P[Prometheus] --> G[Grafana<br/>early-warning dashboard]
+    API -- traceguard.alerts --> AG[incident agent<br/>tools, verifier, approvals,<br/>audit log, workflows]
   end
   C --> DS[dataset + labels<br/>time splits] --> TR[training:<br/>baselines, LSTM/GRU,<br/>call-graph Transformer] --> API
 ```
@@ -57,8 +66,24 @@ make dataset RUN=full      # windows → labeled tensor + splits
 make report  RUN=full      # dataset report → results/full/dataset_report.md
 make train   RUN=full      # all models, 3 seeds, same splits
 make results RUN=full      # results table + plots
+make rootcause-rules RUN=full  # compare root-cause ranking rules (chosen on dev incidents)
+make eval    RUN=full      # one report: results/eval/report.md + report.json
 make test lint
 ```
+
+### Incident agent, MCP server, RefundGuard
+
+```bash
+make agent        # agent service on http://127.0.0.1:8001 (reads traceguard.alerts; set TG_WORKFLOWS=1 for workflows)
+make agent-once   # investigate the current live state once and print the brief
+.venv/Scripts/python -m traceguard.mcp_server              # read-only MCP server over stdio
+.venv/Scripts/python -m traceguard.refundguard.evaluate    # RefundGuard on synthetic claims
+```
+
+No LLM key is configured, so the agent runs a **deterministic planner** and labels its briefs
+that way. To use Claude instead, sign in with `ant auth login` (or set `ANTHROPIC_API_KEY`),
+then set `TG_AGENT_LLM=1` (and `TG_WORKFLOW_LLM=1` for LLM-written notices). The model comes from
+`LLM_MODEL`. All settings are listed in [.env.example](.env.example).
 
 ### Web dashboard (Vercel)
 `web/` is a static Vite + React app. It shows a **recorded run** (real artifacts exported from
@@ -98,6 +123,20 @@ p50 model inference, 54 ms p50 for a full `POST /predict` (`results/latency.json
 period holds only 4 incidents, so treat small differences as noise. Details, the live demo and
 the before/after of the training fix are in [RESULTS.md](RESULTS.md).
 
+**Beyond prediction** (from `results/eval/report.md`, produced by `make eval`):
+- **Root cause.** The call-path ranking rule, chosen on 24 dev incidents, put the injected
+  service first in 37.5% of them, against 12.5% for plain z-scores. Chance is 10%.
+  - Test (seen faults): 2 of 4.
+  - Unseen fault types: 1 of 9, no better than z-scores.
+- **Incident agent.** It ran in two live demos.
+  - The briefs were posted 5.8 s and 7.7 s after the incident opened.
+  - Every statement cited evidence; none were removed.
+  - It named the injected service in one of the two; in the other it named the caller (a miss).
+- **RefundGuard (synthetic claims only).**
+  - Adding behaviour and order signals to the video checks raised AUROC from 0.779 to 0.902 and
+    flagged recall from 0.578 to 0.807.
+  - Honest friction fell from 10.9% to 9.0%.
+
 ## Repository map
 | path | what |
 |---|---|
@@ -106,7 +145,13 @@ the before/after of the training fix are in [RESULTS.md](RESULTS.md).
 | `traceguard/data/` | dataset builder (features, SLO labels, splits) and dataset report |
 | `traceguard/models/` | baselines, LSTM/GRU, call-graph Transformer, training runner |
 | `traceguard/evaluation.py` | the metrics every model is scored with |
-| `traceguard/serve/` | live predictor and FastAPI service |
+| `traceguard/serve/` | live predictor, alert policy and FastAPI service |
+| `traceguard/rootcause.py`, `rootcause_eval.py` | suspect ranking rules and their evaluation |
+| `traceguard/agent/` | incident agent: tools, planners, verifier, approvals, audit log, workflows |
+| `traceguard/mcp_server/` | read-only MCP server |
+| `traceguard/refundguard/` | refund-claim triage, synthetic data and evaluation |
+| `traceguard/eval_report.py` | `make eval` |
+| `web/` | dashboard (recorded run, Results, Incidents, Refund queue, Live) |
 | `deploy/` | kind config, Kubernetes manifests, Compose, Prometheus, Grafana |
 | `docs/` | brief, decisions log, interview notes, figures |
 
@@ -125,14 +170,18 @@ the before/after of the training fix are in [RESULTS.md](RESULTS.md).
 - Abrupt failures (pod crash, OOM kill) give little or no trace precursor, so early warning is
   often impossible for them.
 - Mitigation suggestions are heuristics for a human. They are not automated and not tested to
-  prevent failures.
+  prevent failures. Scale and rollback need a human's approval and were never executed in the demos.
+- The incident agent was measured only with its deterministic planner, on 2 live incidents. The
+  LLM planner is covered by tests with a mocked client, not measured.
+- RefundGuard has no real claims data. Its numbers come from a simulator whose assumptions are
+  written down in `traceguard/refundguard/data.py`.
 
 ## Future work
 - Add metrics and logs (CPU, memory, restarts) alongside traces. Memory-leak failures are
   invisible in traces until the crash.
 - Instrument the missing services (rebuild cart/shipping with OTel).
-- Better root-cause ranking: the current "suspected service" heuristic is evaluated against the
-  fault log but on very few incidents.
+- Better root-cause ranking: the call-path rule helps on familiar faults but not on unseen
+  ones (1 of 9), and it misses when the faulty service's own latency rises only a little.
 - Test mitigations in closed loop (e.g. auto-scale on alert) and measure whether breaches are
   actually avoided.
 - Train on multiple apps (e.g. DeathStarBench) to test cross-application transfer.

@@ -7,7 +7,7 @@ PY := .venv/bin/python
 endif
 RUN ?= full
 
-.PHONY: help up down demo venv test lint dataset train results report collect-short collect-full dashboard agent agent-once rootcause-rules
+.PHONY: help up down demo venv test lint dataset train results report collect-short collect-full dashboard agent agent-once rootcause-rules eval
 
 help:            ## list targets
 	@grep -E '^[a-z-]+:.*##' Makefile | sed 's/:.*##/\t/'
@@ -64,3 +64,6 @@ agent-once: $(PY) ## investigate the current live state once and print the brief
 
 rootcause-rules: $(PY) ## compare root-cause ranking rules (chosen on dev incidents only)
 	$(PY) scripts/eval_rootcause_rules.py --run $(RUN)
+
+eval: $(PY)      ## evaluation report (results/eval/report.md + .json) from the pipeline outputs
+	$(PY) -m traceguard.eval_report --run $(RUN)

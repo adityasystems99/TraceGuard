@@ -11,8 +11,9 @@ import { LiveView } from "./components/LiveView";
 import { ArchitectureView } from "./components/ArchitectureView";
 import { IncidentsView } from "./components/IncidentsView";
 import { RefundView } from "./components/RefundView";
+import { ResultsView } from "./components/ResultsView";
 
-const TABS = ["Overview", "Fault timeline", "Service risk", "Models", "Live", "Incidents", "Refund queue", "Architecture", "Interview notes"] as const;
+const TABS = ["Overview", "Fault timeline", "Service risk", "Models", "Results", "Live", "Incidents", "Refund queue", "Architecture", "Interview notes"] as const;
 type Tab = (typeof TABS)[number];
 
 function Overview({ data }: { data: Recorded }) {
@@ -141,6 +142,7 @@ export default function App() {
         {data && tab === "Fault timeline" && <TimelineView data={data} />}
         {data && tab === "Service risk" && <RiskView data={data} />}
         {data && tab === "Models" && <ModelsView data={data} />}
+        {data && tab === "Results" && <ResultsView data={data.evaluation} />}
         {tab === "Live" && <LiveView />}
         {data && tab === "Incidents" && <IncidentsView recorded={data.incidents} />}
         {data && tab === "Refund queue" && <RefundView data={data.refund} />}

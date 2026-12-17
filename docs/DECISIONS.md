@@ -318,3 +318,28 @@ one file, no extra container in Docker's 16 GB, and enough for one laptop.
   read-only tools; tests list and call them in-process and over a real stdio session.
 - **Replay fixture**: `tests/fixtures/agent_replay*.json` is run 2's recorded backend
   responses, cut down by `traceguard.agent.replay.sanitize` to the fields the tools read.
+
+## 2026-12-17 — Phase 12: one evaluation report (`make eval`)
+- **What it reads.** `traceguard/eval_report.py` builds `results/eval/report.json` and
+  `report.md` from files the pipeline already wrote:
+  - `results/full/summary.json`;
+  - the saved scores in `data/full/scores`;
+  - `results/demo`, `results/live` and `results/refundguard`.
+  It invents nothing and tunes nothing.
+- **Per-incident leads.** These were not stored, only their median and mean. So
+  `evaluation.incident_leads` was factored out of `event_metrics` (same logic; the existing
+  tests pass) and the report recomputes the leads. For every model, seed and split, it asserts
+  that the warned count equals the recorded `incidents_warned`. All 28 combinations passed (6 models; the two rules have one seed).
+- **Root-cause rule comparison.** It moved from the script into `traceguard/rootcause_eval.py`,
+  so the script and the report share one implementation. The script's output after the move
+  was byte-identical to the committed `results/full/rootcause_rules.json`.
+- **Fresh clone without `data/`.** Early-warning buckets are marked skipped. Root-cause numbers
+  are read from the committed rule file and labelled as read, not recomputed. Live demos, agent
+  metrics and RefundGuard need no `data/`. Checked in a fresh clone: exit 0.
+- **Agent metrics.** They count what the verifier checks: summary, root-cause claims, actions
+  and the customer estimate. Timing is taken from the audit log. Only the deterministic planner
+  ran live; the report says so and shows no LLM numbers.
+- **RefundGuard** is rerun by the report. The run is deterministic (seeded) and reproduced the
+  committed `results/refundguard/` files exactly.
+- **UI.** The exporter copies the report to `web/public/data/eval.json`, and a new "Results"
+  tab renders it. The tab was checked with a headless-browser screenshot.

@@ -58,6 +58,20 @@ def window_metrics(y: np.ndarray, score: np.ndarray, threshold: float) -> dict:
     return out
 
 
+def incident_leads(score: np.ndarray, failing: np.ndarray, valid: np.ndarray, threshold: float,
+                   horizon: int, window_s: int) -> list[int | None]:
+    """Seconds of warning before each incident in the split (None = not warned in time)."""
+    alert = (score >= threshold) & valid & ~failing.astype(bool)
+    out: list[int | None] = []
+    for s in incident_starts(failing):
+        lo = max(0, s - horizon)
+        if not valid[lo:s].any():
+            continue
+        hits = np.flatnonzero(alert[lo:s])
+        out.append(int((s - (lo + hits[0])) * window_s) if len(hits) else None)
+    return out
+
+
 def event_metrics(score: np.ndarray, failing: np.ndarray, valid: np.ndarray, threshold: float,
                   horizon: int, window_s: int) -> dict:
     """Incident-level early-warning metrics on a contiguous time series.
@@ -67,13 +81,9 @@ def event_metrics(score: np.ndarray, failing: np.ndarray, valid: np.ndarray, thr
     """
     alert = (score >= threshold) & valid & ~failing.astype(bool)
     starts = [s for s in incident_starts(failing) if valid[max(0, s - horizon):s].any()]
-    warned, leads = 0, []
-    for s in starts:
-        lo = max(0, s - horizon)
-        hits = np.flatnonzero(alert[lo:s])
-        if len(hits):
-            warned += 1
-            leads.append((s - (lo + hits[0])) * window_s)
+    per_incident = incident_leads(score, failing, valid, threshold, horizon, window_s)
+    leads = [x for x in per_incident if x is not None]
+    warned = len(leads)
     onsets = np.flatnonzero(alert & ~np.concatenate([[False], alert[:-1]]))
     start_set = np.asarray(starts)
     false_alarms = 0
