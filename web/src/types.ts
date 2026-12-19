@@ -122,6 +122,24 @@ export interface LivePrediction {
   service_p95_ms: Record<string, number>;
   mitigation: { service: string; symptom: string; suggestion: string };
   inference_seconds: number;
+  // newer API versions also send these (older recorded runs may lack them)
+  model_version?: string;
+  ranking_rule?: string;
+  top_signals?: { service: string; signal: string; z: number }[];
+  service_caller_p95_ms?: Record<string, number>;
+}
+
+/** GET /health of the TraceGuard API (traceguard/serve/app.py). */
+export interface ApiHealth {
+  status: string;
+  model: string | null;
+  mode: "model" | "fallback" | null;
+  model_version: string | null;
+  kafka_connected: boolean;
+  buffered_windows: number;
+  lookback: number | null;
+  seconds_since_last_window: number | null;
+  last_error: string | null;
 }
 
 export interface Recorded {
@@ -209,3 +227,6 @@ export interface EvalReport {
     signal_sets: Record<"video_only" | "all_signals", Record<string, number>> };
 }
 export interface EvalFile { provenance: Provenance; report: EvalReport }
+
+/** A request to open one incident on the Incidents tab (from the control room). */
+export interface IncidentFocus { id: string; mode: "recorded" | "live"; nonce: number }

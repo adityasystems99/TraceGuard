@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Incident, IncidentsFile } from "../types";
+import type { Incident, IncidentFocus, IncidentsFile } from "../types";
 import { Card, Markdown } from "./common";
 
 const fmtT = (t?: number | null) => (t ? new Date(t * 1000).toLocaleTimeString() : "–");
@@ -77,8 +77,8 @@ function IncidentDetail({ inc, agent, onChange }: { inc: Incident; agent?: strin
   );
 }
 
-export function IncidentsView({ recorded }: { recorded: IncidentsFile | null }) {
-  const [mode, setMode] = useState<"recorded" | "live">("recorded");
+export function IncidentsView({ recorded, focus }: { recorded: IncidentsFile | null; focus?: IncidentFocus | null }) {
+  const [mode, setMode] = useState<"recorded" | "live">(focus?.mode ?? "recorded");
   const [agent, setAgent] = useState(() => localStorage.getItem("tg_agent_url") || "http://localhost:8001");
   const [live, setLive] = useState<Incident[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -98,6 +98,13 @@ export function IncidentsView({ recorded }: { recorded: IncidentsFile | null }) 
     return () => clearInterval(id);
   }, [mode, agent]); // eslint-disable-line react-hooks/exhaustive-deps
   const list = mode === "live" ? live ?? [] : recorded?.incidents ?? [];
+  const ids = list.map((i) => i.id).join("|");
+  // the control room asked for one incident: select it once it is in the list
+  useEffect(() => {
+    if (!focus) return;
+    const k = ids.split("|").indexOf(focus.id);
+    if (k >= 0) setSel(k);
+  }, [focus, ids]);
   const inc = list[Math.min(sel, list.length - 1)];
   return (
     <>
@@ -114,6 +121,9 @@ export function IncidentsView({ recorded }: { recorded: IncidentsFile | null }) 
         </div>
         {err && mode === "live" && <p className="miss">{err}</p>}
         {!list.length && <p className="muted">No incidents yet.</p>}
+        {focus && list.length > 0 && !list.some((i) => i.id === focus.id) && (
+          <p className="muted">Incident {focus.id} is not in this list{mode === "live" ? " (the agent service may not have investigated it)" : ""}.</p>
+        )}
       </Card>
       {inc && <IncidentDetail inc={inc} agent={mode === "live" ? agent : undefined} onChange={load} />}
     </>

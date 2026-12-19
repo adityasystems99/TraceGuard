@@ -194,6 +194,17 @@ a laptop. So a script exports the real result files into JSON, and the React app
 is in that JSON, each file tagged with its source run. Live mode is a separate tab that polls the
 API directly when one is reachable.
 
+**A control room that never guesses.** The opening page separates "no data" from "all good":
+when the API is unreachable, warming up or stale, the risk and indicators show N/A and the page
+says why, instead of a calm green. An alert counts as "preceded the breach" only when an SLO
+incident (2+ breaching windows) starts after the alert and within the model's 60 s horizon, and
+mitigations are labelled advisory.
+
+**Decoration that costs almost nothing.** The green "river" behind the control room is static
+SVG that only moves with CSS `transform` and `opacity`. The browser can animate those on the
+GPU compositor without re-running layout or paint. It ignores clicks, stops under
+`prefers-reduced-motion` and is hidden when printing.
+
 **Laptop sleep is a data-quality bug.** When the machine sleeps, the cluster sleeps too, and the
 empty windows would look exactly like a traffic outage. Recorded suspend periods are therefore
 masked as missing data before labelling, so a sleep can never become a fake incident.

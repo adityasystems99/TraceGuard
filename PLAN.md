@@ -8,6 +8,11 @@
   runs from an empty `results/eval` and in a fresh clone without `data/` (data parts marked
   skipped). The dashboard has a Results tab. README, RESULTS, INTERVIEW_NOTES and DECISIONS
   are updated from those files.
+- **Since then (2026-12-17):** the dashboard opens on a "Control room" page (live API or a
+  recorded demo run; honest loading/disconnected/stale/warming states; risk timeline with
+  alerts, breaches and injected faults). Checked with `npm run build`, `npm run lint` and
+  headless-browser renders (recorded, alert, live, disconnected, 390 px mobile). Build, lint,
+  ruff and pytest (107 passed) re-run 2026-12-19.
 - **Next:** nothing planned. Optional: run the agent with an LLM once a key is configured
   (`ant auth login` or `ANTHROPIC_API_KEY`, then `TG_AGENT_LLM=1`) and add its numbers to the
   report.

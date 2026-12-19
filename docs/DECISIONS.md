@@ -343,3 +343,15 @@ one file, no extra container in Docker's 16 GB, and enough for one laptop.
   committed `results/refundguard/` files exactly.
 - **UI.** The exporter copies the report to `web/public/data/eval.json`, and a new "Results"
   tab renders it. The tab was checked with a headless-browser screenshot.
+
+## 2026-12-17 — Control-room opening page (web only)
+- **No backend change.** The API has no history endpoint, so in Live mode the timeline and the
+  alert list cover only the windows seen since the page connected (up to 360). A `/history`
+  endpoint would fix that; it is not built, and the page says what it covers.
+- **SLO limits shown on the tiles** come from the recorded dataset's config
+  (`timeline.json` → `slo`) and are labelled that way; the live API does not publish them.
+- **"Preceded the breach"** uses the dataset's incident definition (2+ consecutive breaching
+  windows) within the alert's 60 s horizon; single breaching windows are reported separately.
+- **Colours.** The dark theme is scoped to the control room. Blue series on the dark surface
+  passed the palette validator; blue + violet for injected faults failed it, so faults use a
+  neutral hatched texture with a text label instead of a second hue.

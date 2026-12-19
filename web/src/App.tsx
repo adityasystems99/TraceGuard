@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { loadRecorded } from "./data";
-import type { Recorded } from "./types";
+import { defaultApiUrl, loadRecorded } from "./data";
+import type { IncidentFocus, Recorded } from "./types";
 import { MODEL_LABELS } from "./theme";
 import { Card, Markdown, StatTile } from "./components/common";
 import { fmtStat } from "./format";
@@ -12,8 +12,10 @@ import { ArchitectureView } from "./components/ArchitectureView";
 import { IncidentsView } from "./components/IncidentsView";
 import { RefundView } from "./components/RefundView";
 import { ResultsView } from "./components/ResultsView";
+import { ControlRoom, type CrMode } from "./components/ControlRoom";
+import { RiverBackdrop } from "./components/RiverBackdrop";
 
-const TABS = ["Overview", "Fault timeline", "Service risk", "Models", "Results", "Live", "Incidents", "Refund queue", "Architecture", "Interview notes"] as const;
+const TABS = ["Control room", "Overview", "Fault timeline", "Service risk", "Models", "Results", "Live", "Incidents", "Refund queue", "Architecture", "Interview notes"] as const;
 type Tab = (typeof TABS)[number];
 
 function Overview({ data }: { data: Recorded }) {
@@ -103,25 +105,48 @@ function Overview({ data }: { data: Recorded }) {
 export default function App() {
   const [data, setData] = useState<Recorded | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>(() => (TABS as readonly string[]).includes(location.hash.slice(1).replace(/-/g, " ")) ? (location.hash.slice(1).replace(/-/g, " ") as Tab) : "Overview");
+  const [tab, setTab] = useState<Tab>(() => (TABS as readonly string[]).includes(location.hash.slice(1).replace(/-/g, " ")) ? (location.hash.slice(1).replace(/-/g, " ") as Tab) : "Control room");
+  // control-room data source: Live when an API URL is configured, else Recorded (remembered)
+  const [crMode, setCrMode] = useState<CrMode>(() => {
+    const saved = localStorage.getItem("tg_cr_mode");
+    return saved === "live" || saved === "recorded" ? saved : defaultApiUrl() ? "live" : "recorded";
+  });
+  const [focus, setFocus] = useState<IncidentFocus | null>(null);
 
   useEffect(() => {
     loadRecorded().then(setData).catch((e) => setErr(String(e)));
   }, []);
   useEffect(() => {
     history.replaceState(null, "", `#${tab.replace(/ /g, "-")}`);
+    // the control room is the dark "operations" view; the other tabs keep the light report style
+    document.documentElement.dataset.theme = tab === "Control room" ? "dark" : "light";
   }, [tab]);
+
+  const chooseMode = (m: CrMode) => {
+    setCrMode(m);
+    localStorage.setItem("tg_cr_mode", m);
+  };
+  const openIncident = (id: string, mode: "recorded" | "live") => {
+    setFocus({ id, mode, nonce: Date.now() });
+    setTab("Incidents");
+    window.scrollTo(0, 0);
+  };
 
   const prov = data?.results.provenance;
   const isShort = prov?.run === "short";
+  const control = tab === "Control room";
   return (
     <div className="app">
+      {control && <RiverBackdrop />}
       <header>
         <div>
           <h1>TraceGuard</h1>
           <p className="subtitle">Predicting microservice failures from distributed traces, before users notice</p>
         </div>
-        {prov && tab !== "Live" && (
+        {control && (crMode === "live"
+          ? <div className="badge live">LIVE MODE<small>polling the TraceGuard API</small></div>
+          : <div className="badge" title="source: results/demo/*.json">RECORDED RUN · make demo<small>saved API outputs, not live</small></div>)}
+        {prov && !control && tab !== "Live" && (
           <div className={`badge ${isShort ? "warn" : ""}`} title={`source: ${prov.source}`}>
             RECORDED RUN · {prov.run}
             {isShort ? " (smoke test, not final results)" : ""}
@@ -137,14 +162,15 @@ export default function App() {
       </nav>
       <main>
         {err && <Card title="Could not load recorded data"><p>{err}</p></Card>}
-        {!data && !err && <p className="muted">Loading recorded run…</p>}
+        {!data && !err && !control && <p className="muted">Loading recorded run…</p>}
+        {control && <ControlRoom recorded={data} recordedError={err} mode={crMode} onMode={chooseMode} onOpenIncident={openIncident} />}
         {data && tab === "Overview" && <Overview data={data} />}
         {data && tab === "Fault timeline" && <TimelineView data={data} />}
         {data && tab === "Service risk" && <RiskView data={data} />}
         {data && tab === "Models" && <ModelsView data={data} />}
         {data && tab === "Results" && <ResultsView data={data.evaluation} />}
         {tab === "Live" && <LiveView />}
-        {data && tab === "Incidents" && <IncidentsView recorded={data.incidents} />}
+        {data && tab === "Incidents" && <IncidentsView key={focus?.nonce ?? 0} recorded={data.incidents} focus={focus} />}
         {data && tab === "Refund queue" && <RefundView data={data.refund} />}
         {data && tab === "Architecture" && <ArchitectureView data={data} />}
         {data && tab === "Interview notes" && <Card><Markdown text={data.notes} /></Card>}

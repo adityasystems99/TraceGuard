@@ -5,6 +5,17 @@ export const WARNING = "#fbb315";
 export const GOOD = "#0aac23";
 export const TEXT2 = "#666666";
 
+/** Control-room (dark) chart chrome. The series blue is the validated dark step of SERIES[0]
+ * (checked with the dataviz validator against the dark card surface). */
+export const DARK = {
+  surface: "#12181c",
+  ink: "#e8edf0",
+  ink2: "#a3adb5",
+  grid: "#26313a",
+  axis: "#46525c",
+  series: "#338ced",
+};
+
 export const FAULT_COLORS: Record<string, string> = {
   "net-delay": SERIES[0],
   "cpu-stress": SERIES[1],
