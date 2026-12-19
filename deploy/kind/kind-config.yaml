@@ -1,5 +1,7 @@
 # Single-node kind cluster for TraceGuard. The frontend NodePort 30080 is exposed on localhost:18080,
-# on loopback only (IPv4 and IPv6), so other machines on the network cannot reach the shop.
+# on IPv4 loopback only, so other machines on the network cannot reach the shop. No [::1] mapping:
+# the cluster is IPv4-only, so an IPv6 forward would accept connections and then drop them
+# (tested), which is worse than letting clients fall back to 127.0.0.1.
 # Port mappings are fixed when the cluster is created: an existing cluster keeps its old binding
 # until it is recreated (make down && make up).
 kind: Cluster
@@ -11,8 +13,4 @@ nodes:
       - containerPort: 30080
         hostPort: 18080
         listenAddress: "127.0.0.1"
-        protocol: TCP
-      - containerPort: 30080
-        hostPort: 18080
-        listenAddress: "::1"
         protocol: TCP

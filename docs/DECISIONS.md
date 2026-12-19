@@ -366,8 +366,20 @@ one file, no extra container in Docker's 16 GB, and enough for one laptop.
   Python client dialling `localhost` would pay that wait before falling back to IPv4. A
   throwaway container bound to both answered on `::1` and `127.0.0.1` and refused the LAN
   addresses.
-- **kind shop port (18080).** `deploy/kind/kind-config.yaml` now sets `listenAddress` for both
-  loopback addresses. kind fixes port mappings when a cluster is created, so the running
+- **Correction (same day): the API must listen on both families.** The kind network has IPv6,
+  so Docker forwards `[::1]` to the container's IPv6 address. uvicorn's `--host 0.0.0.0` is
+  IPv4 only, so `localhost:8000` connected and then got an empty reply (the first version of
+  this change, already pushed, had this bug; `make up`'s health wait only passed by luck).
+  `--host ::` is IPv6-only (asyncio marks IPv6 server sockets V6ONLY). Compose now runs the
+  API with `--host ""`, which opens one socket per family. Checked at the HTTP level: the API,
+  Grafana, Prometheus and Jaeger answer on `localhost`, `[::1]` and `127.0.0.1`. A Kafka
+  client lists the topics via `localhost:29092`. All five ports are refused on every LAN
+  address.
+- **kind shop port (18080): IPv4 loopback only.** The kind cluster is IPv4-only. A `[::1]`
+  mapping was tried on a throwaway cluster: it accepted connections and dropped them, so
+  `localhost` failed outright instead of falling back to IPv4. The config therefore sets
+  `listenAddress: 127.0.0.1` only (tested on a throwaway cluster: 127.0.0.1 and `localhost`
+  answer, the LAN address is refused). kind fixes port mappings at creation, so the running
   cluster keeps its old all-interfaces binding until `make down && make up`.
 - **Tunnels still work.** A tunnel such as `cloudflared tunnel --url http://localhost:8000`
   runs on the host and connects over loopback. Only tunnel the read-only API, never the agent

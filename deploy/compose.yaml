@@ -90,6 +90,10 @@ services:
     container_name: traceguard-api
     hostname: traceguard-api
     ports: ["127.0.0.1:8000:8000", "[::1]:8000:8000"]
+    # The kind network has IPv6, so the [::1] forward reaches the container over IPv6:
+    # listen on every address family (host "") instead of the image default 0.0.0.0 (IPv4 only);
+    # "::" would be IPv6-only, because asyncio marks IPv6 server sockets V6ONLY.
+    command: ["uvicorn", "traceguard.serve.app:app", "--host", "", "--port", "8000"]
     environment:
       TG_KAFKA: kafka:9092
     depends_on:
