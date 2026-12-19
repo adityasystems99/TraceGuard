@@ -7,15 +7,14 @@ IDE) can call.
   list_incidents           recent incidents (ids, status, severity)
   list_open_tasks          open team tasks with owners and due times
 
-Every tool only reads (the TraceGuard API and the agent's SQLite store). Nothing here can scale,
+Every tool only reads (the TraceGuard API and the agent's store). Nothing here can scale,
 roll back or change any state; approvals stay in the agent service behind a human.
 
-Run (stdio): python -m traceguard.mcp_server     env: TG_DB, TG_API_URL
+Run (stdio): python -m traceguard.mcp_server
+env: TG_DATABASE_URL (or legacy TG_DB, a SQLite path), TG_API_URL
 """
 
 from __future__ import annotations
-
-import os
 
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
@@ -104,7 +103,7 @@ def build_server(store: Store, backend) -> MCPServer:
 
 
 def main() -> None:
-    store = Store(os.environ.get("TG_DB", "data/traceguard.db"))
+    store = Store.from_env()
     build_server(store, LiveBackend()).run("stdio")
 
 

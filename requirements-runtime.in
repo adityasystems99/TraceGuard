@@ -1,0 +1,30 @@
+# Runtime-only dependencies for the backend image (api, predictor, agent, migrate).
+# Compiled with hashes into requirements-runtime.lock, constrained by requirements.lock so the
+# versions match the dev environment exactly:
+#   uv pip compile requirements-runtime.in -o requirements-runtime.lock --universal \
+#     --python-version 3.12 --index-strategy unsafe-best-match --emit-index-url \
+#     --generate-hashes -c requirements.lock
+# Not here on purpose: pytest, ruff (dev tools), matplotlib, scikit-learn, pyarrow (research and
+# training only), mcp (the MCP server is not part of the image).
+--extra-index-url https://download.pytorch.org/whl/cpu
+# model inference (serve)
+torch
+numpy
+pandas
+# HTTP services
+fastapi
+uvicorn
+pydantic
+prometheus-client
+httpx
+# Kafka and the OTLP span decoder
+confluent-kafka
+opentelemetry-proto
+protobuf
+# agent: ownership/runbook config, optional LLM planner (only used when a key is configured)
+pyyaml
+anthropic
+# auth (OIDC JWT validation) and the agent's PostgreSQL backend
+pyjwt[crypto]
+psycopg[binary]
+psycopg-pool

@@ -66,14 +66,16 @@ def build_tensor(df: pd.DataFrame, window_s: int = 10):
     fi = {f: i for i, f in enumerate(FEATURES)}
 
     svc = df[(df.kind == "svc") & df.name.isin(SERVICES)]
-    ti = svc.window_start.map(tindex).to_numpy()
-    si = svc.name.map(sindex).to_numpy()
-    for col, feat in (("count", "srv_count"), ("error_rate", "srv_err"), ("p50_ms", "srv_p50"),
-                      ("p95_ms", "srv_p95"), ("p99_ms", "srv_p99")):
-        X[ti, si, fi[feat]] = svc[col].to_numpy()
+    if not svc.empty:  # empty: only unknown services in these windows (indices would be float)
+        ti = svc.window_start.map(tindex).to_numpy()
+        si = svc.name.map(sindex).to_numpy()
+        for col, feat in (("count", "srv_count"), ("error_rate", "srv_err"),
+                          ("p50_ms", "srv_p50"), ("p95_ms", "srv_p95"), ("p99_ms", "srv_p99")):
+            X[ti, si, fi[feat]] = svc[col].to_numpy()
 
     edges = df[df.kind == "edge"].copy()
-    parts = edges.name.str.split("->", expand=True)
+    # reindex: a split of zero edge rows (or names without "->") has fewer than two columns
+    parts = edges.name.str.split("->", expand=True).reindex(columns=[0, 1])
     edges["src"], edges["dst"] = parts[0], parts[1]
     edges = edges[edges.src.isin(SERVICES) & edges.dst.isin(SERVICES)]
     edge_counts = np.zeros((N, N), dtype=np.float64)
@@ -81,6 +83,8 @@ def build_tensor(df: pd.DataFrame, window_s: int = 10):
         edge_counts[sindex[src], sindex[dst]] = g["count"].sum()
 
     for key, prefix in (("dst", "in"), ("src", "out")):
+        if edges.empty:  # no calls between known services in these windows
+            break
         g = edges.assign(err_n=edges["errors"], w_p50=edges["p50_ms"] * edges["count"])
         agg = g.groupby(["window_start", key]).agg(
             count=("count", "sum"), err_n=("err_n", "sum"), w_p50=("w_p50", "sum"),

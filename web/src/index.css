@@ -265,3 +265,14 @@ main button { font: inherit; font-size: 13px; padding: 3px 10px; border-radius: 
   .river-layer, .cr-pulse { animation: none !important; }
 }
 @media print, (forced-colors: active) { .river { display: none; } }
+
+/* runtime-config and sign-in notices (src/App.tsx Banners) */
+.banner { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; border: 1px solid #c98a00; background: #fff8e6; color: #5c3f00; font-size: 14px; }
+.banner.warn { border-color: var(--critical); background: #fdecec; color: #7a1d1d; }
+.banner a { color: inherit; font-weight: 600; }
+.banner button, .act { font: inherit; font-size: 13px; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+.act:disabled { opacity: 0.55; cursor: not-allowed; }
+.signout { align-self: center; font-size: 13px; color: var(--accent); }
+.whoami { font-size: 13px; color: var(--text2); }
+.endpoint { font-size: 13px; color: var(--text2); }
+.decision-msg { margin: 8px 0 0; font-size: 13px; }

@@ -133,6 +133,12 @@ protobuf==7.37.0
     # via
     #   -r requirements.in
     #   opentelemetry-proto
+psycopg==3.3.10
+    # via -r requirements.in
+psycopg-binary==3.3.10 ; implementation_name != 'pypy'
+    # via psycopg
+psycopg-pool==3.3.4
+    # via -r requirements.in
 pyarrow==26.0.1
     # via -r requirements.in
 pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
@@ -149,7 +155,9 @@ pydantic-core==2.50.5
 pygments==2.21.0
     # via pytest
 pyjwt==2.15.1
-    # via mcp
+    # via
+    #   -r requirements.in
+    #   mcp
 pyparsing==3.3.3
     # via matplotlib
 pytest==9.2.0
@@ -210,6 +218,8 @@ typing-extensions==4.16.0
     #   mcp
     #   mcp-types
     #   opentelemetry-api
+    #   psycopg
+    #   psycopg-pool
     #   pydantic
     #   pydantic-core
     #   referencing
@@ -224,6 +234,7 @@ typing-inspection==0.4.5
 tzdata==2026.6
     # via
     #   pandas
+    #   psycopg
     #   python-dateutil
 uvicorn==0.57.0
     # via

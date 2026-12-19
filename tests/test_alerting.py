@@ -144,7 +144,7 @@ class FakeProducer:
     def __init__(self, fail=False):
         self.msgs, self.fail = [], fail
 
-    def produce(self, topic, key, value):
+    def produce(self, topic, key, value, on_delivery=None):
         if self.fail:
             raise BufferError("queue full")
         self.msgs.append((topic, key.decode(), json.loads(value)))
@@ -188,6 +188,7 @@ def test_healthz_readyz_fallback(tmp_path, monkeypatch):
     with TestClient(app) as c:
         assert c.get("/healthz").json() == {"status": "alive"}
         r = c.get("/readyz").json()
-        assert r["ready"] and r["mode"] == "fallback"
+        # contract: /readyz carries only {ready, checks, role}; the mode is on /health
+        assert r["ready"] and c.get("/health").json()["mode"] == "fallback"
         assert c.post("/predict", json={"windows": [[[0.0]]]}).status_code == 503
         assert "traceguard_fallback_mode 1.0" in c.get("/metrics").text

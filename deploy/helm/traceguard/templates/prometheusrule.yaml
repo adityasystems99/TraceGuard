@@ -1,0 +1,15 @@
+{{- if .Values.monitoring.prometheusOperator }}
+# Same rules as deploy/prometheus/rules/traceguard-alerts.yml (copied to files/).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "traceguard.fullname" . }}
+  labels:
+    {{- include "traceguard.labels" . | nindent 4 }}
+    {{- with .Values.monitoring.prometheusRule.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  {{- $rules := .Files.Get "files/traceguard-alerts.yml" | fromYaml }}
+  {{- toYaml (dict "groups" $rules.groups) | nindent 2 }}
+{{- end }}

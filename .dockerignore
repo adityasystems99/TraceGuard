@@ -1,10 +1,30 @@
-.venv
-data
-models
-logs
-results
-docs
-.git
+# Build context for the backend Dockerfile: an allowlist. Everything is excluded (web/, tests/,
+# scripts/, results/, docs/, data/, models/, logs/, .env*, .git, caches, ...) except the files the
+# image copies. Later lines win, so the cache/secret exclusions at the end apply inside the allowed
+# directories too.
+*
+!Dockerfile
+!requirements-runtime.lock
+!traceguard/
+!deploy/
+deploy/*
+!deploy/model/
+deploy/model/*
+!deploy/model/bundle.pt
+!deploy/model/bundle.json
+!deploy/ownership.yaml
+!docs/
+docs/*
+!docs/runbooks/
+!results/
+results/*
+!results/full/
+!results/full/rootcause_rules.json
+
 **/__pycache__
-.pytest_cache
-.ruff_cache
+**/*.pyc
+**/.pytest_cache
+**/.ruff_cache
+**/.env*
+**/*.pem
+**/*.secret

@@ -1,0 +1,14 @@
+apiVersion: v2
+name: traceguard
+description: >-
+  TraceGuard: predicts microservice failures from distributed traces (predictor, inference API,
+  incident agent, OpenTelemetry Collector, web dashboard and gateway).
+type: application
+# Chart version. appVersion is informational: the deployed version is image.tag (required).
+version: 0.1.0
+appVersion: "0.1.0-rc1"
+kubeVersion: ">=1.30.0-0"
+home: https://github.com/adityasystems99/TraceGuard
+sources:
+  - https://github.com/adityasystems99/TraceGuard
+keywords: [observability, aiops, opentelemetry, kafka]

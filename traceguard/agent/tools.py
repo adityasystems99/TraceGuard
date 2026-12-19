@@ -7,8 +7,14 @@ them, and the brief verifier only accepts claims that cite ids recorded in the s
 
 Backends are injectable: `LiveBackend` talks to the TraceGuard API, Prometheus, Jaeger and
 kubectl (with timeouts, retries and circuit breakers); tests pass a backend that replays
-recorded responses. No tool can change the cluster: the only kubectl verbs used here are
-get/logs, and actions that change things live in approvals.py behind a human approval.
+recorded responses. No tool can change the cluster: `LiveBackend.kubectl` refuses any verb
+other than get/describe/logs/events. Actions that change things go through
+`LiveBackend.kubectl_write`, which only approvals.py calls after a human approval; it is never
+retried, has its own circuit breaker and re-checks the allow-list itself.
+
+kubectl: TG_KUBECTL (binary, default "kubectl"), TG_KUBE_CONTEXT (default "kind-traceguard" in
+dev/test, empty in staging/prod = no --context flag, i.e. the pod's service-account
+credentials), TG_NAMESPACE (default "default").
 """
 
 from __future__ import annotations
@@ -30,22 +36,40 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from traceguard.collect.windows import is_ignored
 from traceguard.data.dataset import SERVICES
 from traceguard.resilience import CircuitBreaker, retry
+from traceguard.settings import env_float, env_int, env_str, is_production_like
 
 ROOT = Path(__file__).resolve().parents[2]
 Service = Literal[tuple(SERVICES)]  # type: ignore[valid-type]
 
 
 # ---------------------------------------------------------------- backends
+READ_VERBS = ("get", "describe", "logs", "events")
+MAX_LOG_CHARS = 2_000_000  # cap on kubectl logs text searched with a regex
+MAX_LINE_CHARS = 2_000
+
+
+def kube_context() -> str:
+    """TG_KUBE_CONTEXT; default kind-traceguard in dev/test, none (in-cluster) in staging/prod."""
+    default = "" if is_production_like() else "kind-traceguard"
+    value = os.environ.get("TG_KUBE_CONTEXT")
+    return default if value is None else value.strip()
+
+
 class LiveBackend:
-    """Real HTTP + kubectl calls, each with a timeout, retries (backoff + jitter) and a breaker."""
+    """Real HTTP + kubectl calls, each with a timeout, retries (backoff + jitter) and a breaker.
+
+    Reads (get_json, kubectl) are retried; the mutating kubectl_write is not, and it has its
+    own breaker so failing read tools cannot block an approved action (and vice versa)."""
 
     def __init__(self):
         env = os.environ.get
         self.api = env("TG_API_URL", "http://localhost:8000")
         self.prom = env("TG_PROM_URL", "http://localhost:9090")
         self.jaeger = env("TG_JAEGER_URL", "http://localhost:16686")
-        self.context = env("TG_KUBE_CONTEXT", "kind-traceguard")
-        self.namespace = env("TG_NAMESPACE", "default")
+        self.kubectl_bin = env_str("TG_KUBECTL", "kubectl")
+        self.context = kube_context()
+        self.namespace = env("TG_NAMESPACE", "default").strip() or "default"
+        self.write_timeout = env_float("TG_KUBECTL_WRITE_TIMEOUT_S", 20.0)
         self.breakers: dict[str, CircuitBreaker] = {}
 
     def _breaker(self, name: str) -> CircuitBreaker:
@@ -64,8 +88,15 @@ class LiveBackend:
 
         return self._breaker(base).call(lambda: retry(call, attempts=3, base_s=0.3))
 
+    def _cmd(self, namespace: str, args: list[str]) -> list[str]:
+        ctx = ["--context", self.context] if self.context else []
+        return [self.kubectl_bin, *ctx, "-n", namespace, *args]
+
     def kubectl(self, args: list[str], timeout: float = 15.0) -> str:
-        cmd = ["kubectl", "--context", self.context, "-n", self.namespace, *args]
+        """Read-only kubectl (get/describe/logs/events), retried with backoff."""
+        if not args or args[0] not in READ_VERBS:
+            raise PermissionError(f"kubectl verb {args[:1]} is not a read-only verb")
+        cmd = self._cmd(self.namespace, args)
 
         def call():
             p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
@@ -74,6 +105,31 @@ class LiveBackend:
             return p.stdout
 
         return self._breaker("kubectl").call(lambda: retry(call, attempts=2, base_s=0.5))
+
+    def kubectl_write(self, args: list[str], namespace: str | None = None,
+                      timeout: float | None = None) -> str:
+        """One mutating kubectl call for an approved action: allow-listed, never retried.
+
+        A timeout raises ExecutionTimeout (the effect is unknown and must be checked by a
+        person); a non-zero exit raises RuntimeError."""
+        from traceguard.agent.approvals import ExecutionTimeout, check_write_command
+
+        namespace = namespace or self.namespace
+        check_write_command(args, namespace)
+        cmd = self._cmd(namespace, args)
+        limit = timeout or self.write_timeout
+
+        def call():
+            try:
+                p = subprocess.run(cmd, capture_output=True, text=True, timeout=limit)
+            except subprocess.TimeoutExpired:
+                raise ExecutionTimeout(
+                    f"kubectl {args[0]} did not finish within {limit:.0f}s") from None
+            if p.returncode != 0:
+                raise RuntimeError(p.stderr.strip()[:500])
+            return p.stdout
+
+        return self._breaker("kubectl-write").call(call)
 
     def now(self) -> float:
         return time.time()
@@ -211,10 +267,30 @@ def query_metrics(b, ctx, a: QueryMetrics):
     return res, [{"id": eid, "kind": "metric", "detail": json.dumps(res)}]
 
 
+# A quantified group that itself contains a quantifier, e.g. (a+)+ or (\w*)*: the classic
+# shape of catastrophic backtracking. Python's re has no timeout, so such patterns are refused.
+_NESTED_QUANTIFIER = re.compile(r"\((?:[^()\\]|\\.)*[+*}](?:[^()\\]|\\.)*\)\s*(?:[+*]|\{\d)")
+
+
+def safe_regex(pattern: str) -> re.Pattern:
+    """Compile an LLM-supplied pattern with bounds: length <= 200, no nested quantifiers, no
+    backreferences. Raises ValueError with a short reason otherwise."""
+    if len(pattern) > 200:
+        raise ValueError("pattern longer than 200 characters")
+    if _NESTED_QUANTIFIER.search(pattern) or re.search(r"\\[1-9]|\(\?P=", pattern):
+        raise ValueError("pattern has nested quantifiers or backreferences")
+    try:
+        return re.compile(pattern, re.IGNORECASE)
+    except re.error as e:
+        raise ValueError(f"invalid regex: {e}") from None
+
+
 def search_logs(b, ctx, a: SearchLogs):
+    rx = safe_regex(a.pattern)
     text = b.kubectl(["logs", f"deploy/{a.service}", f"--since={a.minutes}m", "--tail=2000"])
-    rx = re.compile(a.pattern, re.IGNORECASE)
-    hits = [ln.strip() for ln in text.splitlines() if rx.search(ln)]
+    text = text[-MAX_LOG_CHARS:]  # bounded input: at most 2000 lines, each cut to 2000 chars
+    hits = [ln.strip() for ln in (x[:MAX_LINE_CHARS] for x in text.splitlines())
+            if rx.search(ln)]
     shown = hits[-5:]
     ev = [{"id": f"log:{a.service}:{_sha(ln)}", "kind": "log", "detail": ln[:500]}
           for ln in shown]
@@ -358,9 +434,17 @@ class LimitExceeded(RuntimeError):
 
 @dataclass
 class Limits:
-    max_tool_calls: int = int(os.environ.get("TG_AGENT_MAX_TOOL_CALLS", "20"))
-    max_tokens: int = int(os.environ.get("TG_AGENT_MAX_TOKENS", "80000"))
-    max_seconds: float = float(os.environ.get("TG_AGENT_MAX_SECONDS", "180"))
+    """Hard per-incident limits, read from the environment when a Limits is created."""
+    max_tool_calls: int = field(default_factory=lambda: env_int("TG_AGENT_MAX_TOOL_CALLS", 20))
+    max_tokens: int = field(default_factory=lambda: env_int("TG_AGENT_MAX_TOKENS", 80000))
+    max_seconds: float = field(default_factory=lambda: env_float("TG_AGENT_MAX_SECONDS", 180.0))
+
+
+def fallback_limits() -> Limits:
+    """Budget of the deterministic fallback after an LLM failure (it makes about 11 calls)."""
+    return Limits(max_tool_calls=env_int("TG_AGENT_FALLBACK_MAX_TOOL_CALLS", 12),
+                  max_tokens=10**9,
+                  max_seconds=env_float("TG_AGENT_FALLBACK_MAX_SECONDS", 90.0))
 
 
 @dataclass

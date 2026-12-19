@@ -1,0 +1,38 @@
+# Copy this file to a private values file and replace every example value before installing.
+# The chart deliberately does not create Kafka, PostgreSQL, an identity provider, or TLS
+# certificates: use managed services or install them separately.
+environment: staging
+
+image:
+  repository: ghcr.io/adityasystems99/traceguard
+  tag: "REPLACE_WITH_RELEASE_TAG"
+web:
+  image:
+    repository: ghcr.io/adityasystems99/traceguard-web
+    tag: "REPLACE_WITH_RELEASE_TAG"
+
+corsOrigins: https://traceguard-staging.example.com
+auth:
+  mode: oidc
+  oidc:
+    issuer: https://idp.example.com/realms/traceguard
+    audience: traceguard
+
+kafka:
+  bootstrap: kafka.example.internal:9093
+  securityProtocol: SASL_SSL
+  sasl:
+    existingSecret: traceguard-kafka
+  tls:
+    existingSecret: traceguard-kafka-ca
+
+agent:
+  database:
+    existingSecret: traceguard-postgres
+
+ingress:
+  enabled: true
+  host: traceguard-staging.example.com
+  tls:
+    enabled: true
+    secretName: traceguard-staging-tls

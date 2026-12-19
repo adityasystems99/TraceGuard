@@ -1,0 +1,50 @@
+TraceGuard {{ include "traceguard.version" . }} is deployed as release "{{ .Release.Name }}" in namespace "{{ .Release.Namespace }}" (environment: {{ .Values.environment }}).
+
+Components:
+  api        {{ include "traceguard.componentName" (list . "api") }}:{{ .Values.api.service.port }} (TG_ROLE=api{{ if .Values.api.autoscaling.enabled }}, HPA {{ .Values.api.autoscaling.minReplicas }}-{{ .Values.api.autoscaling.maxReplicas }}{{ end }})
+{{- if .Values.predictor.enabled }}
+  predictor  {{ .Values.predictor.replicaCount }} replica(s), one active, the others hot standbys (TG_ROLE=predictor)
+{{- end }}
+{{- if .Values.agent.enabled }}
+  agent      {{ include "traceguard.componentName" (list . "agent") }}:{{ .Values.agent.service.port }}; actions allowed in: {{ join ", " .Values.agent.kube.actionNamespaces }}{{ if not .Values.agent.rbac.allowActions }} (RBAC: read-only){{ end }}
+{{- end }}
+{{- if .Values.otelCollector.enabled }}
+  collector  send OTLP to {{ include "traceguard.componentName" (list . "otel-collector") }}.{{ .Release.Namespace }}:4317 (gRPC) or :4318 (HTTP)
+{{- end }}
+{{- if .Values.web.enabled }}
+  web        {{ include "traceguard.componentName" (list . "web") }}:{{ .Values.web.service.port }} (dashboard + gateway: /api/ -> api, /agent/ -> agent)
+{{- end }}
+
+{{- if .Values.ingress.enabled }}
+
+Open: https://{{ .Values.ingress.host }}/{{ if .Values.authProxy.enabled }} (sign-in through the auth proxy){{ end }}
+{{- else if .Values.web.enabled }}
+
+No ingress. To look at the dashboard locally:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "traceguard.componentName" (list . "web") }} 8080:{{ .Values.web.service.port }}
+  then open http://localhost:8080/
+{{- end }}
+
+Check the rollout:
+  kubectl -n {{ .Release.Namespace }} get pods -l app.kubernetes.io/instance={{ .Release.Name }}
+  kubectl -n {{ .Release.Namespace }} logs deploy/{{ include "traceguard.componentName" (list . "predictor") }}
+
+{{- if eq .Values.auth.mode "none" }}
+
+WARNING: auth.mode=none. Every request is treated as role "{{ .Values.auth.devRole }}". Dev/test only.
+{{- end }}
+{{- if and .Values.agent.enabled .Values.agent.database.devSqlite (not .Values.agent.database.existingSecret) }}
+
+WARNING: the agent uses a throwaway SQLite file in /tmp: incidents and approvals are lost on restart.
+{{- end }}
+{{- if not .Values.modelRequired }}
+
+NOTE: modelRequired=false: without a valid model bundle the predictor scores with the fallback rule
+(visible as mode=fallback and the TraceGuardFallbackModeActive alert).
+{{- end }}
+{{- if not .Values.monitoring.prometheusOperator }}
+
+Monitoring: no ServiceMonitor/PrometheusRule (monitoring.prometheusOperator=false). Scrape port "http"
+path /metrics of the api, predictor and agent Services yourself and load
+deploy/prometheus/rules/traceguard-alerts.yml.
+{{- end }}

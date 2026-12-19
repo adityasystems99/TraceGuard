@@ -124,8 +124,7 @@ def customer_notices(brief: dict, store: Store, now: float | None = None, writer
         if s in SEGMENTS:
             seg, impact = SEGMENTS[s]
             segments.setdefault(seg, impact)
-    recent = [n for n in store.notifications() if n["channel"] == NOTICE_CHANNEL
-              and n["sent_at"] >= now - interval]
+    recent = store.recent_notifications(NOTICE_CHANNEL, now - interval)
     evidence = brief["summary"]["evidence"]
     for seg, impact in segments.items():
         if any(n["audience"] == seg for n in recent):
@@ -211,24 +210,28 @@ def team_tasks(brief: dict, store: Store, now: float | None = None) -> list[dict
 
 
 def check_tasks(store: Store, now: float | None = None) -> list[dict]:
-    """Remind at half the due time, escalate once overdue. Safe to call repeatedly."""
+    """Remind at half the due time, escalate once overdue. Safe to call repeatedly, and from
+    several replicas: each reminder/escalation is claimed with a conditional UPDATE first.
+    Tasks of resolved incidents get no more reminders."""
     now = now or time.time()
     events = []
-    for t in store.tasks(status="open"):
+    for t in store.open_tasks_of_active_incidents():
         half = t["created_at"] + (t["due_at"] - t["created_at"]) / 2
         if now >= t["due_at"] and not t["escalated_at"]:
+            if not store.mark_task(t["id"], "escalated_at", now):
+                continue  # another replica got there first
             body = (f"ESCALATION: '{t['title']}' for {t['incident_id']} is overdue (due "
                     f"{_ts(t['due_at'])}, owner {t['owner']}, team {t['team']}).")
             store.add_notification(t["incident_id"], f"escalation:{ESCALATION}",
                                    f"task-{t['id']}", body, {"task_id": t["id"]}, now=now)
-            store.update_task(t["id"], escalated_at=now)
             kind = "task_escalated"
         elif now >= half and not t["reminded_at"] and not t["escalated_at"]:
+            if not store.mark_task(t["id"], "reminded_at", now):
+                continue
             ch = team_channel(t["team"])
             body = f"Reminder: '{t['title']}' for {t['incident_id']} is due {_ts(t['due_at'])}."
             store.add_notification(t["incident_id"], ch, f"task-{t['id']}", body,
                                    {"task_id": t["id"]}, now=now)
-            store.update_task(t["id"], reminded_at=now)
             kind = "task_reminded"
         else:
             continue
@@ -237,11 +240,17 @@ def check_tasks(store: Store, now: float | None = None) -> list[dict]:
     return events
 
 
-def complete_task(store: Store, task_id: int, by: str) -> None:
-    store.update_task(task_id, status="done")
-    t = [x for x in store.tasks() if x["id"] == task_id][0]
-    store.audit(t["incident_id"], 0, "workflow", {"event": "task_done", "task_id": task_id,
-                                                  "by": by})
+def complete_task(store: Store, task_id: int, by) -> dict | None:
+    """Mark a task done once. `by` is the Principal (or a name in scripts/tests); the audit row
+    records its subject and name. A repeat changes nothing and returns the current row."""
+    t = store.task(task_id)
+    if t is None:
+        return None
+    if store.complete_task(task_id, by):
+        store.audit(t["incident_id"], 0, "workflow",
+                    {"event": "task_done", "task_id": task_id,
+                     "by": getattr(by, "name", by)}, actor=by)
+    return store.task(task_id)
 
 
 # ---------------------------------------------------------------- support draft
@@ -255,8 +264,8 @@ def support_draft(brief: dict, store: Store) -> str:
               "if an order did not go through, please try again later and we will help if it "
               f"still fails.\n\nSorry for the trouble.\n(internal ref {iid}; do not quote the "
               "suspected cause to customers until the incident is resolved)")
-    store.add_notification(iid, "draft:support", "support", body, {"segment": seg})
-    store.audit(iid, 0, "workflow", {"event": "support_draft_recorded"})
+    if store.add_notification(iid, "draft:support", "support", body, {"segment": seg}):
+        store.audit(iid, 0, "workflow", {"event": "support_draft_recorded"})
     return body
 
 
@@ -300,7 +309,7 @@ def postmortem(store: Store, incident_id: str) -> str:
         first[key] = r["id"]
         lines.append(f"- {_ts(r['ts'])}: {what} [a{r['id']}]")
     lines += ["", "## Actions", ""]
-    approvals = [a for a in store.approvals() if a["incident_id"] == incident_id]
+    approvals = store.approvals_for(incident_id)
     if not approvals:
         lines.append("- No reversible action was requested.")
     for a in approvals:

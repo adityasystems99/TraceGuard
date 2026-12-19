@@ -32,6 +32,9 @@ class RecordingBackend:
         self.records[_key("kubectl", args)] = out
         return out
 
+    def kubectl_write(self, args, namespace=None, timeout=None):
+        return self.inner.kubectl_write(args, namespace=namespace, timeout=timeout)
+
     def now(self):
         return self.t0
 
@@ -54,6 +57,10 @@ class ReplayBackend:
     def kubectl(self, args, timeout=15.0):
         self.kubectl_calls.append(list(args))
         return self.records[_key("kubectl", args)]
+
+    def kubectl_write(self, args, namespace=None, timeout=None):
+        """Approved actions in tests: same path as kubectl (subclasses fake the write)."""
+        return self.kubectl(args)
 
     def now(self):
         return self.t0

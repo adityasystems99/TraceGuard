@@ -1,0 +1,154 @@
+{{- if .Values.agent.enabled }}
+{{- $name := include "traceguard.componentName" (list . "agent") }}
+{{- $sa := .Values.agent.serviceAccount.name | default $name }}
+{{- $apiUrl := .Values.agent.apiUrl | default (printf "http://%s:%v" (include "traceguard.componentName" (list . "api")) .Values.api.service.port) }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "traceguard.componentLabels" (list . "agent") | nindent 4 }}
+spec:
+  replicas: {{ .Values.agent.replicaCount }}
+  revisionHistoryLimit: 5
+  {{- include "traceguard.rollingUpdate" . | nindent 2 }}
+  selector:
+    matchLabels:
+      {{- include "traceguard.selectorLabels" (list . "agent") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "traceguard.componentLabels" (list . "agent") | nindent 8 }}
+      {{- with .Values.agent.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      serviceAccountName: {{ $sa }}
+      # The agent is the only component that talks to the Kubernetes API (kubectl, in-cluster).
+      automountServiceAccountToken: true
+      terminationGracePeriodSeconds: {{ .Values.pod.terminationGracePeriodSeconds }}
+      securityContext:
+        {{- include "traceguard.podSecurityContext" . | nindent 8 }}
+      {{- include "traceguard.scheduling" (list . "agent" .Values.agent) | nindent 6 }}
+      containers:
+        - name: agent
+          image: {{ include "traceguard.image" (dict "image" .Values.image "what" "image") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["python", "-m", "traceguard.agent.service"]
+          ports:
+            - {name: http, containerPort: 8001, protocol: TCP}
+          env:
+            - name: TG_HEALTH_PORT
+              value: "8001"
+            - name: TG_AGENT_HOST
+              value: 0.0.0.0
+            - name: TG_AGENT_PORT
+              value: "8001"
+            - name: TG_AGENT_CONSUME
+              value: "1"
+            - name: TG_DB_AUTO_MIGRATE
+              value: {{ (and .Values.agent.database.devSqlite (not .Values.agent.database.existingSecret)) | ternary "true" "false" | quote }}
+            {{- include "traceguard.dbEnv" . | nindent 12 }}
+            # Empty context: kubectl uses the pod's service-account credentials (in-cluster).
+            - name: TG_KUBE_CONTEXT
+              value: ""
+            - name: TG_KUBECTL
+              value: kubectl
+            - name: TG_NAMESPACE
+              value: {{ .Values.agent.kube.namespace | quote }}
+            - name: TG_ACTION_NAMESPACES
+              value: {{ join "," .Values.agent.kube.actionNamespaces | quote }}
+            - name: TG_MAX_SCALE_REPLICAS
+              value: {{ .Values.agent.kube.maxScaleReplicas | toString | quote }}
+            - name: TG_API_URL
+              value: {{ $apiUrl | quote }}
+            - name: TG_PROM_URL
+              value: {{ .Values.agent.prometheusUrl | quote }}
+            - name: TG_JAEGER_URL
+              value: {{ .Values.agent.jaegerUrl | quote }}
+            - name: TG_POSTMORTEM_DIR
+              value: /tmp/postmortems
+            {{- with .Values.agent.llm.model }}
+            - name: LLM_MODEL
+              value: {{ . | quote }}
+            {{- end }}
+            {{- if .Values.agent.llm.existingSecret }}
+            - name: TG_AGENT_LLM
+              value: "1"
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.agent.llm.existingSecret }}
+                  key: {{ .Values.agent.llm.key }}
+            {{- end }}
+            {{- include "traceguard.backendEnv" . | nindent 12 }}
+            {{- with .Values.agent.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          startupProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          {{- include "traceguard.lifecycle" . | nindent 10 }}
+          resources:
+            {{- toYaml .Values.agent.resources | nindent 12 }}
+          securityContext:
+            {{- include "traceguard.containerSecurityContext" . | nindent 12 }}
+          volumeMounts:
+            {{- include "traceguard.backendVolumeMounts" . | nindent 12 }}
+            {{- include "traceguard.dbVolumeMount" . | nindent 12 }}
+      volumes:
+        {{- include "traceguard.backendVolumes" . | nindent 8 }}
+        {{- include "traceguard.dbVolume" . | nindent 8 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "traceguard.componentLabels" (list . "agent") | nindent 4 }}
+    traceguard.io/job: traceguard-agent
+spec:
+  type: {{ .Values.agent.service.type }}
+  selector:
+    {{- include "traceguard.selectorLabels" (list . "agent") | nindent 4 }}
+  ports:
+    - {name: http, port: {{ .Values.agent.service.port }}, targetPort: http, protocol: TCP}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "traceguard.componentLabels" (list . "agent") | nindent 4 }}
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      {{- include "traceguard.selectorLabels" (list . "agent") | nindent 6 }}
+{{- if .Values.agent.serviceAccount.create }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $sa }}
+  labels:
+    {{- include "traceguard.componentLabels" (list . "agent") | nindent 4 }}
+  {{- with .Values.agent.serviceAccount.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+automountServiceAccountToken: false
+{{- end }}
+{{- end }}

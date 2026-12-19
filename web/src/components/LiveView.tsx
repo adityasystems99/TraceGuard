@@ -1,55 +1,38 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { defaultApiUrl, fetchHealth, fetchPrediction } from "../data";
-import type { LivePrediction } from "../types";
+import { API_OVERRIDE_KEY, apiBase, getConfig, isLocalDemo, loginHref, normalizeBase, saveOverride } from "../config";
+import { useLiveFeed, type LiveFeed } from "../liveFeed";
 import { CRITICAL, SERIES, TEXT2, fmtTime } from "../theme";
 import { Card, StatTile } from "./common";
 import { fmtProb } from "../format";
 
-export function LiveView() {
-  const [api, setApi] = useState(defaultApiUrl());
-  const [draft, setDraft] = useState(api);
-  const [status, setStatus] = useState<string>(api ? "connecting…" : "not connected");
-  const [latest, setLatest] = useState<LivePrediction | null>(null);
-  const [history, setHistory] = useState<LivePrediction[]>([]);
-  const seen = useRef(new Set<number>());
+function statusText(feed: LiveFeed, api: string): string {
+  switch (feed.phase) {
+    case "idle": return "not connected";
+    case "connecting": return "connecting…";
+    case "signin": return "sign-in required (HTTP 401)";
+    case "forbidden": return "your role does not allow this (HTTP 403)";
+    case "disconnected": return `cannot reach ${api}: ${feed.error}`;
+    case "warming": return `connected: ${feed.warming}`;
+    default: return `connected: model ${String(feed.health?.model)}, kafka ${feed.health?.kafka_connected ? "ok" : "down"}`;
+  }
+}
 
-  useEffect(() => {
-    if (!api) return;
-    let stop = false;
-    const tick = async () => {
-      try {
-        const h = await fetchHealth(api);
-        const p = await fetchPrediction(api);
-        if (stop) return;
-        if ("warming" in p) {
-          setStatus(`connected: ${p.warming}`);
-        } else {
-          setStatus(`connected: model ${String(h.model)}, kafka ${h.kafka_connected ? "ok" : "down"}`);
-          setLatest(p);
-          if (!seen.current.has(p.window_start)) {
-            seen.current.add(p.window_start);
-            setHistory((old) => [...old.slice(-179), p]);
-          }
-        }
-      } catch (e) {
-        if (!stop) setStatus(`cannot reach ${api}: ${(e as Error).message}`);
-      }
-    };
-    tick();
-    const id = setInterval(tick, 3000);
-    return () => {
-      stop = true;
-      clearInterval(id);
-    };
-  }, [api]);
+export function LiveView() {
+  const [api, setApi] = useState(apiBase());
+  const [draft, setDraft] = useState(api);
+  const feed = useLiveFeed(api);
+  const { latest, history } = feed;
+  const canEdit = getConfig().allowEndpointOverride;
+  const login = loginHref();
 
   const connect = () => {
-    localStorage.setItem("tg_api_url", draft);
-    seen.current.clear();
-    setHistory([]);
-    setLatest(null);
-    setApi(draft);
+    const typed = normalizeBase(draft);
+    saveOverride(API_OVERRIDE_KEY, typed);
+    const url = typed || getConfig().apiBaseUrl;
+    setDraft(url);
+    if (url === api) feed.retry();
+    setApi(url);
   };
 
   const risks = latest ? Object.entries(latest.service_risk).sort((a, b) => b[1] - a[1]) : [];
@@ -57,11 +40,17 @@ export function LiveView() {
   return (
     <>
       <Card title="Live mode: connect to a running TraceGuard API"
-        note={<>Run <code>make up</code> locally; the API listens on <code>http://localhost:8000</code>. To use this page from Vercel, expose the API with a tunnel (e.g. <code>cloudflared tunnel --url http://localhost:8000</code>) and paste the https URL, or set <code>VITE_API_URL</code> at build time.</>}>
+        note={isLocalDemo()
+          ? <>Run <code>make up</code> locally; the API listens on <code>http://localhost:8000</code>. To use this page from Vercel, expose the API with a tunnel (e.g. <code>cloudflared tunnel --url http://localhost:8000</code>) and paste the https URL, or deploy with a <code>config.json</code>.</>
+          : <>This deployment reads live predictions from <code>{api || "(no API configured)"}</code>.</>}>
         <div className="controls">
-          <input className="url" value={draft} placeholder="http://localhost:8000" onChange={(e) => setDraft(e.target.value)} />
-          <button className="tab active" onClick={connect}>Connect</button>
-          <span className="pill">{status}</span>
+          {canEdit && <>
+            <input className="url" value={draft} placeholder="http://localhost:8000" onChange={(e) => setDraft(e.target.value)} />
+            <button className="tab active" onClick={connect}>Connect</button>
+          </>}
+          <span className="pill">{statusText(feed, api)}</span>
+          {(feed.phase === "signin" || feed.phase === "forbidden") && <button className="act" onClick={feed.retry}>Retry</button>}
+          {feed.phase === "signin" && login && <a href={login}>Sign in</a>}
         </div>
       </Card>
       {latest && (

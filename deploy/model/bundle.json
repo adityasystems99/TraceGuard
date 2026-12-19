@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "name": "transformer_s2 (full run)",
+  "version": "e3a8997c54b7",
+  "sha256": "e3a8997c54b7c049492e4c7bf15c077b78bf8670f6cb1b431e61a298d34b3f0f",
+  "created_at": "2026-12-17T00:21:13+05:30",
+  "source_run": "full",
+  "lookback": 18,
+  "horizon": 6,
+  "window_s": 10,
+  "threshold": 0.005678078694467954,
+  "services": [
+    "frontend",
+    "productcatalogservice",
+    "currencyservice",
+    "cartservice",
+    "recommendationservice",
+    "checkoutservice",
+    "shippingservice",
+    "paymentservice",
+    "emailservice",
+    "adservice"
+  ],
+  "features": [
+    "srv_count",
+    "srv_err",
+    "srv_p50",
+    "srv_p95",
+    "srv_p99",
+    "in_count",
+    "in_err",
+    "in_p50",
+    "in_p95",
+    "out_count",
+    "out_err",
+    "out_p95"
+  ]
+}

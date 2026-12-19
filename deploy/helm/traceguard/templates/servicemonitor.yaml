@@ -1,0 +1,32 @@
+{{- if .Values.monitoring.prometheusOperator }}
+# Scrapes /metrics of the api, predictor, agent and collector Services. The job label comes
+# from the Service label traceguard.io/job (traceguard-api, -predictor, -agent, ...), which the
+# alert rules and the dashboard use.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "traceguard.fullname" . }}
+  labels:
+    {{- include "traceguard.labels" . | nindent 4 }}
+    {{- with .Values.monitoring.serviceMonitor.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  jobLabel: traceguard.io/job
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "traceguard.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+    matchExpressions:
+      - key: traceguard.io/job
+        operator: Exists
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: {{ .Values.monitoring.serviceMonitor.interval }}
+    {{- if .Values.otelCollector.enabled }}
+    - port: metrics
+      path: /metrics
+      interval: {{ .Values.monitoring.serviceMonitor.interval }}
+    {{- end }}
+{{- end }}

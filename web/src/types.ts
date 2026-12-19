@@ -140,6 +140,18 @@ export interface ApiHealth {
   lookback: number | null;
   seconds_since_last_window: number | null;
   last_error: string | null;
+  // production API versions add these (older APIs omit them)
+  role?: string;
+  pipeline_stalled?: boolean;
+  history_size?: number;
+}
+
+/** GET /me on the agent (and the API): who the server thinks this user is. */
+export interface Principal {
+  subject: string;
+  name: string;
+  roles: string[];
+  auth: "oidc" | "none" | string;
 }
 
 export interface Recorded {

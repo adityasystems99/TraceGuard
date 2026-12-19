@@ -1,0 +1,2 @@
+{{- /* Renders nothing: fails the release early when values break the contract rules. */ -}}
+{{- include "traceguard.validate" . -}}

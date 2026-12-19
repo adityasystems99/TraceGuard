@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-ssr
+.vercel
+*.log
+*.local
+.env*
+public/config.json
+Dockerfile
+.dockerignore

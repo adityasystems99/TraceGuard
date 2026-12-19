@@ -1,0 +1,198 @@
+# TraceGuard operational alerts. Plain Prometheus rules file: loaded by the local Compose
+# Prometheus (deploy/prometheus/prometheus.yml) and shipped unchanged by the Helm chart as a
+# PrometheusRule (deploy/helm/traceguard/files/traceguard-alerts.yml must stay identical;
+# tests/test_helm_render.py checks it).
+#
+# Scrape jobs: traceguard-api (Compose: the single all-in-one API), traceguard-predictor and
+# traceguard-agent (Helm: the ServiceMonitor sets the job label to these names).
+# Rules on kube_* series need kube-state-metrics; without it they never fire.
+#
+# Thresholds are starting points chosen by judgement, not measured values: tune them per
+# environment. The model's false-alert rate is NOT an alert here: production has no live ground
+# truth, so it cannot be measured online (see docs/PRODUCTION.md).
+groups:
+  - name: traceguard-availability
+    rules:
+      - alert: TraceGuardApiUnavailable
+        expr: sum(up{job="traceguard-api"}) == 0 or absent(up{job="traceguard-api"})
+        for: 2m
+        labels: {severity: critical, component: api}
+        annotations:
+          summary: TraceGuard API is down or not scraped
+          description: >-
+            No traceguard-api target has been up for 2 minutes. The dashboard, the agent's
+            evidence tools and GET /predict are unavailable.
+      - alert: TraceGuardPredictorDown
+        expr: sum(up{job="traceguard-predictor"}) == 0
+        for: 5m
+        labels: {severity: critical, component: predictor}
+        annotations:
+          summary: No TraceGuard predictor replica is up
+          description: Every traceguard-predictor target has been down for 5 minutes, so no risk scores are produced.
+      - alert: TraceGuardAgentDown
+        expr: sum(up{job="traceguard-agent"}) == 0
+        for: 5m
+        labels: {severity: critical, component: agent}
+        annotations:
+          summary: No TraceGuard incident agent replica is up
+          description: Every traceguard-agent target has been down for 5 minutes; alerts queue up in Kafka.
+      - alert: TraceGuardPodsNotReady
+        expr: sum by (namespace, deployment) (kube_deployment_status_replicas_unavailable{deployment=~".*traceguard.*"}) > 0
+        for: 10m
+        labels: {severity: warning, component: kubernetes}
+        annotations:
+          summary: "{{ $labels.deployment }} has unavailable replicas"
+          description: >-
+            {{ $value }} replica(s) of {{ $labels.namespace }}/{{ $labels.deployment }} have failed
+            their readiness checks for 10 minutes (Kafka, database, migrations or model not ready).
+      - alert: TraceGuardContainerRestarting
+        expr: sum by (namespace, pod, container) (increase(kube_pod_container_status_restarts_total{pod=~".*traceguard.*"}[15m])) >= 3
+        labels: {severity: critical, component: kubernetes}
+        annotations:
+          summary: "{{ $labels.container }} in {{ $labels.pod }} is restarting"
+          description: >-
+            {{ $value }} restarts in 15 minutes. With TG_MODEL_REQUIRED=true an invalid model bundle
+            makes the predictor/API exit with code 3; a configuration error exits with code 2.
+
+  - name: traceguard-pipeline
+    rules:
+      - alert: TraceGuardPredictorNoActiveReplica
+        expr: max(traceguard_predictor_active) < 1 or absent(traceguard_predictor_active)
+        for: 5m
+        labels: {severity: critical, component: predictor}
+        annotations:
+          summary: No predictor replica owns the spans partition
+          description: No replica reports traceguard_predictor_active=1 for 5 minutes, so spans are not being scored.
+      - alert: TraceGuardPipelineStalled
+        expr: max(traceguard_pipeline_stalled) == 1
+        for: 2m
+        labels: {severity: warning, component: predictor}
+        annotations:
+          summary: No spans are arriving
+          description: >-
+            The spans consumer is caught up but has received no spans for TG_PIPELINE_STALL_S.
+            Scoring is paused. Check the OpenTelemetry Collector and Kafka.
+      - alert: TraceGuardKafkaConsumerLagHigh
+        expr: max by (component, topic) (traceguard_kafka_consumer_lag) > 500
+        for: 10m
+        labels: {severity: warning, component: kafka}
+        annotations:
+          summary: "{{ $labels.component }} is {{ $value }} messages behind on {{ $labels.topic }}"
+          description: Consumer lag has stayed above 500 messages for 10 minutes; predictions or incident handling are delayed.
+      - alert: TraceGuardDeadLetterGrowth
+        expr: sum by (component, topic, reason) (increase(traceguard_dlq_messages_total[15m])) > 10
+        labels: {severity: warning, component: kafka}
+        annotations:
+          summary: "{{ $labels.component }} dead-lettered {{ $value }} messages from {{ $labels.topic }}"
+          description: "More than 10 messages went to the dead-letter topic in 15 minutes (reason: {{ $labels.reason }})."
+      - alert: TraceGuardDeadLetterWriteFailures
+        expr: sum by (component, topic) (increase(traceguard_dlq_failures_total[15m])) > 0
+        labels: {severity: critical, component: kafka}
+        annotations:
+          summary: Messages could not be written to the dead-letter topic
+          description: "{{ $labels.component }} failed to dead-letter messages from {{ $labels.topic }}; those messages are lost."
+      - alert: TraceGuardKafkaConsumeErrors
+        expr: sum by (component, topic) (increase(traceguard_kafka_messages_total{result="error"}[10m])) > 10
+        labels: {severity: warning, component: kafka}
+        annotations:
+          summary: "{{ $labels.component }} is failing to consume {{ $labels.topic }}"
+          description: More than 10 Kafka consume errors in 10 minutes.
+      - alert: TraceGuardWindowErrors
+        expr: sum by (reason) (increase(traceguard_window_errors_total[10m])) > 5
+        labels: {severity: warning, component: predictor}
+        annotations:
+          summary: The predictor is skipping windows
+          description: "More than 5 windows failed in 10 minutes (reason: {{ $labels.reason }}); those windows were not scored."
+      - alert: TraceGuardPublishFailures
+        expr: sum by (topic, result) (increase(traceguard_published_total{result!~"ok|sent"}[10m])) > 0
+        labels: {severity: warning, component: predictor}
+        annotations:
+          summary: "Publishing to {{ $labels.topic }} is failing ({{ $labels.result }})"
+          description: Risk scores or alerts were not published to Kafka in the last 10 minutes; the agent may miss incidents.
+      - alert: TraceGuardAgentConsumerFailures
+        expr: sum by (reason) (increase(traceguard_agent_consumer_failures_total[10m])) > 5
+        labels: {severity: warning, component: agent}
+        annotations:
+          summary: The incident agent is failing to consume alerts
+          description: "More than 5 consumer failures in 10 minutes (reason: {{ $labels.reason }})."
+
+  - name: traceguard-model
+    rules:
+      - alert: TraceGuardFallbackModeActive
+        expr: max(traceguard_fallback_mode) == 1
+        for: 5m
+        labels: {severity: warning, component: predictor}
+        annotations:
+          summary: TraceGuard is scoring with the fallback rule, not the model
+          description: >-
+            The model bundle is missing or invalid and TG_MODEL_REQUIRED is false, so the simple
+            SLO-proximity rule is in use. Early warnings are weaker in this mode.
+      - alert: TraceGuardModelLoadFailures
+        expr: sum(increase(traceguard_model_load_failures_total[15m])) > 0
+        labels: {severity: critical, component: predictor}
+        annotations:
+          summary: The model bundle failed to load or validate
+          description: "{{ $value }} model load failures in 15 minutes. Check the bundle checksum and manifest (bundle.json)."
+      - alert: TraceGuardPredictionLatencyHigh
+        expr: histogram_quantile(0.95, sum by (le) (rate(traceguard_inference_seconds_bucket[10m]))) > 0.5
+        for: 10m
+        labels: {severity: warning, component: predictor}
+        annotations:
+          summary: "Inference p95 is {{ $value | humanizeDuration }}"
+          description: Per-window model inference p95 has been above 0.5 s for 10 minutes (windows are 10 s apart).
+      - alert: TraceGuardInputDrift
+        expr: max(traceguard_input_drift_ratio) > 0.2
+        for: 15m
+        labels: {severity: warning, component: predictor}
+        annotations:
+          summary: Model inputs are far outside the training range
+          description: >-
+            More than 20% of scaled inputs have |z| > 6 for 15 minutes. Predictions may be unreliable;
+            consider retraining on recent traffic.
+
+  - name: traceguard-http
+    rules:
+      - alert: TraceGuardHttpErrorRateHigh
+        # 503 is excluded: it is the expected "warming up / dependency not ready" answer, and
+        # readiness is covered by TraceGuardPodsNotReady.
+        expr: >-
+          sum by (service) (rate(traceguard_http_requests_total{status=~"5..",status!="503"}[5m]))
+          / sum by (service) (rate(traceguard_http_requests_total[5m])) > 0.05
+        for: 10m
+        labels: {severity: warning, component: http}
+        annotations:
+          summary: "{{ $labels.service }} returns 5xx for {{ $value | humanizePercentage }} of requests"
+          description: More than 5% of HTTP requests failed with a server error for 10 minutes.
+      - alert: TraceGuardHttpLatencyHigh
+        expr: >-
+          histogram_quantile(0.95, sum by (le, service)
+          (rate(traceguard_http_request_duration_seconds_bucket{route!~"/healthz|/readyz|/metrics"}[5m]))) > 1
+        for: 10m
+        labels: {severity: warning, component: http}
+        annotations:
+          summary: "{{ $labels.service }} HTTP p95 is {{ $value | humanizeDuration }}"
+          description: HTTP request p95 latency has been above 1 s for 10 minutes.
+
+  - name: traceguard-agent
+    rules:
+      - alert: TraceGuardDatabaseErrors
+        expr: sum by (op) (increase(traceguard_db_errors_total[10m])) > 5
+        labels: {severity: critical, component: agent}
+        annotations:
+          summary: "Incident database errors ({{ $labels.op }})"
+          description: More than 5 database errors in 10 minutes. Incidents, approvals and audit rows may not be stored.
+      - alert: TraceGuardApprovalExecutionFailed
+        expr: sum by (action, result) (increase(traceguard_approval_executions_total{result=~"failed|unknown"}[30m])) > 0
+        labels: {severity: warning, component: agent}
+        annotations:
+          summary: "An approved {{ $labels.action }} ended as {{ $labels.result }}"
+          description: >-
+            An approved action failed or its outcome is unknown (timeout). It is never re-run
+            automatically: a human must check the cluster state.
+      - alert: TraceGuardAgentQueueBacklog
+        expr: max(traceguard_agent_work_queue_depth) > 20
+        for: 15m
+        labels: {severity: warning, component: agent}
+        annotations:
+          summary: "{{ $value }} incident events are waiting for the agent"
+          description: The agent's work queue has stayed above 20 items for 15 minutes.

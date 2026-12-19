@@ -1,0 +1,115 @@
+# promtool unit tests for traceguard-alerts.yml. Run (from the repo root, Git Bash):
+#   MSYS_NO_PATHCONV=1 docker run --rm --entrypoint promtool -v "$PWD/deploy/prometheus/rules:/r" \
+#     prom/prometheus:v2.53.0 test rules /r/tests/traceguard-alerts.test.yml
+rule_files:
+  - ../traceguard-alerts.yml
+evaluation_interval: 1m
+
+tests:
+  # Fallback mode: pending for the first 5 minutes, then firing; never fires while the model is used.
+  - interval: 1m
+    input_series:
+      - series: 'traceguard_fallback_mode{job="traceguard-api", instance="api-1"}'
+        values: '1x10'
+      - series: 'traceguard_fallback_mode{job="traceguard-api", instance="api-2"}'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TraceGuardFallbackModeActive
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: TraceGuardFallbackModeActive
+        exp_alerts:
+          - exp_labels: {severity: warning, component: predictor}
+            exp_annotations:
+              summary: TraceGuard is scoring with the fallback rule, not the model
+              description: >-
+                The model bundle is missing or invalid and TG_MODEL_REQUIRED is false, so the simple
+                SLO-proximity rule is in use. Early warnings are weaker in this mode.
+
+  - interval: 1m
+    input_series:
+      - series: 'traceguard_fallback_mode{job="traceguard-api", instance="api-1"}'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: TraceGuardFallbackModeActive
+        exp_alerts: []
+
+  # API down: the target is scraped but every scrape fails.
+  - interval: 1m
+    input_series:
+      - series: 'up{job="traceguard-api", instance="traceguard-api:8000"}'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: TraceGuardApiUnavailable
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: TraceGuardApiUnavailable
+        exp_alerts:
+          - exp_labels: {severity: critical, component: api}
+            exp_annotations: &api_down_annotations
+              summary: TraceGuard API is down or not scraped
+              description: >-
+                No traceguard-api target has been up for 2 minutes. The dashboard, the agent's
+                evidence tools and GET /predict are unavailable.
+
+  # API absent: Prometheus has no traceguard-api target at all (only other jobs).
+  - interval: 1m
+    input_series:
+      - series: 'up{job="traceguard-agent", instance="agent:8001"}'
+        values: '1x10'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: TraceGuardApiUnavailable
+        exp_alerts:
+          - exp_labels: {severity: critical, component: api, job: traceguard-api}
+            exp_annotations: *api_down_annotations
+
+  # One of two replicas down is not an outage.
+  - interval: 1m
+    input_series:
+      - series: 'up{job="traceguard-api", instance="api-1"}'
+        values: '0x10'
+      - series: 'up{job="traceguard-api", instance="api-2"}'
+        values: '1x10'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: TraceGuardApiUnavailable
+        exp_alerts: []
+
+  # Predictor: one active hot standby pair is healthy; all replicas inactive fires.
+  - interval: 1m
+    input_series:
+      - series: 'traceguard_predictor_active{job="traceguard-predictor", instance="p-1"}'
+        values: '1x4 0x10'
+      - series: 'traceguard_predictor_active{job="traceguard-predictor", instance="p-2"}'
+        values: '0x15'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TraceGuardPredictorNoActiveReplica
+        exp_alerts: []
+      - eval_time: 11m
+        alertname: TraceGuardPredictorNoActiveReplica
+        exp_alerts:
+          - exp_labels: {severity: critical, component: predictor}
+            exp_annotations:
+              summary: No predictor replica owns the spans partition
+              description: No replica reports traceguard_predictor_active=1 for 5 minutes, so spans are not being scored.
+
+  # Approval execution with an unknown outcome alerts once (no "for").
+  - interval: 1m
+    input_series:
+      - series: 'traceguard_approval_executions_total{job="traceguard-agent", action="scale", result="unknown"}'
+        values: '0 0 1 1 1'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: TraceGuardApprovalExecutionFailed
+        exp_alerts:
+          - exp_labels: {severity: warning, component: agent, action: scale, result: unknown}
+            exp_annotations:
+              summary: An approved scale ended as unknown
+              description: >-
+                An approved action failed or its outcome is unknown (timeout). It is never re-run
+                automatically: a human must check the cluster state.

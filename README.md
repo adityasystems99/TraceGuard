@@ -71,6 +71,13 @@ make eval    RUN=full      # one report: results/eval/report.md + report.json
 make test lint
 ```
 
+### Production deployment
+
+The kind + Compose workflow above is for local demos only. Production uses the Helm chart in
+[`deploy/helm/traceguard`](deploy/helm/traceguard) and requires external Kafka, PostgreSQL, an
+OIDC provider, TLS/Ingress, and Prometheus. See [`docs/PRODUCTION.md`](docs/PRODUCTION.md) and
+copy one of the `values-*.example.yaml` files to a private values file before installing.
+
 ### Incident agent, MCP server, RefundGuard
 
 ```bash

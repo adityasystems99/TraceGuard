@@ -1,0 +1,45 @@
+{{- if .Values.ingress.enabled }}
+{{- $i := .Values.ingress }}
+{{- $backend := ternary (include "traceguard.componentName" (list . "auth-proxy")) (include "traceguard.componentName" (list . "web")) .Values.authProxy.enabled }}
+{{- $port := ternary 4180 (int .Values.web.service.port) .Values.authProxy.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "traceguard.fullname" . }}
+  labels:
+    {{- include "traceguard.labels" . | nindent 4 }}
+  annotations:
+    {{- with $i.certManagerClusterIssuer }}
+    cert-manager.io/cluster-issuer: {{ . | quote }}
+    {{- end }}
+    {{- if gt (int $i.rateLimit.rps) 0 }}
+    nginx.ingress.kubernetes.io/limit-rps: {{ $i.rateLimit.rps | quote }}
+    {{- end }}
+    {{- if gt (int $i.rateLimit.connections) 0 }}
+    nginx.ingress.kubernetes.io/limit-connections: {{ $i.rateLimit.connections | quote }}
+    {{- end }}
+    nginx.ingress.kubernetes.io/proxy-body-size: 1m
+    {{- with $i.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  {{- with $i.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- if $i.tls.enabled }}
+  tls:
+    - hosts: [{{ $i.host | quote }}]
+      secretName: {{ $i.tls.secretName | default (printf "%s-tls" (include "traceguard.fullname" .)) }}
+  {{- end }}
+  rules:
+    - host: {{ $i.host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $backend }}
+                port:
+                  number: {{ $port }}
+{{- end }}

@@ -7,7 +7,7 @@ hyper-parameters, call graph, scaler, alert threshold and SLO.
 
 from __future__ import annotations
 
-import hashlib
+import logging
 import os
 import time
 from collections import deque
@@ -20,7 +20,6 @@ import torch
 from traceguard.collect.consumer import windows_to_rows
 from traceguard.data.dataset import FEATURES, SERVICES, apply_scaler, build_tensor, transform
 from traceguard.models.baselines import slo_proximity_score
-from traceguard.models.neural import CallGraphTransformer
 from traceguard.rootcause import (
     rank_suspects,
     rank_suspects_path,
@@ -29,21 +28,36 @@ from traceguard.rootcause import (
     top_signals,
 )
 from traceguard.serve.alerting import AlertPolicy
+from traceguard.serve.bundle import load_verified
+from traceguard.serve.manifest import (
+    build_manifest,
+    default_manifest_path,
+    sha256_file,
+    write_manifest,
+)
 
 FI = {f: i for i, f in enumerate(FEATURES)}
+DRIFT_Z = 6.0  # |z| above this on a scaled input counts as "outside the training range"
+log = logging.getLogger("traceguard.serve.predictor")
 
 
-def export_bundle(path: Path, model: CallGraphTransformer, ds: dict, threshold: float,
-                  name: str) -> None:
+def export_bundle(path: Path, model, ds: dict, threshold: float, name: str,
+                  source_run: str | None = None) -> None:
+    """Save the serving bundle and its manifest (<bundle>.json with the file's sha256)."""
+    path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    torch.save({
+    bundle = {
         "name": name, "state_dict": model.state_dict(), "threshold": float(threshold),
         "lookback": int(ds["config"]["lookback"]), "horizon": int(ds["config"]["horizon"]),
         "window_s": int(ds["config"]["window_s"]), "use_graph": model.use_graph,
         "adj": np.asarray(ds["adj"]), "scaler_med": np.asarray(ds["scaler_med"]),
-        "scaler_scale": np.asarray(ds["scaler_scale"]), "slo": ds["slo"],
+        "scaler_scale": np.asarray(ds["scaler_scale"]),
+        "slo": {k: float(v) for k, v in ds["slo"].items()},
         "services": SERVICES, "features": FEATURES,
-    }, path)
+    }
+    torch.save(bundle, path)
+    write_manifest(build_manifest(bundle, sha256_file(path), source_run=source_run),
+                   default_manifest_path(path))
 
 
 def window_to_row(window: dict) -> np.ndarray:
@@ -110,19 +124,22 @@ class Predictor:
                      and every output and alert is marked mode="fallback".
     In both modes `risk_ratio` = score / threshold, so 1.0 always means "alerting"."""
 
-    def __init__(self, bundle_path: Path):
+    def __init__(self, bundle_path: Path, manifest_path: Path | None = None,
+                 require_manifest: bool = False):
         self.mode, self.load_error, self.model = "model", None, None
+        self.manifest: dict | None = None
+        self.sha256: str | None = None
+        manifest_path = manifest_path or default_manifest_path(Path(bundle_path))
         try:
-            b = torch.load(bundle_path, map_location="cpu", weights_only=False)
-            self.model = CallGraphTransformer(len(b["services"]), len(b["features"]),
-                                              b["lookback"], torch.from_numpy(b["adj"]),
-                                              use_graph=b["use_graph"])
-            self.model.load_state_dict(b["state_dict"])
-            self.model.eval()
-            self.med, self.scale = b["scaler_med"], b["scaler_scale"]
-            self.version = hashlib.sha256(Path(bundle_path).read_bytes()).hexdigest()[:12]
-        except Exception as e:  # missing/corrupt bundle: keep serving with the fallback rule
-            self.mode, self.load_error, self.model = "fallback", repr(e), None
+            loaded = load_verified(Path(bundle_path), manifest_path, require_manifest)
+            b, self.model, self.manifest = loaded.bundle, loaded.model, loaded.manifest
+            self.med = np.asarray(b["scaler_med"], dtype=np.float32)
+            self.scale = np.asarray(b["scaler_scale"], dtype=np.float32)
+            self.sha256 = loaded.sha256
+            self.version = loaded.sha256[:12]
+        except Exception as e:  # missing/corrupt/invalid bundle: the caller decides (exit or
+            # serve with the fallback rule, see app.py and TG_MODEL_REQUIRED)
+            self.mode, self.load_error, self.model = "fallback", str(e) or repr(e), None
             b = fallback_bundle()
             self.version = "fallback"
         self.bundle = b
@@ -132,6 +149,20 @@ class Predictor:
         self.latest: dict | None = None
         self.policy = AlertPolicy()
         self.events: list[dict] = []  # alert events not yet published
+        self.inference_failures = 0  # windows scored by the fallback rule although a model is
+        # loaded (inference raised)
+
+    @property
+    def manifest_version(self) -> str | None:
+        return self.manifest["version"] if self.manifest else None
+
+    def observe(self, window: dict) -> None:
+        """Add a window to the buffer without scoring it (used while replaying windows that
+        were already published by an earlier owner of the stream)."""
+        self.buffer.append((window["window_start"], window_to_row(window)))
+
+    def reset_buffer(self) -> None:
+        self.buffer.clear()
 
     def predict_raw(self, raw_windows: np.ndarray) -> float:
         """raw_windows [L, N, F] of raw values -> failure probability (model mode only)."""
@@ -156,6 +187,9 @@ class Predictor:
                 return "model", prob / self.threshold, prob, ttf_s, norm, self.threshold
             except Exception as e:
                 self.load_error = f"inference failed: {e!r}"
+                self.inference_failures += 1
+                log.error("model inference failed; window scored by the fallback rule",
+                          extra={"error": repr(e)[:500]})
         fb = fallback_bundle()
         score = float(slo_proximity_score(raw[-1:], self.slo)[0])
         return ("fallback", score / fb["threshold"], None, None, buffer_zscores(raw),
@@ -183,6 +217,7 @@ class Predictor:
         suspects = rank_suspects(last_norm) if adj is None else rank_suspects_path(last_norm, adj)
         rule = "z-score" if adj is None else "call-path"
         signals = top_signals(last_norm)
+        drift = float(np.mean(np.abs(last_norm) > DRIFT_Z)) if last_norm.size else 0.0
         events = self.policy.update(w0, ratio, {"mode": mode, "suspects": suspects,
                                                 "ranking_rule": rule,
                                                 "top_signals": signals,
@@ -206,5 +241,6 @@ class Predictor:
             "mitigation": suggest_mitigation(last_norm, last_raw, self.slo,
                                              suspects[0]["service"]),
             "inference_seconds": latency,
+            "input_drift_ratio": drift,
         }
         return self.latest

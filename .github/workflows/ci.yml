@@ -27,6 +27,50 @@ jobs:
             deploy/compose.yaml deploy/k8s/otel-collector.yaml deploy/kind/kind-config.yaml \
             deploy/k8s/boutique/kustomization.yaml
           kubectl kustomize deploy/k8s/boutique > /dev/null
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.16.4
+      - name: Install kubeconform
+        uses: bmuschko/setup-kubeconform@v1
+        with:
+          version: 0.6.7
+      - name: Render and validate the production chart
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(
+            --set-string image.repository=ghcr.io/${GITHUB_REPOSITORY_OWNER}/traceguard
+            --set-string image.tag=ci-${GITHUB_SHA}
+            --set-string web.image.repository=ghcr.io/${GITHUB_REPOSITORY_OWNER}/traceguard-web
+            --set-string web.image.tag=ci-${GITHUB_SHA}
+            --set-string kafka.bootstrap=kafka.example.internal:9093
+            --set-string kafka.sasl.existingSecret=traceguard-kafka
+            --set-string auth.oidc.issuer=https://idp.example.com/realms/traceguard
+            --set-string auth.oidc.audience=traceguard
+            --set-string corsOrigins=https://traceguard.example.com
+            --set-string agent.database.existingSecret=traceguard-postgres
+          )
+          helm lint deploy/helm/traceguard "${args[@]}" \
+            --set-string environment=staging
+          helm template traceguard deploy/helm/traceguard "${args[@]}" \
+            --set-string environment=staging > /tmp/traceguard-rendered.yaml
+          kubeconform -strict -ignore-missing-schemas -kubernetes-version 1.30.0 \
+            /tmp/traceguard-rendered.yaml
+      - name: Validate Prometheus rules
+        run: |
+          docker run --rm -v "$PWD:/work" --entrypoint /bin/promtool \
+            prom/prometheus:v2.53.0 check rules /work/deploy/prometheus/rules/traceguard-alerts.yml
+
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build backend image
+        run: docker build --tag traceguard-api:ci --file Dockerfile .
+      - name: Build dashboard image
+        run: docker build --tag traceguard-web:ci --file web/Dockerfile web
 
   web:
     runs-on: ubuntu-latest

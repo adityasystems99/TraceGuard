@@ -1,0 +1,192 @@
+{{- if .Values.otelCollector.enabled }}
+{{- $name := include "traceguard.componentName" (list . "otel-collector") }}
+{{- $o := .Values.otelCollector }}
+{{- $k := .Values.kafka }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "traceguard.componentLabels" (list . "otel-collector") | nindent 4 }}
+data:
+  config.yaml: |
+    {{- include "traceguard.otelConfig" . | nindent 4 }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "traceguard.componentLabels" (list . "otel-collector") | nindent 4 }}
+spec:
+  replicas: {{ $o.replicaCount }}
+  revisionHistoryLimit: 5
+  {{- include "traceguard.rollingUpdate" . | nindent 2 }}
+  selector:
+    matchLabels:
+      {{- include "traceguard.selectorLabels" (list . "otel-collector") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "traceguard.componentLabels" (list . "otel-collector") | nindent 8 }}
+      annotations:
+        checksum/config: {{ include "traceguard.otelConfig" . | sha256sum | trunc 16 }}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: {{ .Values.pod.terminationGracePeriodSeconds }}
+      securityContext:
+        {{- include "traceguard.podSecurityContext" . | nindent 8 }}
+      {{- include "traceguard.scheduling" (list . "otel-collector" $o) | nindent 6 }}
+      containers:
+        - name: otel-collector
+          image: {{ include "traceguard.image" (dict "image" $o.image "what" "otelCollector.image") }}
+          imagePullPolicy: {{ $o.image.pullPolicy }}
+          args: ["--config=/conf/config.yaml"]
+          ports:
+            - {name: otlp-grpc, containerPort: 4317, protocol: TCP}
+            - {name: otlp-http, containerPort: 4318, protocol: TCP}
+            - {name: metrics, containerPort: 8888, protocol: TCP}
+            - {name: health, containerPort: 13133, protocol: TCP}
+          {{- if include "traceguard.kafkaSasl" . }}
+          env:
+            - name: KAFKA_SASL_USERNAME
+              valueFrom:
+                secretKeyRef: {name: {{ $k.sasl.existingSecret }}, key: {{ $k.sasl.usernameKey }}}
+            - name: KAFKA_SASL_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: {{ $k.sasl.existingSecret }}, key: {{ $k.sasl.passwordKey }}}
+          {{- end }}
+          startupProbe:
+            httpGet: {path: /, port: health}
+            periodSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            httpGet: {path: /, port: health}
+            periodSeconds: 10
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet: {path: /, port: health}
+            periodSeconds: 10
+            timeoutSeconds: 3
+          {{- include "traceguard.lifecycle" . | nindent 10 }}
+          resources:
+            {{- toYaml $o.resources | nindent 12 }}
+          securityContext:
+            {{- include "traceguard.containerSecurityContext" . | nindent 12 }}
+          volumeMounts:
+            - {name: conf, mountPath: /conf, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+            {{- if and (include "traceguard.kafkaTls" .) $k.tls.existingSecret }}
+            - {name: kafka-tls, mountPath: /etc/otelcol/kafka-tls, readOnly: true}
+            {{- end }}
+      volumes:
+        - name: conf
+          configMap: {name: {{ $name }}}
+        - name: tmp
+          emptyDir: {sizeLimit: 64Mi}
+        {{- if and (include "traceguard.kafkaTls" .) $k.tls.existingSecret }}
+        - name: kafka-tls
+          secret:
+            secretName: {{ $k.tls.existingSecret }}
+            defaultMode: 0440
+            items:
+              {{- if $k.tls.caKey }}
+              - {key: {{ $k.tls.caKey }}, path: ca.crt}
+              {{- end }}
+              {{- if and $k.tls.certKey $k.tls.keyKey }}
+              - {key: {{ $k.tls.certKey }}, path: tls.crt}
+              - {key: {{ $k.tls.keyKey }}, path: tls.key}
+              {{- end }}
+        {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "traceguard.componentLabels" (list . "otel-collector") | nindent 4 }}
+    traceguard.io/job: traceguard-otel-collector
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "traceguard.selectorLabels" (list . "otel-collector") | nindent 4 }}
+  ports:
+    - {name: otlp-grpc, port: 4317, targetPort: otlp-grpc, protocol: TCP}
+    - {name: otlp-http, port: 4318, targetPort: otlp-http, protocol: TCP}
+    - {name: metrics, port: 8888, targetPort: metrics, protocol: TCP}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "traceguard.componentLabels" (list . "otel-collector") | nindent 4 }}
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      {{- include "traceguard.selectorLabels" (list . "otel-collector") | nindent 6 }}
+{{- end }}
+
+{{- define "traceguard.otelConfig" -}}
+{{- $o := .Values.otelCollector }}
+{{- $k := .Values.kafka }}
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+receivers:
+  otlp:
+    protocols:
+      grpc: {endpoint: 0.0.0.0:4317}
+      http: {endpoint: 0.0.0.0:4318}
+processors:
+  memory_limiter: {check_interval: 1s, limit_mib: {{ $o.memoryLimitMiB }}}
+  batch: {timeout: 1s, send_batch_size: 512}
+exporters:
+  kafka:
+    brokers:
+      {{- range splitList "," $k.bootstrap }}
+      - {{ trim . | quote }}
+      {{- end }}
+    topic: {{ $k.topics.spans | quote }}
+    encoding: otlp_proto
+    protocol_version: {{ $o.kafka.protocolVersion | quote }}
+    producer:
+      max_message_bytes: {{ int $o.kafka.maxMessageBytes }}
+      compression: {{ $o.kafka.compression }}
+    {{- if or (include "traceguard.kafkaSasl" .) (include "traceguard.kafkaTls" .) }}
+    auth:
+      {{- if include "traceguard.kafkaSasl" . }}
+      sasl:
+        username: ${env:KAFKA_SASL_USERNAME}
+        password: ${env:KAFKA_SASL_PASSWORD}
+        mechanism: {{ $k.sasl.mechanism }}
+      {{- end }}
+      {{- if include "traceguard.kafkaTls" . }}
+      tls:
+        insecure: false
+        {{- if and $k.tls.existingSecret $k.tls.caKey }}
+        ca_file: /etc/otelcol/kafka-tls/ca.crt
+        {{- end }}
+        {{- if and $k.tls.existingSecret $k.tls.certKey $k.tls.keyKey }}
+        cert_file: /etc/otelcol/kafka-tls/tls.crt
+        key_file: /etc/otelcol/kafka-tls/tls.key
+        {{- end }}
+      {{- end }}
+    {{- end }}
+  {{- if $o.tracing.enabled }}
+  otlp/tracing:
+    endpoint: {{ required "otelCollector.tracing.endpoint is required when tracing is enabled" $o.tracing.endpoint | quote }}
+    tls: {insecure: {{ $o.tracing.insecure }}}
+  {{- end }}
+service:
+  extensions: [health_check]
+  telemetry:
+    logs: {level: warn}
+    metrics: {address: 0.0.0.0:8888}
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [kafka{{ if $o.tracing.enabled }}, otlp/tracing{{ end }}]
+{{- end -}}

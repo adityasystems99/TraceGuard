@@ -1,0 +1,91 @@
+{{- if and .Values.agent.enabled .Values.agent.rbac.create }}
+{{- /*
+Least-privilege access for the agent's kubectl calls (namespaced only, no ClusterRole):
+  read-only tools : logs deploy/<svc> (get deployments, list pods, get pods/log),
+                    get rs / get deployment / get pods -l app=<svc> (get, list),
+                    get configmaps (list_config_changes, optional), get events.
+  approved actions: scale deployment/<svc> --replicas=N  (deployments/scale get, patch, update)
+                    rollout undo deployment/<svc>        (deployments patch + replicasets list)
+The actions run only in agent.kube.actionNamespaces, after a human approves them.
+*/ -}}
+{{- $root := . }}
+{{- $name := include "traceguard.componentName" (list . "agent") }}
+{{- $sa := .Values.agent.serviceAccount.name | default $name }}
+{{- $readNs := uniq (concat (list .Values.agent.kube.namespace) .Values.agent.kube.actionNamespaces) }}
+{{- range $ns := $readNs }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ $name }}-read
+  namespace: {{ $ns }}
+  labels:
+    {{- include "traceguard.componentLabels" (list $root "agent") | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "events"]
+    verbs: ["get", "list"]
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
+  {{- if $root.Values.agent.rbac.readConfigMaps }}
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "list"]
+  {{- end }}
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ $name }}-read
+  namespace: {{ $ns }}
+  labels:
+    {{- include "traceguard.componentLabels" (list $root "agent") | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ $name }}-read
+subjects:
+  - kind: ServiceAccount
+    name: {{ $sa }}
+    namespace: {{ $root.Release.Namespace }}
+{{- end }}
+{{- if .Values.agent.rbac.allowActions }}
+{{- range $ns := uniq .Values.agent.kube.actionNamespaces }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ $name }}-actions
+  namespace: {{ $ns }}
+  labels:
+    {{- include "traceguard.componentLabels" (list $root "agent") | nindent 4 }}
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["patch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments/scale"]
+    verbs: ["get", "patch", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ $name }}-actions
+  namespace: {{ $ns }}
+  labels:
+    {{- include "traceguard.componentLabels" (list $root "agent") | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ $name }}-actions
+subjects:
+  - kind: ServiceAccount
+    name: {{ $sa }}
+    namespace: {{ $root.Release.Namespace }}
+{{- end }}
+{{- end }}
+{{- end }}

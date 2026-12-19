@@ -1,0 +1,96 @@
+{{- if .Values.predictor.enabled }}
+{{- $name := include "traceguard.componentName" (list . "predictor") }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "traceguard.componentLabels" (list . "predictor") | nindent 4 }}
+spec:
+  replicas: {{ .Values.predictor.replicaCount }}
+  revisionHistoryLimit: 5
+  {{- include "traceguard.rollingUpdate" . | nindent 2 }}
+  selector:
+    matchLabels:
+      {{- include "traceguard.selectorLabels" (list . "predictor") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "traceguard.componentLabels" (list . "predictor") | nindent 8 }}
+      {{- with .Values.predictor.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: {{ .Values.pod.terminationGracePeriodSeconds }}
+      securityContext:
+        {{- include "traceguard.podSecurityContext" . | nindent 8 }}
+      {{- include "traceguard.scheduling" (list . "predictor" .Values.predictor) | nindent 6 }}
+      containers:
+        - name: predictor
+          image: {{ include "traceguard.image" (dict "image" .Values.image "what" "image") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["uvicorn", "traceguard.serve.app:app", "--host", "0.0.0.0", "--port", "8000"]
+          ports:
+            - {name: http, containerPort: 8000, protocol: TCP}
+          env:
+            - name: TG_ROLE
+              value: predictor
+            - name: TG_PIPELINE_STALL_S
+              value: {{ .Values.predictor.pipelineStallSeconds | toString | quote }}
+            {{- include "traceguard.backendEnv" . | nindent 12 }}
+            {{- with .Values.predictor.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          startupProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 5
+            failureThreshold: 36
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          {{- include "traceguard.lifecycle" . | nindent 10 }}
+          resources:
+            {{- toYaml .Values.predictor.resources | nindent 12 }}
+          securityContext:
+            {{- include "traceguard.containerSecurityContext" . | nindent 12 }}
+          volumeMounts:
+            {{- include "traceguard.backendVolumeMounts" . | nindent 12 }}
+      volumes:
+        {{- include "traceguard.backendVolumes" . | nindent 8 }}
+---
+# ClusterIP service so Prometheus can find the predictors' /metrics.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "traceguard.componentLabels" (list . "predictor") | nindent 4 }}
+    traceguard.io/job: traceguard-predictor
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "traceguard.selectorLabels" (list . "predictor") | nindent 4 }}
+  ports:
+    - {name: http, port: 8000, targetPort: http, protocol: TCP}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "traceguard.componentLabels" (list . "predictor") | nindent 4 }}
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      {{- include "traceguard.selectorLabels" (list . "predictor") | nindent 6 }}
+{{- end }}

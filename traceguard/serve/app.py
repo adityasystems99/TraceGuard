@@ -1,246 +1,306 @@
 """FastAPI inference service.
 
-A background thread reads OTLP spans from Kafka, builds 10 s windows and scores each finished
-window with the model. Endpoints:
-  GET  /health   liveness + readiness details (human-readable)
-  GET  /healthz  liveness (the process is up)
-  GET  /readyz   readiness: 200 only when a scorer is loaded and Kafka is connected
-  GET  /predict  latest prediction (failure probability, alert, suggested mitigation)
-  POST /predict  score a caller-supplied [L, N, F] block of raw windows (testing/benchmarks)
-  GET  /metrics  Prometheus metrics (scraped by Prometheus, shown in Grafana)
+Roles (TG_ROLE, see traceguard/serve/config.py):
+  all        (default, local compose) a background thread reads OTLP spans from Kafka, builds
+             10 s windows, scores each finished window and publishes it; HTTP serves the result
+  predictor  the same background work; one active replica per span partition, others standby
+  api        HTTP only: predictions come from the traceguard.risk topic (any number of replicas)
 
-Environment: TG_BUNDLE (model bundle path), TG_KAFKA (bootstrap servers),
-TG_CONSUME=0 disables the Kafka thread (tests), TG_PUBLISH=0 disables publishing to
-traceguard.risk / traceguard.alerts.
+Endpoints (auth per docs: viewer = any signed-in role; TG_AUTH_MODE=none in dev):
+  GET  /healthz  liveness (public)
+  GET  /readyz   readiness (public): config valid, model usable, Kafka reachable
+  GET  /metrics  Prometheus metrics (public on the pod port; not routed by the ingress)
+  GET  /health   details for humans (viewer)
+  GET  /predict  latest prediction (viewer)
+  GET  /history  last N predictions, oldest first (viewer)
+  POST /predict  score a caller-supplied [L, N, F] block of raw windows (viewer)
+  GET  /me       the authenticated caller (viewer)
+  /docs, /redoc, /openapi.json only when TG_DOCS_ENABLED (default on in dev/test only)
+
+Environment: TG_BUNDLE, TG_BUNDLE_MANIFEST, TG_MODEL_REQUIRED, TG_KAFKA_BOOTSTRAP (legacy
+TG_KAFKA), TG_CONSUME=0 disables the Kafka thread (tests), TG_PUBLISH=0 disables publishing,
+TG_HISTORY_WINDOWS, TG_PIPELINE_STALL_S, TG_MAX_BODY_BYTES, TG_CORS_ORIGINS, TG_AUTH_MODE.
 """
 
 from __future__ import annotations
 
 import logging
-import os
 import threading
 import time
 from contextlib import asynccontextmanager
-from pathlib import Path
+from typing import Annotated
 
 import numpy as np
-from fastapi import FastAPI, HTTPException, Response
-from fastapi.middleware.cors import CORSMiddleware
-from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
+from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi.responses import JSONResponse
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel
 
-from traceguard import logjson
-from traceguard.collect.otlp import decode_traces
-from traceguard.collect.windows import WindowAggregator
+from traceguard import kafka_io, logjson
+from traceguard.auth import ViewerPrincipal, add_me_route, build_cors, install_auth
+from traceguard.obs import install_http_observability
+from traceguard.serve import config
+from traceguard.serve import metrics as M
+from traceguard.serve.config import MODEL_EXIT_CODE, ServeConfig
+from traceguard.serve.pipeline import (
+    RiskReader,
+    ServeState,
+    SpanPipeline,
+    _RateLimitedLog,
+    default_consumer_factory,
+    default_reader_factory,
+)
 from traceguard.serve.predictor import Predictor
 from traceguard.serve.publish import Publisher
-
-PROB = Gauge("traceguard_failure_probability", "Predicted probability of an SLO breach soon")
-ALERT = Gauge("traceguard_alert", "1 if failure probability >= alert threshold")
-THRESH = Gauge("traceguard_alert_threshold", "Alert threshold chosen on validation data")
-SLO_BREACH = Gauge("traceguard_slo_breach", "1 if the frontend SLO is breached in this window")
-FE_P99 = Gauge("traceguard_frontend_p99_ms", "Frontend p99 latency (ms) in the last window")
-FE_ERR = Gauge("traceguard_frontend_error_rate", "Frontend error rate in the last window")
-FE_RPS = Gauge("traceguard_frontend_rps", "Frontend requests/second in the last window")
-SLO_P99 = Gauge("traceguard_slo_p99_ms", "Frontend p99 latency SLO (ms)")
-SVC_P95 = Gauge("traceguard_service_p95_ms", "Per-service p95 latency (ms)", ["service"])
-CALLER_P95 = Gauge("traceguard_service_caller_p95_ms",
-                   "p95 latency (ms) of calls to the service, as measured by its callers",
-                   ["service"])
-SUSPECT = Gauge("traceguard_suspect_service", "Service suggested for mitigation (value=1)",
-                ["service", "symptom", "suggestion"])
-SVC_RISK = Gauge("traceguard_service_risk",
-                 "Per-service abnormality (robust z of latency/error vs normal)", ["service"])
-TTF = Gauge("traceguard_estimated_seconds_to_failure",
-            "Model's time-to-failure estimate while alerting (-1 when not alerting)")
-WINDOWS = Counter("traceguard_windows_total", "Windows processed")
-SPANS = Counter("traceguard_spans_total", "Spans consumed from Kafka")
-RISK_RATIO = Gauge("traceguard_risk_ratio", "Risk score / alert threshold (>= 1 means alerting)")
-INCIDENT_OPEN = Gauge("traceguard_incident_open", "1 while the alert policy has an open incident")
-MODEL_INFO = Gauge("traceguard_model_info", "Scorer in use (value=1)", ["name", "version", "mode"])
-FALLBACK = Gauge("traceguard_fallback_mode", "1 when the fallback rule scores instead of the model")
-PUBLISHED = Gauge("traceguard_published_messages", "Messages published to Kafka", ["outcome"])
-INFER = Histogram("traceguard_inference_seconds", "Model inference time per window",
-                  buckets=(0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0))
-
-
-class State:
-    predictor: Predictor | None = None
-    kafka_ok: bool = False
-    publisher: Publisher | None = None
-    last_window_at: float = 0.0
-    stop = threading.Event()
-    error: str | None = None
-
-
-state = State()
-
+from traceguard.settings import docs_enabled, env_str, validate_or_exit
 
 log = logging.getLogger("traceguard.serve")
+SHUTDOWN_JOIN_S = 15.0
+FLUSH_TIMEOUT_S = 10.0
 
 
-def record(pred: dict) -> None:
-    if pred["failure_probability"] is not None:
-        PROB.set(pred["failure_probability"])
-    RISK_RATIO.set(pred["risk_ratio"])
-    INCIDENT_OPEN.set(1.0 if pred["incident_id"] else 0.0)
-    FALLBACK.set(1.0 if pred["mode"] == "fallback" else 0.0)
-    MODEL_INFO.clear()
-    MODEL_INFO.labels(name=state.predictor.bundle["name"], version=pred["model_version"],
-                      mode=pred["mode"]).set(1)
-    ALERT.set(1.0 if pred["alert"] else 0.0)
-    SLO_BREACH.set(1.0 if pred["slo_breach_now"] else 0.0)
-    FE_P99.set(pred["frontend_p99_ms"])
-    FE_ERR.set(pred["frontend_error_rate"])
-    FE_RPS.set(pred["frontend_rps"])
-    for s, v in pred["service_p95_ms"].items():
-        SVC_P95.labels(service=s).set(v)
-    for s, v in pred.get("service_caller_p95_ms", {}).items():
-        CALLER_P95.labels(service=s).set(v)
-    for s, v in pred["service_risk"].items():
-        SVC_RISK.labels(service=s).set(v)
-    ttf = pred.get("estimated_seconds_to_failure")
-    TTF.set(ttf if ttf is not None else -1)
-    SUSPECT.clear()
-    m = pred["mitigation"]
-    if pred["alert"]:
-        SUSPECT.labels(service=m["service"], symptom=m["symptom"],
-                       suggestion=m["suggestion"]).set(1)
-    INFER.observe(pred["inference_seconds"])
-    events, state.predictor.events = state.predictor.events, []
-    for ev in events:
-        log.info("alert event", extra={"event": ev["type"], "incident_id": ev["incident_id"],
-                                       "mode": ev["mode"]})
-    if state.publisher is not None:
-        state.publisher.publish(pred, events)
-        PUBLISHED.labels(outcome="sent").set(state.publisher.sent)
-        PUBLISHED.labels(outcome="dropped").set(state.publisher.dropped)
+def model_exit_code(predictor: Predictor, cfg: ServeConfig) -> int | None:
+    """MODEL_EXIT_CODE when the model is required but not usable, else None (keep serving)."""
+    if predictor.model is None and cfg.model_required:
+        return MODEL_EXIT_CODE
+    return None
 
 
-def consume_loop(bootstrap: str) -> None:
-    from confluent_kafka import Consumer
+class Service:
+    """Everything one running process owns: predictor, state, Kafka thread, producer."""
 
-    agg = WindowAggregator(window_s=state.predictor.bundle["window_s"])
-    while not state.stop.is_set():
-        try:
-            group = f"traceguard-serve-{int(time.time())}"  # fresh group: start at live end
-            c = Consumer({"bootstrap.servers": bootstrap, "group.id": group,
-                          "auto.offset.reset": "latest", "enable.auto.commit": True})
-            c.subscribe(["otlp_spans"])
-            state.kafka_ok = True
-            last_pop = 0.0
-            while not state.stop.is_set():
-                msg = c.poll(0.5)
-                caught_up = msg is None
-                if msg is not None and not msg.error():
-                    spans = decode_traces(msg.value())
-                    SPANS.inc(len(spans))
-                    agg.add(spans)
-                now = time.time()
-                if now - last_pop >= 1.0:
-                    last_pop = now
-                    for w in agg.pop_ready(agg.clock(int(now * 1e9), caught_up)):
-                        WINDOWS.inc()
-                        state.last_window_at = now
-                        pred = state.predictor.push(w)
-                        if pred:
-                            record(pred)
-            c.close()
-        except Exception as e:  # keep serving; retry the connection
-            state.kafka_ok = False
-            state.error = repr(e)
-            time.sleep(5)
+    def __init__(self, cfg: ServeConfig):
+        self.cfg = cfg
+        self.predictor = Predictor(cfg.bundle, cfg.manifest, require_manifest=cfg.model_required)
+        self.state = ServeState(cfg, self.predictor)
+        self.stop = threading.Event()
+        self.thread: threading.Thread | None = None
+        self.producer = None
+        self.publisher: Publisher | None = None
+
+    def check_model(self) -> None:
+        p = self.predictor
+        if p.model is None:
+            M.MODEL_LOAD_FAILURES.inc()
+            code = model_exit_code(p, self.cfg)
+            if code is not None:
+                log.error("model bundle is not usable and TG_MODEL_REQUIRED is true; exiting",
+                          extra={"error": p.load_error, "exit_code": code,
+                                 "bundle": str(self.cfg.bundle)})
+                raise SystemExit(code)
+            log.error("model bundle failed to load; serving with the FALLBACK rule "
+                      "(allowed because TG_MODEL_REQUIRED is false)",
+                      extra={"error": p.load_error, "bundle": str(self.cfg.bundle)})
+        elif p.manifest is None:
+            log.warning("model bundle loaded without a manifest: its checksum was not verified",
+                        extra={"manifest": str(self.cfg.manifest)})
+
+    def start(self) -> None:
+        cfg, p = self.cfg, self.predictor
+        if cfg.role != "api":  # the scoring roles own the prediction gauges
+            M.THRESH.set(p.threshold)
+            M.SLO_P99.set(p.slo["p99_ms"])
+            M.FALLBACK.set(1.0 if p.mode == "fallback" else 0.0)
+            M.MODEL_INFO.labels(name=p.bundle["name"], version=p.version, mode=p.mode).set(1)
+        M.PREDICTOR_ACTIVE.set(0.0)
+        M.PIPELINE_STALLED.set(0.0)
+        rlog = _RateLimitedLog(time.time)
+        target = None
+        if cfg.consumes_spans:
+            from confluent_kafka import Producer
+
+            self.producer = Producer(kafka_io.producer_config(cfg.component))
+            if cfg.publish:
+                self.publisher = Publisher(producer=self.producer, component=cfg.component)
+            dlq = kafka_io.DeadLetter(self.producer, cfg.component)
+            pipeline = SpanPipeline(cfg, self.state, self.publisher, dlq,
+                                    default_consumer_factory(cfg, self.state, rlog),
+                                    default_reader_factory(cfg, self.state, rlog))
+            target = pipeline.run
+        elif cfg.reads_risk:
+            target = RiskReader(cfg, self.state,
+                                default_reader_factory(cfg, self.state, rlog)).run
+        if target is not None:
+            self.thread = threading.Thread(target=target, args=(self.stop,), daemon=True,
+                                           name=f"traceguard-{cfg.component}-kafka")
+            self.thread.start()
+        log.info("inference service started",
+                 extra={"role": cfg.role, "mode": p.mode, "model_version": p.version,
+                        "consume": cfg.consume, "publish": cfg.publish})
+
+    def shutdown(self) -> None:
+        """Stop polling, close the consumer (commits), flush the producer."""
+        self.stop.set()
+        if self.thread is not None:
+            self.thread.join(SHUTDOWN_JOIN_S)
+            if self.thread.is_alive():
+                log.error("Kafka thread did not stop in time")
+        if self.producer is not None:
+            left = self.producer.flush(FLUSH_TIMEOUT_S)
+            if left:
+                log.error("messages still queued at shutdown", extra={"queued": left})
+        log.info("inference service stopped")
+
+
+def _json_logs() -> None:
+    logjson.setup(env_str("TG_LOG_LEVEL", "INFO").upper())
+    for name in ("uvicorn", "uvicorn.error", "uvicorn.access"):
+        lg = logging.getLogger(name)
+        lg.handlers, lg.propagate = [], True
+    # our middleware writes one JSON access line per request; uvicorn's would be a duplicate
+    logging.getLogger("uvicorn.access").setLevel(logging.WARNING)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logjson.setup()
-    bundle = Path(os.environ.get("TG_BUNDLE", "models/serve/bundle.pt"))
-    state.predictor = Predictor(bundle)
-    if state.predictor.mode == "fallback":
-        log.error("model bundle failed to load; serving with the fallback rule",
-                  extra={"error": state.predictor.load_error})
-    THRESH.set(state.predictor.threshold)
-    SLO_P99.set(state.predictor.slo["p99_ms"])
-    FALLBACK.set(1.0 if state.predictor.mode == "fallback" else 0.0)
-    MODEL_INFO.labels(name=state.predictor.bundle["name"], version=state.predictor.version,
-                      mode=state.predictor.mode).set(1)
-    kafka = os.environ.get("TG_KAFKA", "kafka:9092")
-    if os.environ.get("TG_PUBLISH", "1") == "1" and os.environ.get("TG_CONSUME", "1") == "1":
-        state.publisher = Publisher(kafka)
-    if os.environ.get("TG_CONSUME", "1") == "1":
-        t = threading.Thread(target=consume_loop,
-                             args=(kafka,), daemon=True)
-        t.start()
-    yield
-    state.stop.set()
-    if state.publisher is not None:
-        state.publisher.flush()
+    _json_logs()
+    service = Service(config.load())
+    service.check_model()  # may exit with MODEL_EXIT_CODE
+    service.start()
+    app.state.service = service
+    try:
+        yield
+    finally:
+        service.shutdown()
 
 
-app = FastAPI(title="TraceGuard", lifespan=lifespan)
-# The web dashboard (e.g. on Vercel, or localhost:5173) calls this API from the browser.
-# The API is read-only, so any origin is allowed by default; restrict it with TG_CORS_ORIGINS.
-app.add_middleware(CORSMiddleware,
-                   allow_origins=os.environ.get("TG_CORS_ORIGINS", "*").split(","),
-                   allow_methods=["GET", "POST"], allow_headers=["*"])
+class BodyLimitMiddleware:
+    """413 for request bodies larger than TG_MAX_BODY_BYTES (checked before and while reading)."""
+
+    def __init__(self, app, max_bytes: int):
+        self.app, self.max_bytes = app, max_bytes
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope.get("method") in ("GET", "HEAD", "OPTIONS"):
+            await self.app(scope, receive, send)
+            return
+        length = dict(scope.get("headers", [])).get(b"content-length")
+        if length is not None and (not length.isdigit() or int(length) > self.max_bytes):
+            await JSONResponse({"detail": "request body too large"}, 413)(scope, receive, send)
+            return
+        seen = 0
+
+        async def limited():
+            nonlocal seen
+            message = await receive()
+            if message["type"] == "http.request":
+                seen += len(message.get("body", b""))
+                if seen > self.max_bytes:
+                    raise HTTPException(413, "request body too large")
+            return message
+
+        await self.app(scope, limited, send)
 
 
 class PredictRequest(BaseModel):
     windows: list[list[list[float]]]  # [L][N][F] raw window features
 
 
-@app.get("/health")
-def health() -> dict:
-    p = state.predictor
-    return {"status": "ok" if p else "loading", "model": p.bundle["name"] if p else None,
-            "mode": p.mode if p else None, "model_version": p.version if p else None,
-            "kafka_connected": state.kafka_ok, "buffered_windows": len(p.buffer) if p else 0,
-            "lookback": p.lookback if p else None,
-            "seconds_since_last_window": (time.time() - state.last_window_at)
-            if state.last_window_at else None, "last_error": state.error}
+def _service(request: Request) -> Service:
+    service = getattr(request.app.state, "service", None)
+    if service is None:
+        raise HTTPException(503, "starting")
+    return service
 
 
-@app.get("/healthz")
-def healthz() -> dict:
-    return {"status": "alive"}
+def create_app() -> FastAPI:
+    _json_logs()
+    holder: dict = {}
+
+    def configure() -> None:
+        holder["cfg"] = config.load()
+
+    validate_or_exit(log, configure)  # exits 2 on invalid/insecure configuration
+    cfg: ServeConfig = holder["cfg"]
+    docs = docs_enabled()
+    app = FastAPI(title="TraceGuard", lifespan=lifespan, docs_url="/docs" if docs else None,
+                  redoc_url="/redoc" if docs else None,
+                  openapi_url="/openapi.json" if docs else None)
+    app.add_middleware(BodyLimitMiddleware, max_bytes=cfg.max_body_bytes)
+    # Dev default "*" (the dashboard may run anywhere); refused with OIDC or in staging/prod.
+    validate_or_exit(log, lambda: build_cors(app, "*"), lambda: install_auth(app), kafka=False)
+    install_http_observability(app, "api")
+
+    @app.get("/healthz")
+    def healthz() -> dict:
+        return {"status": "alive"}
+
+    @app.get("/readyz")
+    def readyz(request: Request, response: Response) -> dict:
+        service = getattr(request.app.state, "service", None)
+        role = service.cfg.role if service else cfg.role
+        checks = {"config": True, "scorer_loaded": service is not None,
+                  "model": bool(service) and (service.predictor.model is not None
+                                              or not service.cfg.model_required),
+                  "kafka_connected": bool(service) and (service.state.kafka_ok
+                                                        or not service.cfg.consume)}
+        ready = all(checks.values())
+        if not ready:
+            response.status_code = 503
+        return {"ready": ready, "checks": checks, "role": role}
+
+    @app.get("/metrics")
+    def metrics() -> Response:
+        return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
+    @app.get("/health")
+    def health(request: Request, _p: ViewerPrincipal) -> dict:
+        service = getattr(request.app.state, "service", None)
+        if service is None:
+            return {"status": "loading", "role": cfg.role}
+        p, st = service.predictor, service.state
+        return {"status": "ok", "model": p.bundle["name"], "mode": p.mode,
+                "model_version": p.version, "model_manifest_version": p.manifest_version,
+                "model_error": p.load_error, "kafka_connected": st.kafka_ok,
+                "buffered_windows": len(p.buffer), "lookback": p.lookback,
+                "seconds_since_last_window": (time.time() - st.last_window_at)
+                if st.last_window_at else None,
+                "last_error": st.last_error, "role": service.cfg.role, "active": st.active,
+                "pipeline_stalled": st.pipeline_stalled,
+                "schema_version": kafka_io.SCHEMA_VERSION, "history_size": len(st.history)}
+
+    @app.get("/predict")
+    def latest_prediction(request: Request, _p: ViewerPrincipal) -> dict:
+        service = _service(request)
+        latest = service.state.history.latest()
+        if latest is None:
+            if service.cfg.role == "api":
+                raise HTTPException(503, "warming up: no prediction received yet")
+            raise HTTPException(503, f"warming up: {len(service.predictor.buffer)} windows "
+                                     "buffered")
+        return latest
+
+    @app.get("/history")
+    def history(request: Request, _p: ViewerPrincipal,
+                limit: Annotated[int | None, Query(ge=1)] = None) -> dict:
+        service = _service(request)
+        n = min(limit or service.cfg.history_windows, service.cfg.history_windows)
+        items = service.state.history.last(n)
+        return {"role": service.cfg.role, "count": len(items), "items": items}
+
+    @app.post("/predict")
+    def predict(request: Request, req: PredictRequest, _p: ViewerPrincipal) -> dict:
+        p = _service(request).predictor
+        if p.model is None:
+            raise HTTPException(503, "fallback mode: no model loaded, raw scoring is unavailable")
+        expected = (p.lookback, len(p.bundle["services"]), len(p.bundle["features"]))
+        w = req.windows
+        ragged = (len(w) != expected[0] or any(len(t) != expected[1] for t in w)
+                  or any(len(row) != expected[2] for t in w for row in t))
+        if ragged:
+            got = [len(w), len(w[0]) if w else 0, len(w[0][0]) if w and w[0] else 0]
+            raise HTTPException(422, f"expected shape {list(expected)} with equal-length rows, "
+                                     f"got {got} (first entries)")
+        x = np.asarray(w, dtype=np.float32)
+        if not np.all(np.isfinite(x)):
+            raise HTTPException(422, "windows must contain finite numbers")
+        t0 = time.perf_counter()
+        prob = p.predict_raw(x)
+        return {"failure_probability": prob, "alert": prob >= p.threshold,
+                "threshold": p.threshold, "inference_seconds": time.perf_counter() - t0}
+
+    add_me_route(app)
+    return app
 
 
-@app.get("/readyz")
-def readyz(response: Response) -> dict:
-    p = state.predictor
-    consuming = os.environ.get("TG_CONSUME", "1") == "1"
-    checks = {"scorer_loaded": p is not None,
-              "kafka_connected": state.kafka_ok or not consuming}
-    ready = all(checks.values())
-    if not ready:
-        response.status_code = 503
-    return {"ready": ready, "checks": checks, "mode": p.mode if p else None}
-
-
-@app.get("/predict")
-def latest_prediction() -> dict:
-    p = state.predictor
-    if p is None or p.latest is None:
-        raise HTTPException(503, f"warming up: {len(p.buffer) if p else 0} windows buffered")
-    return p.latest
-
-
-@app.post("/predict")
-def predict(req: PredictRequest) -> dict:
-    p = state.predictor
-    if p.model is None:
-        raise HTTPException(503, "fallback mode: no model loaded, raw scoring is unavailable")
-    x = np.asarray(req.windows, dtype=np.float32)
-    expected = (p.lookback, len(p.bundle["services"]), len(p.bundle["features"]))
-    if x.shape != expected:
-        raise HTTPException(422, f"expected shape {list(expected)}, got {list(x.shape)}")
-    t0 = time.perf_counter()
-    prob = p.predict_raw(x)
-    return {"failure_probability": prob, "alert": prob >= p.threshold,
-            "threshold": p.threshold, "inference_seconds": time.perf_counter() - t0}
-
-
-@app.get("/metrics")
-def metrics() -> Response:
-    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+app = create_app()

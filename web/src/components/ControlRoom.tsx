@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import type { ApiHealth, EvalFile, Incident, LivePrediction, Recorded } from "../types";
-import { defaultApiUrl } from "../data";
+import { API_OVERRIDE_KEY, apiBase, getConfig, isLocalDemo, loginHref, normalizeBase, saveOverride } from "../config";
 import { connectionHints, useLiveFeed, type LiveFeed } from "../liveFeed";
 import {
   alertEvents, demoSession, fmtClock, fmtDateTime, riskStatus, signalLabel, sloLimits,
@@ -28,7 +28,8 @@ export function ControlRoom({ recorded, recordedError, mode, onMode, onOpenIncid
   onMode: (m: CrMode) => void;
   onOpenIncident: (id: string, mode: "recorded" | "live") => void;
 }) {
-  const [api, setApi] = useState(defaultApiUrl());
+  const [api, setApi] = useState(apiBase());
+  const canEdit = getConfig().allowEndpointOverride;
   const [draft, setDraft] = useState(api);
   const urlInput = useRef<HTMLInputElement>(null);
   const feed = useLiveFeed(mode === "live" ? api : "");
@@ -39,8 +40,10 @@ export function ControlRoom({ recorded, recordedError, mode, onMode, onOpenIncid
   const history = mode === "live" ? feed.history : demo?.history ?? [];
 
   const connect = () => {
-    const url = draft.trim();
-    localStorage.setItem("tg_api_url", url);
+    const typed = normalizeBase(draft);
+    saveOverride(API_OVERRIDE_KEY, typed);
+    const url = typed || getConfig().apiBaseUrl; // an empty field goes back to the configured API
+    setDraft(url);
     setApi(url);
     if (url === api) feed.retry();
   };
@@ -58,12 +61,14 @@ export function ControlRoom({ recorded, recordedError, mode, onMode, onOpenIncid
         </div>
         {mode === "live" ? <LiveStatus feed={feed} api={api} /> : <RecordedStatus recorded={recorded} error={recordedError} demo={demo} />}
         <div className="cr-bar-right">
-          {mode === "live" ? (
+          {mode === "live" && !canEdit ? (
+            <span className="endpoint">API <code>{api || "not configured"}</code></span>
+          ) : mode === "live" ? (
             <form className="cr-url" onSubmit={(e) => { e.preventDefault(); connect(); }}>
               <label htmlFor="cr-api">API</label>
               <input id="cr-api" ref={urlInput} className="url" value={draft} placeholder="http://localhost:8000"
                 onChange={(e) => setDraft(e.target.value)} spellCheck={false} />
-              <button type="submit">{api && draft.trim() === api ? "Reconnect" : "Connect"}</button>
+              <button type="submit">{api && normalizeBase(draft) === api ? "Reconnect" : "Connect"}</button>
             </form>
           ) : runs.length > 0 && (
             <label className="cr-run">Run{" "}
@@ -80,7 +85,7 @@ export function ControlRoom({ recorded, recordedError, mode, onMode, onOpenIncid
       </section>
       <Board key={`${mode}|${mode === "live" ? api : runIndex}`} mode={mode} history={history} feed={feed} api={api}
         demo={demo} recorded={recorded} recordedError={recordedError} onOpenIncident={onOpenIncident}
-        onRecorded={() => onMode("recorded")} onEditUrl={editUrl} />
+        onRecorded={() => onMode("recorded")} onEditUrl={canEdit ? editUrl : null} />
     </div>
   );
 }
@@ -91,7 +96,9 @@ function LiveStatus({ feed, api }: { feed: LiveFeed; api: string }) {
   let icon: "live" | "off" | "clock" = "live";
   let text: ReactNode;
   switch (feed.phase) {
-    case "idle": icon = "off"; text = "Not connected: enter the API URL"; break;
+    case "idle": icon = "off"; text = getConfig().allowEndpointOverride ? "Not connected: enter the API URL" : "Live mode is not configured for this deployment"; break;
+    case "signin": icon = "off"; text = "Sign-in required: the API refused the request (HTTP 401)"; break;
+    case "forbidden": icon = "off"; text = "Your role does not allow reading live predictions (HTTP 403)"; break;
     case "connecting": icon = "clock"; text = `Connecting to ${api}…`; break;
     case "disconnected":
       icon = "off";
@@ -120,6 +127,7 @@ function LiveStatus({ feed, api }: { feed: LiveFeed; api: string }) {
 
 function staleReason(h: ApiHealth | null): string {
   if (!h) return "no health data";
+  if (h.pipeline_stalled) return "the pipeline is stalled: no spans are arriving, so scoring is paused";
   if (!h.kafka_connected) return `the API is not connected to Kafka${h.last_error ? ` (${h.last_error})` : ""}`;
   return `no new telemetry window for ${Math.round(h.seconds_since_last_window ?? 0)} s`;
 }
@@ -142,9 +150,10 @@ function RecordedStatus({ recorded, error, demo }: { recorded: Recorded | null; 
 function Board({ mode, history, feed, api, demo, recorded, recordedError, onOpenIncident, onRecorded, onEditUrl }: {
   mode: CrMode; history: LivePrediction[]; feed: LiveFeed; api: string; demo: DemoSession | null;
   recorded: Recorded | null; recordedError: string | null;
-  onOpenIncident: (id: string, mode: "recorded" | "live") => void; onRecorded: () => void; onEditUrl: () => void;
+  onOpenIncident: (id: string, mode: "recorded" | "live") => void; onRecorded: () => void; onEditUrl: (() => void) | null;
 }) {
   const live = mode === "live";
+  const sinceLabel = feed.historyFrom === "api" ? "in the API's recent history" : "since this page connected";
   const [pinned, setPinned] = useState<number | null>(null); // window_start; null = follow the latest
   const [selEvent, setSelEvent] = useState<string | null>(null);
   const [selService, setSelService] = useState<string | null>(null);
@@ -202,7 +211,9 @@ function Board({ mode, history, feed, api, demo, recorded, recordedError, onOpen
 
       <section className="card" aria-labelledby="cr-tl-h">
         <div className="cr-card-head">
-          <h3 id="cr-tl-h">Risk timeline {live ? <small>since this page connected (the API keeps no history)</small> : <small>whole recorded run</small>}</h3>
+          <h3 id="cr-tl-h">Risk timeline {live
+            ? <small>{feed.historyFrom === "api" ? "recent windows from the API's history, then live" : `since this page connected${feed.lastOk ? " (this API has no /history)" : ""}`}</small>
+            : <small>whole recorded run</small>}</h3>
           {history.length > 1 && (
             <div className="cr-stepper">
               <button type="button" aria-label="Previous window" disabled={index <= 0} onClick={() => select(index - 1)}>‹</button>
@@ -223,13 +234,13 @@ function Board({ mode, history, feed, api, demo, recorded, recordedError, onOpen
             selected={selService} onSelect={setSelService} />
         </section>
         <section className="card" id="cr-alerts" aria-labelledby="cr-al-h">
-          <h3 id="cr-al-h">Alerts and incidents <small>{live ? "since this page connected" : "in this run"}</small></h3>
+          <h3 id="cr-al-h">Alerts and incidents <small>{live ? sinceLabel : "in this run"}</small></h3>
           {events.length ? (
             <AlertPanel events={events} selected={selEvent} onSelect={(k) => { const e = events.find((x) => x.key === k); if (e) showEvent(e); else setSelEvent(null); }}
               onShow={showEvent} briefs={briefs} live={live} injected={injected}
               onOpenIncident={(id) => onOpenIncident(id, live ? "live" : "recorded")} />
           ) : (
-            <p className="muted">{history.length ? `No alerts ${live ? "since this page connected" : "in this run"}.` : "No windows yet."}</p>
+            <p className="muted">{history.length ? `No alerts ${live ? sinceLabel : "in this run"}.` : "No windows yet."}</p>
           )}
           <p className="note">An alert “preceded” a breach only if an SLO incident (2+ breaching windows in a row, the dataset's definition) began after it opened and within the {history[0]?.horizon_s ?? 60} s horizon after it closed.</p>
         </section>
@@ -244,6 +255,8 @@ function NoData({ mode, feed, recorded, error }: { mode: CrMode; feed: LiveFeed;
   }
   const msg: Record<LiveFeed["phase"], string> = {
     idle: "No API connected, so risk is unknown.",
+    signin: "Risk is unknown: sign in to see live predictions.",
+    forbidden: "Risk is unknown: your role cannot read live predictions.",
     connecting: "Connecting…",
     disconnected: "Risk is unknown: the API cannot be reached.",
     warming: `Risk is not scored yet: the API is collecting its first ${feed.health?.lookback ?? 18} windows of traffic (${feed.health?.buffered_windows ?? 0} so far).`,
@@ -263,25 +276,45 @@ interface Step { tone: "critical" | "warning" | "good" | "info"; title: string; 
 function NextSteps({ mode, feed, api, p, following, events, briefs, onInspect, onEvent, onOpenIncident, onRecorded, onEditUrl, hasRecorded }: {
   mode: CrMode; feed: LiveFeed; api: string; p: LivePrediction | null; following: boolean; events: AlertEvent[];
   briefs: Map<string, Incident>; onInspect: (s: string) => void; onEvent: (e: AlertEvent) => void;
-  onOpenIncident: (id: string) => void; onRecorded: () => void; onEditUrl: () => void; hasRecorded: boolean;
+  onOpenIncident: (id: string) => void; onRecorded: () => void; onEditUrl: (() => void) | null; hasRecorded: boolean;
 }) {
   const live = mode === "live";
   const steps: Step[] = [];
+  const recordedAction = hasRecorded ? [{ label: "View a recorded run", run: onRecorded }] : [];
   if (live && feed.phase === "idle") {
-    steps.push({ tone: "info", title: "Connect to a TraceGuard API",
-      body: <>Enter the API URL above (for a local stack: <code>http://localhost:8000</code>, after <code>make up</code>).</>,
-      actions: [{ label: "Enter the URL", run: onEditUrl }, ...(hasRecorded ? [{ label: "View a recorded run", run: onRecorded }] : [])] });
+    steps.push(onEditUrl
+      ? { tone: "info", title: "Connect to a TraceGuard API",
+        body: isLocalDemo()
+          ? <>Enter the API URL above (for a local stack: <code>http://localhost:8000</code>, after <code>make up</code>).</>
+          : <>Enter the API URL above.</>,
+        actions: [{ label: "Enter the URL", run: onEditUrl }, ...recordedAction] }
+      : { tone: "info", title: "Live mode is not configured",
+        body: "This deployment has no TraceGuard API configured (apiBaseUrl in config.json), so only recorded runs can be shown.",
+        actions: recordedAction });
+  } else if (live && feed.phase === "signin") {
+    const login = loginHref();
+    steps.push({ tone: "warning", title: "Sign in to see live predictions",
+      body: login
+        ? <>The API answered 401: your session is missing or has expired. <a href={login}>Sign in</a>, then press Retry.</>
+        : <>The API answered 401, but this dashboard has no auth proxy configured (config.json auth.mode is “none”), so it cannot sign you in. Ask the operator.</>,
+      actions: [{ label: "Retry", run: feed.retry }, ...recordedAction] });
+  } else if (live && feed.phase === "forbidden") {
+    steps.push({ tone: "warning", title: "Your role does not allow this",
+      body: "The API answered 403: you are signed in, but your account lacks the viewer role. Ask an administrator for access.",
+      actions: [{ label: "Retry", run: feed.retry }, ...recordedAction] });
   } else if (live && feed.phase === "disconnected") {
     steps.push({ tone: "critical", title: `Cannot reach ${api}`,
       body: (<><p className="cr-sub">{feed.error}{feed.nextRetryAt ? " · retrying automatically with backoff" : ""}</p>
         <ol className="cr-hints">{connectionHints(api).map((h) => <li key={h}>{h}</li>)}</ol></>),
-      actions: [{ label: "Retry now", run: feed.retry }, { label: "Change the URL", run: onEditUrl }, ...(hasRecorded ? [{ label: "View a recorded run", run: onRecorded }] : [])] });
+      actions: [{ label: "Retry now", run: feed.retry }, ...(onEditUrl ? [{ label: "Change the URL", run: onEditUrl }] : []), ...recordedAction] });
   } else if (live && feed.phase === "warming") {
     steps.push({ tone: "info", title: "Wait for the model to warm up",
       body: `The API needs ${feed.health?.lookback ?? 18} windows (10 s each) of traffic before its first prediction; ${feed.health?.buffered_windows ?? 0} are buffered. Nothing to investigate yet.` });
   } else if (live && feed.phase === "stale") {
     steps.push({ tone: "warning", title: "Telemetry is not arriving",
-      body: <>{staleReason(feed.health)}. Predictions below are from the last window that arrived. Check that the collector and Kafka containers are running (<code>docker ps</code>) and the shop is receiving traffic.</> });
+      body: <>{staleReason(feed.health)}. Predictions below are from the last window that arrived. {isLocalDemo()
+        ? <>Check that the collector and Kafka containers are running (<code>docker ps</code>) and the shop is receiving traffic.</>
+        : <>Check the collector, Kafka and the predictor (see the runbooks).</>}</> });
   }
 
   if (p) {
@@ -312,7 +345,7 @@ function NextSteps({ mode, feed, api, p, following, events, briefs, onInspect, o
     } else if (live && (feed.phase === "live" || feed.phase === "stale")) {
       const last = [...events].reverse()[0];
       steps.push({ tone: "good", title: "No alert: monitoring is active",
-        body: <>Last window scored at {fmtClock(p.window_start)} (checked {feed.lastOk ? <Ago since={feed.lastOk} /> : "N/A"}). {last ? `The last alert (${last.incidentId ?? fmtClock(last.start)}) ${last.open ? "is still open while the alert policy confirms recovery" : `closed at ${fmtClock(last.until)}`}.` : "No alert since this page connected."}</>,
+        body: <>Last window scored at {fmtClock(p.window_start)} (checked {feed.lastOk ? <Ago since={feed.lastOk} /> : "N/A"}). {last ? `The last alert (${last.incidentId ?? fmtClock(last.start)}) ${last.open ? "is still open while the alert policy confirms recovery" : `closed at ${fmtClock(last.until)}`}.` : feed.historyFrom === "api" ? "No alert in the API's recent history." : "No alert since this page connected."}</>,
         actions: last ? [{ label: "Review the last alert", run: () => onEvent(last) }] : undefined });
     } else if (!live) {
       steps.push({ tone: "good", title: `${prefix}no alert in this window`,

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { defaultApiUrl, loadRecorded } from "./data";
+import { loadRecorded } from "./data";
+import { apiBase, getConfig, loginHref } from "./config";
+import { clearSigninNeeded, useSigninNeeded } from "./http";
 import type { IncidentFocus, Recorded } from "./types";
 import { MODEL_LABELS } from "./theme";
 import { Card, Markdown, StatTile } from "./components/common";
@@ -102,14 +104,37 @@ function Overview({ data }: { data: Recorded }) {
   );
 }
 
+/** Sign-in needed (a 401 from the API or agent) and config problems, shown above every tab. */
+function Banners() {
+  const signin = useSigninNeeded();
+  const cfg = getConfig();
+  const login = loginHref();
+  return (
+    <>
+      {cfg.problem && <div className="banner warn" role="alert">{cfg.problem}. Using the built-in defaults instead.</div>}
+      {signin && (
+        <div className="banner" role="alert">
+          <strong>Sign in required.</strong>{" "}
+          {login
+            ? <>Your session has expired or you are not signed in. <a href={login}>Sign in</a>, then come back.</>
+            : <>The server asked for a sign-in, but this dashboard is not set up with an auth proxy (config.json auth.mode is “none”). Ask the operator.</>}
+          {" "}<button type="button" onClick={clearSigninNeeded}>Dismiss</button>
+        </div>
+      )}
+    </>
+  );
+}
+
 export default function App() {
   const [data, setData] = useState<Recorded | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>(() => (TABS as readonly string[]).includes(location.hash.slice(1).replace(/-/g, " ")) ? (location.hash.slice(1).replace(/-/g, " ") as Tab) : "Control room");
-  // control-room data source: Live when an API URL is configured, else Recorded (remembered)
+  // control-room data source: Live when an API URL is configured, else Recorded (remembered).
+  // Without any API URL (a production build with no config.json) Live is unavailable.
   const [crMode, setCrMode] = useState<CrMode>(() => {
     const saved = localStorage.getItem("tg_cr_mode");
-    return saved === "live" || saved === "recorded" ? saved : defaultApiUrl() ? "live" : "recorded";
+    if (saved === "recorded") return "recorded";
+    return apiBase() ? "live" : "recorded";
   });
   const [focus, setFocus] = useState<IncidentFocus | null>(null);
 
@@ -135,6 +160,9 @@ export default function App() {
   const prov = data?.results.provenance;
   const isShort = prov?.run === "short";
   const control = tab === "Control room";
+  // tabs that need the recorded files; Control room, Live and Incidents also work without them
+  const recordedTab = !control && tab !== "Live" && tab !== "Incidents";
+  const cfg = getConfig();
   return (
     <div className="app">
       {control && <RiverBackdrop />}
@@ -154,15 +182,17 @@ export default function App() {
           </div>
         )}
         {tab === "Live" && <div className="badge live">LIVE MODE</div>}
+        {cfg.auth.mode === "proxy" && <a className="signout" href={cfg.auth.logoutUrl}>Sign out</a>}
       </header>
+      <Banners />
       <nav>
         {TABS.map((t) => (
           <button key={t} className={t === tab ? "tab active" : "tab"} onClick={() => setTab(t)}>{t}</button>
         ))}
       </nav>
       <main>
-        {err && <Card title="Could not load recorded data"><p>{err}</p></Card>}
-        {!data && !err && !control && <p className="muted">Loading recorded run…</p>}
+        {err && recordedTab && <Card title="Could not load recorded data"><p>{err}</p></Card>}
+        {!data && !err && recordedTab && <p className="muted">Loading recorded run…</p>}
         {control && <ControlRoom recorded={data} recordedError={err} mode={crMode} onMode={chooseMode} onOpenIncident={openIncident} />}
         {data && tab === "Overview" && <Overview data={data} />}
         {data && tab === "Fault timeline" && <TimelineView data={data} />}
@@ -170,7 +200,7 @@ export default function App() {
         {data && tab === "Models" && <ModelsView data={data} />}
         {data && tab === "Results" && <ResultsView data={data.evaluation} />}
         {tab === "Live" && <LiveView />}
-        {data && tab === "Incidents" && <IncidentsView key={focus?.nonce ?? 0} recorded={data.incidents} focus={focus} />}
+        {tab === "Incidents" && <IncidentsView key={focus?.nonce ?? 0} recorded={data?.incidents ?? null} recordedLoading={!data && !err} focus={focus} />}
         {data && tab === "Refund queue" && <RefundView data={data.refund} />}
         {data && tab === "Architecture" && <ArchitectureView data={data} />}
         {data && tab === "Interview notes" && <Card><Markdown text={data.notes} /></Card>}

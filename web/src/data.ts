@@ -1,11 +1,25 @@
-import type { EvalFile, IncidentsFile, LivePrediction, Recorded, RefundFile } from "./types";
+import type { EvalFile, IncidentsFile, Recorded, RefundFile } from "./types";
+import { getJson as fetchJson, request } from "./http";
 
 const base = import.meta.env.BASE_URL;
 
 async function getJson<T>(name: string): Promise<T> {
-  const r = await fetch(`${base}data/${name}`);
-  if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
-  return (await r.json()) as T;
+  try {
+    return await fetchJson<T>(`${base}data/${name}`, { trackSignin: false });
+  } catch (e) {
+    throw new Error(`${name}: ${(e as Error).message}`);
+  }
+}
+
+async function getText(name: string): Promise<string> {
+  try {
+    const r = await request(`${base}data/${name}`, { trackSignin: false });
+    // an SPA fallback answers a missing file with index.html: do not render that as notes
+    if ((r.headers.get("content-type") ?? "").includes("html")) throw new Error("not found (got an HTML page)");
+    return await r.text();
+  } catch (e) {
+    throw new Error(`${name}: ${(e as Error).message}`);
+  }
 }
 
 /** Load the recorded-run artifacts exported from a real pipeline run. */
@@ -17,7 +31,7 @@ export async function loadRecorded(): Promise<Recorded> {
     getJson<Recorded["risk"]>("service_risk.json"),
     getJson<Recorded["sample"]>("sample_windows.json"),
     getJson<Recorded["demos"]>("demo_runs.json"),
-    fetch(`${base}data/interview_notes.md`).then((r) => r.text()),
+    getText("interview_notes.md"),
   ]);
   // optional files (older exports may not have them)
   const [incidents, refund, evaluation] = await Promise.all([
@@ -26,22 +40,4 @@ export async function loadRecorded(): Promise<Recorded> {
     getJson<EvalFile>("eval.json").catch(() => null),
   ]);
   return { meta, results, timeline, risk, sample, demos, notes, incidents, refund, evaluation };
-}
-
-/** Live API base URL: build-time VITE_API_URL, overridable in the UI (saved in localStorage). */
-export function defaultApiUrl(): string {
-  return localStorage.getItem("tg_api_url") || import.meta.env.VITE_API_URL || "";
-}
-
-export async function fetchHealth(api: string): Promise<Record<string, unknown>> {
-  const r = await fetch(`${api.replace(/\/$/, "")}/health`);
-  if (!r.ok) throw new Error(`health: HTTP ${r.status}`);
-  return r.json();
-}
-
-export async function fetchPrediction(api: string): Promise<LivePrediction | { warming: string }> {
-  const r = await fetch(`${api.replace(/\/$/, "")}/predict`);
-  if (r.status === 503) return { warming: (await r.json()).detail as string };
-  if (!r.ok) throw new Error(`predict: HTTP ${r.status}`);
-  return r.json();
 }

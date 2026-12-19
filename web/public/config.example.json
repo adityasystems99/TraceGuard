@@ -1,0 +1,12 @@
+{
+  "environment": "prod",
+  "apiBaseUrl": "/api",
+  "agentBaseUrl": "/agent",
+  "auth": {
+    "mode": "proxy",
+    "loginUrl": "/oauth2/start",
+    "logoutUrl": "/oauth2/sign_out"
+  },
+  "credentials": "same-origin",
+  "allowEndpointOverride": false
+}

@@ -167,7 +167,7 @@ def test_approval_gating(backend):
     assert not store.decide(a["id"], False, "bob")  # already decided
     first = approvals.execute(store, a["id"], backend)
     second = approvals.execute(store, a["id"], backend)  # double click / retry
-    assert first["status"] == second["status"] == "executed"
+    assert first["status"] == second["status"] == "succeeded"  # contract: was "executed"
     assert backend.kubectl_calls == [["scale", f"deploy/{TOP}", "--replicas=2"]]
 
     r = approvals.request(store, "inc-a", "rollback_deploy", {"service": TOP, "to_revision": None},
@@ -376,7 +376,7 @@ def test_service_endpoints_and_approval_flow(svc, backend):
     assert "access-control-allow-origin" not in pre.headers
     ok = client.post(f"/approvals/{aid}/approve", json={"by": "alice"}).json()
     again = client.post(f"/approvals/{aid}/approve", json={"by": "alice"}).json()
-    assert ok["status"] == again["status"] == "executed"
+    assert ok["status"] == again["status"] == "succeeded"  # contract: was "executed"
     assert sum(c[0] == "scale" for c in backend.kubectl_calls) == 1
     assert service.handle_event({"type": "incident_closed", "incident_id": "inc-test"},
                                 st.store, st.backend) == "closed"

@@ -1,0 +1,314 @@
+# TraceGuard Helm chart: secure defaults. Environment files layer on top of this one:
+#   values-dev.yaml, values-staging.yaml, values-prod.yaml, values-kind-staging.yaml.
+# Install (one namespace per environment, created by Helm):
+#   helm upgrade --install traceguard deploy/helm/traceguard -n traceguard-staging \
+#     --create-namespace -f deploy/helm/traceguard/values-staging.yaml --set image.tag=<version>
+#
+# Secrets are NEVER values: every credential is a reference to a Secret you create beforehand
+# (existingSecret). The chart itself creates no Secret objects.
+
+# TG_ENV: dev | test | staging | prod. staging/prod switch on the strict checks (OIDC auth,
+# explicit CORS, encrypted Kafka unless explicitly allowed, Postgres, model required).
+environment: prod
+
+nameOverride: ""
+fullnameOverride: ""
+
+# Backend image (api, predictor, agent, migrate). The chart refuses to render with an empty or
+# "latest" tag; a digest (sha256:...) may be given instead of, or in addition to, the tag.
+image:
+  repository: traceguard
+  tag: ""
+  digest: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# TG_CORS_ORIGINS for the API and the agent: comma-separated explicit origins. The web gateway
+# serves the UI and both APIs from one origin, so browsers normally need no CORS at all.
+corsOrigins: ""
+# TG_DOCS_ENABLED: FastAPI /docs, /redoc and /openapi.json. The gateway never routes them.
+docsEnabled: false
+# TG_MODEL_REQUIRED: a missing or invalid model bundle makes the predictor/API exit (code 3)
+# instead of silently scoring with the fallback rule. Must stay true in staging/prod.
+modelRequired: true
+# Extra plain env vars for every backend container (list of {name, value}). No secrets here.
+extraEnv: []
+
+auth:
+  # TG_AUTH_MODE: oidc (required in staging/prod) or none (dev/test only: everyone is TG_DEV_ROLE).
+  mode: oidc
+  devRole: viewer
+  oidc:
+    issuer: ""
+    # With the auth proxy the API sees the IdP's ID token, whose audience is the OIDC client id.
+    audience: ""
+    # Empty: discovered from <issuer>/.well-known/openid-configuration.
+    jwksUrl: ""
+    # Static JWKS (air-gapped clusters, service tokens): Secret with the JWKS JSON under `key`.
+    jwksFile:
+      existingSecret: ""
+      key: jwks.json
+    algorithms: RS256,ES256
+    rolesClaim: roles
+    # IdP role/group name -> viewer | operator | admin, e.g. {"tg-operators": "operator"}.
+    roleMap: {}
+    leewaySeconds: 60
+    subjectClaim: sub
+    nameClaim: preferred_username
+
+kafka:
+  # TG_KAFKA_BOOTSTRAP (required): external Kafka, host:port[,host:port].
+  bootstrap: ""
+  securityProtocol: SASL_SSL      # PLAINTEXT | SSL | SASL_SSL | SASL_PLAINTEXT
+  # Unencrypted protocols are refused in staging/prod unless this is true.
+  allowPlaintext: false
+  sasl:
+    mechanism: SCRAM-SHA-512      # PLAIN | SCRAM-SHA-256 | SCRAM-SHA-512
+    existingSecret: ""            # Secret with the SASL username and password
+    usernameKey: username
+    passwordKey: password
+  tls:
+    # Secret with the CA bundle (and, for mutual TLS, a client cert and key). Leave empty to use
+    # the system CA store.
+    existingSecret: ""
+    caKey: ca.crt
+    certKey: ""
+    keyKey: ""
+  # The spans topic must have ONE partition: one predictor owns it, the others are hot standbys.
+  topics:
+    spans: otlp_spans
+    risk: traceguard.risk
+    alerts: traceguard.alerts
+    dlq: traceguard.dlq
+  groups:
+    predictor: traceguard-predictor
+    agent: traceguard-agent
+
+# Shared pod settings.
+pod:
+  terminationGracePeriodSeconds: 30
+  # preStop sleep so load balancers stop sending traffic before the process gets SIGTERM.
+  preStopSleepSeconds: 5
+  tmpSizeLimit: 256Mi
+  nodeSelector: {}
+  tolerations: []
+
+# Predictor: consumes spans, scores windows, publishes risk scores and alerts (TG_ROLE=predictor).
+predictor:
+  enabled: true
+  replicaCount: 2
+  pipelineStallSeconds: 30
+  podAnnotations: {}
+  resources:
+    requests: {cpu: 500m, memory: 1Gi}
+    limits: {cpu: "2", memory: 2Gi}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  extraEnv: []
+
+# Inference API: serves /predict, /history, /health from the risk topic (TG_ROLE=api).
+api:
+  replicaCount: 2
+  historyWindows: 360
+  maxBodyBytes: 1000000
+  service:
+    type: ClusterIP
+    port: 8000
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 70
+  podAnnotations: {}
+  resources:
+    requests: {cpu: 250m, memory: 768Mi}
+    limits: {cpu: "1", memory: 1536Mi}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  extraEnv: []
+
+# Incident agent: consumes alerts, investigates, proposes actions that a human approves.
+agent:
+  enabled: true
+  replicaCount: 2
+  service:
+    type: ClusterIP
+    port: 8001
+  database:
+    # Secret holding the PostgreSQL URL (postgresql://user:pass@host:5432/db?sslmode=require)
+    # under `key`. Mounted as a file (TG_DATABASE_URL_FILE).
+    existingSecret: ""
+    key: url
+    poolMin: 1
+    poolMax: 10
+    # dev only: a throwaway SQLite file in the pod's /tmp (use with replicaCount 1).
+    devSqlite: false
+  # Evidence sources for the read-only tools. Empty Prometheus/Jaeger URLs disable those tools'
+  # data (the agent reports the missing evidence). The API URL defaults to the in-release API.
+  apiUrl: ""
+  prometheusUrl: ""
+  jaegerUrl: ""
+  kube:
+    # TG_NAMESPACE: where the monitored workload runs (read-only tools look here).
+    namespace: default
+    # TG_ACTION_NAMESPACES: where approved scale / rollout undo actions may run.
+    actionNamespaces: [default]
+    maxScaleReplicas: 10
+  rbac:
+    create: true
+    # false: read-only access only (approved actions then fail with a clear error).
+    allowActions: true
+    # The list_config_changes tool reads ConfigMaps (including their data).
+    readConfigMaps: true
+  serviceAccount:
+    create: true
+    name: ""
+    annotations: {}
+  llm:
+    # LLM_MODEL. Without an API key the agent uses its deterministic planner (labelled as such).
+    model: ""
+    existingSecret: ""            # Secret with the Anthropic API key under `key`
+    key: anthropic-api-key
+  podAnnotations: {}
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: "1", memory: 512Mi}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  extraEnv: []
+
+# Database migrations: a Helm hook Job (pre-install, pre-upgrade) before the agent starts.
+migrate:
+  enabled: true
+  backoffLimit: 2
+  activeDeadlineSeconds: 300
+  resources:
+    requests: {cpu: 100m, memory: 128Mi}
+    limits: {cpu: 500m, memory: 256Mi}
+
+# OpenTelemetry Collector: receives OTLP from the workload, exports to Kafka (and optionally to
+# a tracing backend such as Jaeger or Tempo).
+otelCollector:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: otel/opentelemetry-collector-contrib
+    tag: "0.115.1"
+    digest: sha256:d2da12c4336a79758826700be9e21ecf4a9f7d945b7f8a58ba55ee3fa45427c8
+    pullPolicy: IfNotPresent
+  memoryLimitMiB: 400
+  kafka:
+    protocolVersion: 3.0.0
+    maxMessageBytes: 10000000
+    compression: lz4
+  tracing:
+    enabled: false
+    endpoint: ""                  # host:port of an OTLP gRPC endpoint
+    insecure: false
+  # Namespaces allowed to send OTLP (NetworkPolicy). Empty selector = every namespace.
+  allowedNamespaceSelector: {}
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: "1", memory: 512Mi}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# Web dashboard + gateway: serves the SPA and proxies /api/ -> api, /agent/ -> agent.
+web:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: traceguard-web
+    tag: ""
+    digest: ""
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8080
+  # /config.json for the SPA.
+  allowEndpointOverride: false
+  # Sent by the gateway on every response. The APIs are same-origin (/api, /agent), so
+  # connect-src 'self' is enough; inline styles are used by the chart library.
+  contentSecurityPolicy: >-
+    default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
+    img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none';
+    base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  podAnnotations: {}
+  resources:
+    requests: {cpu: 50m, memory: 64Mi}
+    limits: {cpu: 250m, memory: 128Mi}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# Optional oauth2-proxy in front of the web gateway: signs users in with the IdP and passes the
+# ID token upstream as "Authorization: Bearer". Machine clients may send their own JWT.
+authProxy:
+  enabled: false
+  replicaCount: 2
+  image:
+    repository: quay.io/oauth2-proxy/oauth2-proxy
+    tag: v7.15.6
+    digest: sha256:c3415e8660af553f5e18f5d90db050614c02493c0ac6260ac59442f6d9b12048
+    pullPolicy: IfNotPresent
+  oidcIssuerUrl: ""
+  # Secret with keys client-id, client-secret, cookie-secret (32 random bytes, base64).
+  existingSecret: ""
+  emailDomains: ["*"]
+  extraArgs: []
+  resources:
+    requests: {cpu: 50m, memory: 64Mi}
+    limits: {cpu: 250m, memory: 128Mi}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+ingress:
+  enabled: false
+  className: nginx
+  host: ""
+  annotations: {}
+  tls:
+    enabled: true
+    secretName: ""                # defaults to <fullname>-tls
+  # cert-manager ClusterIssuer name; empty = manage the TLS secret yourself.
+  certManagerClusterIssuer: ""
+  # Rate limits (ingress-nginx annotations); 0 disables.
+  rateLimit:
+    rps: 20
+    connections: 20
+
+networkPolicy:
+  enabled: true
+  # Where the ingress controller runs (allowed to reach the auth proxy / web gateway).
+  ingressControllerNamespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: ingress-nginx
+  # Where Prometheus runs (allowed to scrape the metrics ports).
+  monitoringNamespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: monitoring
+  egress:
+    # Egress is open by default. true: allow only DNS, in-release traffic and the rules below.
+    restrict: false
+    # Extra egress rules (NetworkPolicyEgressRule list): Kafka, PostgreSQL, the IdP, the
+    # Kubernetes API (agent), Prometheus/Jaeger, the Anthropic API.
+    extraRules: []
+
+monitoring:
+  # true: create a ServiceMonitor and a PrometheusRule (needs the Prometheus Operator CRDs).
+  prometheusOperator: false
+  serviceMonitor:
+    interval: 15s
+    labels: {}
+  prometheusRule:
+    labels: {}
+  # ConfigMap with the Grafana dashboard JSON for the Grafana sidecar.
+  grafanaDashboard:
+    enabled: true
+    labels:
+      grafana_dashboard: "1"

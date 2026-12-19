@@ -1,0 +1,196 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- $np := .Values.networkPolicy }}
+{{- $instance := dict "app.kubernetes.io/name" (include "traceguard.name" .) "app.kubernetes.io/instance" .Release.Name }}
+# Default: no ingress to any pod of this release unless a policy below allows it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "traceguard.fullname" . }}-default-deny-ingress
+  labels:
+    {{- include "traceguard.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- toYaml $instance | nindent 6 }}
+  policyTypes: [Ingress]
+---
+# API: from the web gateway and the agent; metrics from the monitoring namespace.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "traceguard.componentName" (list . "api") }}
+  labels:
+    {{- include "traceguard.componentLabels" (list . "api") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "traceguard.selectorLabels" (list . "api") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "traceguard.selectorLabels" (list . "web") | nindent 14 }}
+        - podSelector:
+            matchLabels:
+              {{- include "traceguard.selectorLabels" (list . "agent") | nindent 14 }}
+        - namespaceSelector:
+            {{- toYaml $np.monitoringNamespaceSelector | nindent 12 }}
+      ports:
+        - {port: http, protocol: TCP}
+{{- if .Values.predictor.enabled }}
+---
+# Predictor: no clients; metrics from the monitoring namespace only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "traceguard.componentName" (list . "predictor") }}
+  labels:
+    {{- include "traceguard.componentLabels" (list . "predictor") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "traceguard.selectorLabels" (list . "predictor") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            {{- toYaml $np.monitoringNamespaceSelector | nindent 12 }}
+      ports:
+        - {port: http, protocol: TCP}
+{{- end }}
+{{- if .Values.agent.enabled }}
+---
+# Agent: from the web gateway; metrics from the monitoring namespace.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "traceguard.componentName" (list . "agent") }}
+  labels:
+    {{- include "traceguard.componentLabels" (list . "agent") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "traceguard.selectorLabels" (list . "agent") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "traceguard.selectorLabels" (list . "web") | nindent 14 }}
+        - namespaceSelector:
+            {{- toYaml $np.monitoringNamespaceSelector | nindent 12 }}
+      ports:
+        - {port: http, protocol: TCP}
+{{- end }}
+{{- if .Values.web.enabled }}
+---
+# Web gateway: from the auth proxy and the ingress controller.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "traceguard.componentName" (list . "web") }}
+  labels:
+    {{- include "traceguard.componentLabels" (list . "web") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "traceguard.selectorLabels" (list . "web") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        {{- if .Values.authProxy.enabled }}
+        - podSelector:
+            matchLabels:
+              {{- include "traceguard.selectorLabels" (list . "auth-proxy") | nindent 14 }}
+        {{- else }}
+        - namespaceSelector:
+            {{- toYaml $np.ingressControllerNamespaceSelector | nindent 12 }}
+        {{- end }}
+      ports:
+        - {port: http, protocol: TCP}
+{{- end }}
+{{- if .Values.authProxy.enabled }}
+---
+# Auth proxy: from the ingress controller only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "traceguard.componentName" (list . "auth-proxy") }}
+  labels:
+    {{- include "traceguard.componentLabels" (list . "auth-proxy") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "traceguard.selectorLabels" (list . "auth-proxy") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            {{- toYaml $np.ingressControllerNamespaceSelector | nindent 12 }}
+      ports:
+        - {port: http, protocol: TCP}
+{{- end }}
+{{- if .Values.otelCollector.enabled }}
+---
+# OpenTelemetry Collector: OTLP from the allowed namespaces; metrics from monitoring.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "traceguard.componentName" (list . "otel-collector") }}
+  labels:
+    {{- include "traceguard.componentLabels" (list . "otel-collector") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "traceguard.selectorLabels" (list . "otel-collector") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector: {{- if .Values.otelCollector.allowedNamespaceSelector }}
+            {{- toYaml .Values.otelCollector.allowedNamespaceSelector | nindent 12 }}
+            {{- else }} {}
+            {{- end }}
+      ports:
+        - {port: otlp-grpc, protocol: TCP}
+        - {port: otlp-http, protocol: TCP}
+    - from:
+        - namespaceSelector:
+            {{- toYaml $np.monitoringNamespaceSelector | nindent 12 }}
+      ports:
+        - {port: metrics, protocol: TCP}
+{{- end }}
+{{- if $np.egress.restrict }}
+---
+# Opt-in egress allowlist: DNS, traffic inside the release, plus networkPolicy.egress.extraRules.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "traceguard.fullname" . }}-egress
+  labels:
+    {{- include "traceguard.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- toYaml $instance | nindent 6 }}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - {port: 53, protocol: UDP}
+        - {port: 53, protocol: TCP}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- toYaml $instance | nindent 14 }}
+    {{- with $np.egress.extraRules }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+{{- end }}
+{{- end }}

@@ -23,6 +23,15 @@ class AlertPolicy:
     peak_ratio: float = 0.0
     _clear: int = field(default=0, repr=False)
 
+    def restore(self, incident_id: str | None, opened_at: int | None = None,
+                peak_ratio: float = 0.0, clear: int = 0) -> None:
+        """Continue an incident another replica (or an earlier run) opened, so a restart
+        neither opens a duplicate incident nor forgets to close the open one."""
+        self.incident_id = incident_id
+        self.opened_at = opened_at if incident_id else None
+        self.peak_ratio = peak_ratio if incident_id else 0.0
+        self._clear = clear if incident_id else 0
+
     def update(self, window_start: int, risk_ratio: float, context: dict | None = None
                ) -> list[dict]:
         """Feed one window's risk (score / threshold). Returns the events it caused (0 or 1)."""

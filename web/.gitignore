@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# runtime config is written by the deployment (see public/config.example.json); a committed
+# public/config.json would replace the defaults on Vercel and in recorded-only builds
+public/config.json

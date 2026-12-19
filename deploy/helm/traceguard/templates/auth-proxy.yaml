@@ -1,0 +1,114 @@
+{{- if .Values.authProxy.enabled }}
+{{- $name := include "traceguard.componentName" (list . "auth-proxy") }}
+{{- $p := .Values.authProxy }}
+{{- $web := printf "http://%s:%v/" (include "traceguard.componentName" (list . "web")) .Values.web.service.port }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "traceguard.componentLabels" (list . "auth-proxy") | nindent 4 }}
+spec:
+  replicas: {{ $p.replicaCount }}
+  revisionHistoryLimit: 5
+  {{- include "traceguard.rollingUpdate" . | nindent 2 }}
+  selector:
+    matchLabels:
+      {{- include "traceguard.selectorLabels" (list . "auth-proxy") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "traceguard.componentLabels" (list . "auth-proxy") | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: {{ .Values.pod.terminationGracePeriodSeconds }}
+      securityContext:
+        {{- include "traceguard.podSecurityContext" . | nindent 8 }}
+      {{- include "traceguard.scheduling" (list . "auth-proxy" $p) | nindent 6 }}
+      containers:
+        - name: auth-proxy
+          image: {{ include "traceguard.image" (dict "image" $p.image "what" "authProxy.image") }}
+          imagePullPolicy: {{ $p.image.pullPolicy }}
+          args:
+            - --provider=oidc
+            - --oidc-issuer-url={{ $p.oidcIssuerUrl }}
+            - --http-address=0.0.0.0:4180
+            - --upstream={{ $web }}
+            - --reverse-proxy=true
+            # Send the user's ID token upstream as "Authorization: Bearer <jwt>" (the APIs verify it).
+            - --pass-authorization-header=true
+            # Machine clients may call with their own valid JWT instead of a session cookie.
+            - --skip-jwt-bearer-tokens=true
+            # XHR calls get 401 (the SPA shows "Sign in required") instead of a login redirect.
+            - --api-route=^/api/
+            - --api-route=^/agent/
+            - --skip-provider-button=true
+            - --cookie-secure=true
+            - --cookie-samesite=lax
+            - --silence-ping-logging=true
+            {{- range $p.emailDomains }}
+            - --email-domain={{ . }}
+            {{- end }}
+            {{- range $p.extraArgs }}
+            - {{ . }}
+            {{- end }}
+          env:
+            - name: OAUTH2_PROXY_CLIENT_ID
+              valueFrom:
+                secretKeyRef: {name: {{ $p.existingSecret }}, key: client-id}
+            - name: OAUTH2_PROXY_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef: {name: {{ $p.existingSecret }}, key: client-secret}
+            - name: OAUTH2_PROXY_COOKIE_SECRET
+              valueFrom:
+                secretKeyRef: {name: {{ $p.existingSecret }}, key: cookie-secret}
+          ports:
+            - {name: http, containerPort: 4180, protocol: TCP}
+          startupProbe:
+            httpGet: {path: /ping, port: http}
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: {path: /ping, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet: {path: /ready, port: http}
+            periodSeconds: 5
+            timeoutSeconds: 3
+          {{- include "traceguard.lifecycle" . | nindent 10 }}
+          resources:
+            {{- toYaml $p.resources | nindent 12 }}
+          securityContext:
+            {{- include "traceguard.containerSecurityContext" . | nindent 12 }}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 16Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "traceguard.componentLabels" (list . "auth-proxy") | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "traceguard.selectorLabels" (list . "auth-proxy") | nindent 4 }}
+  ports:
+    - {name: http, port: 4180, targetPort: http, protocol: TCP}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "traceguard.componentLabels" (list . "auth-proxy") | nindent 4 }}
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      {{- include "traceguard.selectorLabels" (list . "auth-proxy") | nindent 6 }}
+{{- end }}

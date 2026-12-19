@@ -1,7 +1,8 @@
 """Run one incident investigation end to end.
 
 run_incident(alert):
-  1. open the incident (idempotent: a re-delivered alert is ignored)
+  1. open the incident (idempotent: a re-delivered alert is ignored, unless the earlier
+     investigation never produced a brief, e.g. the process crashed: then it runs again)
   2. investigate with the configured planner (LLM or deterministic), within hard limits
   3. on any LLM failure (refusal, invalid output twice, limits, API error) fall back to the
      deterministic planner with its own small budget, and say so in the brief's notes
@@ -20,10 +21,9 @@ from traceguard.agent import approvals
 from traceguard.agent.brief import IncidentBrief, verify
 from traceguard.agent.planners import DeterministicPlanner
 from traceguard.agent.store import Store
-from traceguard.agent.tools import Limits, Toolbox
+from traceguard.agent.tools import Limits, Toolbox, fallback_limits
 
 log = logging.getLogger("traceguard.agent")
-FALLBACK_LIMITS = Limits(max_tool_calls=12, max_tokens=10**9, max_seconds=90)
 
 
 class LocalNotifier:
@@ -47,12 +47,18 @@ class LocalNotifier:
 def run_incident(alert: dict, store: Store, backend, planner=None, limits: Limits | None = None,
                  notifier=None) -> IncidentBrief | None:
     iid = alert["incident_id"]
+    retrying = False
     if not store.open_incident(iid, alert):
-        log.info("duplicate alert ignored", extra={"incident_id": iid})
-        return None
+        if not store.needs_investigation(iid):
+            log.info("duplicate alert ignored", extra={"incident_id": iid})
+            return None
+        retrying = True  # opened earlier, but that investigation never finished
     planner = planner or DeterministicPlanner()
     tb = Toolbox(backend=backend, store=store, incident_id=iid, alert=alert,
                  limits=limits or Limits())
+    if retrying:
+        tb.audit("decision", {"event": "investigation_retry",
+                              "reason": "incident has no brief from an earlier attempt"})
     tb.audit("decision", {"event": "investigation_started", "planner": planner.name,
                           "limits": vars(tb.limits)})
     notes: list[str] = []
@@ -67,7 +73,7 @@ def run_incident(alert: dict, store: Store, backend, planner=None, limits: Limit
         tb.audit("decision", {"event": "planner_fallback", "error": repr(e)[:500]})
     if draft is None:
         used = "deterministic"
-        tb.limits, tb.calls, tb.started = FALLBACK_LIMITS, 0, time.monotonic()
+        tb.limits, tb.calls, tb.started = fallback_limits(), 0, time.monotonic()
         draft = DeterministicPlanner().run(tb)
     if used == "deterministic":
         notes.append("Planner: deterministic rules (no LLM). Confidence is the ranking rule's "

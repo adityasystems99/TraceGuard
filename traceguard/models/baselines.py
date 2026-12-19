@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import numpy as np
-from sklearn.ensemble import IsolationForest
 
 from traceguard.data.dataset import FEATURES, SERVICES
 
@@ -42,6 +41,9 @@ class IForestModel:
     """Isolation Forest fit on normal training windows only (unsupervised anomaly detector)."""
 
     def __init__(self, seed: int = 0, k: int = 3):
+        # imported here so the serving path (slo_proximity_score) does not load scikit-learn
+        from sklearn.ensemble import IsolationForest
+
         self.k = k
         self.model = IsolationForest(n_estimators=300, contamination="auto", random_state=seed,
                                      n_jobs=-1)
