@@ -26,6 +26,13 @@ need Kubernetes. The data plane doesn't. Compose keeps the cluster small enough 
 Docker limit, and the data plane can restart without touching the app. Both share the `kind`
 Docker network, so pods reach `kafka:9092` by name.
 
+**Loopback-only ports.** Publishing a container port as `8000:8000` listens on every network
+interface, so anyone on the same Wi-Fi can reach it. Kafka has no login and Grafana keeps its
+default admin account, so that is a real risk. Writing `127.0.0.1:8000:8000` limits it to this
+machine, and containers still talk to each other over the private Docker network. Each port is
+bound twice, on `127.0.0.1` and `[::1]`, because Windows resolves `localhost` to IPv6 first. A
+refused IPv6 attempt makes Windows wait before trying IPv4, which would slow every client.
+
 **Distributed trace / span.** A trace is the full story of one user request. Each step (the
 frontend handling a page, the frontend calling the cart service) is a *span* with a start
 time, a duration, a status and a parent. Spans let you see *where* time and errors come from.

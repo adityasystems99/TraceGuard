@@ -1,12 +1,14 @@
 # TraceGuard data plane. Joins the "kind" Docker network so pods in the kind cluster
 # can reach kafka:9092 and jaeger:4317 by container name.
+# Published ports listen on loopback only (IPv4 and IPv6, because "localhost" resolves to ::1
+# first on Windows), so other machines on the same Wi-Fi cannot reach Kafka, Grafana or the API.
 name: traceguard
 services:
   kafka:
     image: apache/kafka:3.9.0
     container_name: tg-kafka
     hostname: kafka
-    ports: ["29092:29092"]
+    ports: ["127.0.0.1:29092:29092", "[::1]:29092:29092"]
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -54,7 +56,7 @@ services:
     image: jaegertracing/all-in-one:1.62.0
     container_name: tg-jaeger
     hostname: jaeger
-    ports: ["16686:16686"]
+    ports: ["127.0.0.1:16686:16686", "[::1]:16686:16686"]
     environment:
       COLLECTOR_OTLP_ENABLED: "true"
       MEMORY_MAX_TRACES: "20000"
@@ -63,7 +65,7 @@ services:
   prometheus:
     image: prom/prometheus:v2.53.0
     container_name: tg-prometheus
-    ports: ["9090:9090"]
+    ports: ["127.0.0.1:9090:9090", "[::1]:9090:9090"]
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=2d"]
@@ -72,7 +74,7 @@ services:
   grafana:
     image: grafana/grafana:11.1.0
     container_name: tg-grafana
-    ports: ["3000:3000"]
+    ports: ["127.0.0.1:3000:3000", "[::1]:3000:3000"]
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
@@ -87,7 +89,7 @@ services:
     image: traceguard-api:latest
     container_name: traceguard-api
     hostname: traceguard-api
-    ports: ["8000:8000"]
+    ports: ["127.0.0.1:8000:8000", "[::1]:8000:8000"]
     environment:
       TG_KAFKA: kafka:9092
     depends_on:

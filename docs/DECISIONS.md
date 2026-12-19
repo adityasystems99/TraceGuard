@@ -355,3 +355,20 @@ one file, no extra container in Docker's 16 GB, and enough for one laptop.
 - **Colours.** The dark theme is scoped to the control room. Blue series on the dark surface
   passed the palette validator; blue + violet for injected faults failed it, so faults use a
   neutral hatched texture with a text label instead of a second hue.
+
+## 2026-12-19 — Published ports bound to loopback
+- **Why.** Compose published Kafka (no auth), Grafana (default admin account), Prometheus,
+  Jaeger and the API on all interfaces, so they were reachable from other machines on the same
+  network (e.g. campus Wi-Fi). Every published port is now `127.0.0.1:P:P` plus `[::1]:P:P`.
+  Containers and kind pods are unaffected: they use the `kind` Docker network by name.
+- **Why both address families.** `localhost` resolves to `::1` first on this machine, and Windows
+  waits before reporting a refused loopback connection. With an IPv4-only binding, every
+  Python client dialling `localhost` would pay that wait before falling back to IPv4. A
+  throwaway container bound to both answered on `::1` and `127.0.0.1` and refused the LAN
+  addresses.
+- **kind shop port (18080).** `deploy/kind/kind-config.yaml` now sets `listenAddress` for both
+  loopback addresses. kind fixes port mappings when a cluster is created, so the running
+  cluster keeps its old all-interfaces binding until `make down && make up`.
+- **Tunnels still work.** A tunnel such as `cloudflared tunnel --url http://localhost:8000`
+  runs on the host and connects over loopback. Only tunnel the read-only API, never the agent
+  (8001), Kafka or Grafana.
