@@ -185,12 +185,13 @@ Load, failover, backup/restore and the predictor scaling limit are separate gate
 
 ## Known release blockers from the image scans (observed 2026-12-21, Trivy 0.77.0)
 
-The CI image job fails its HIGH/CRITICAL vulnerability gate today, and that is deliberate: do not
-publish a release image until both are cleared or the service owner accepts the risk in writing.
+On `main` the CI image job fails its HIGH/CRITICAL gate on the dashboard image, deliberately: do
+not publish a release image until it is cleared. A fix is prepared on the branch
+`fix/dashboard-nginx-alpine-security` and awaits the owner's approval.
 
 | Image | Finding | State |
 | --- | --- | --- |
-| `traceguard-web` | `nginx 1.30.6-r1` (4 CRITICAL, 2 HIGH), fixed in `1.30.7-r0` | The pinned base `nginxinc/nginx-unprivileged:1.30-alpine` has no 1.30.7 build yet. Re-pin to the new digest when it is published. |
+| `traceguard-web` | `nginx 1.30.6-r1` (4 CRITICAL, 2 HIGH: CVE-2026-113425, -121810, -123007, -123633, -123634, -118899) | **Open on `main`; fix on the branch above.** nginx.org's security advisories list all six as "Not vulnerable: 1.31.9+, 1.30.7+". No official `nginxinc/nginx-unprivileged` image with nginx 1.30.7+ is published yet. The branch installs Alpine 3.24 main's `nginx 1.30.9-r0` instead (evidence below). |
 | `traceguard-api` | Was `kubectl v1.33.13` (28 HIGH findings in Go stdlib, `golang.org/x/net`, `x/text`) | **Cleared by removing kubectl from the image** (scan exit 0, no findings). Newer kubectl 1.34/1.35 still carried the same findings, so a version bump did not help. Cost: see "Agent without kubectl" below. |
 
 ### Agent without kubectl
@@ -212,6 +213,44 @@ Still available: risk and root-cause ranking, Prometheus, Jaeger, runbooks and o
 Briefs will therefore lack deploy/config/log evidence until kubectl is restored or these five
 paths are reimplemented against the Kubernetes API with the agent's read-only service account.
 The chart's read-only RBAC and `TG_KUBECTL` are left in place for that.
+
+### Dashboard nginx: evidence for the Alpine package (2026-12-21)
+
+| Source | What it shows |
+| --- | --- |
+| nginx.org security advisories | each of the six CVEs: "Not vulnerable: 1.31.9+, 1.30.7+" |
+| Alpine security tracker (secdb, v3.24 main) | nginx: all six fixed in `1.30.7-r0` |
+| Alpine APKBUILD (aports `3.24-stable`, `main/nginx`) | `pkgver=1.30.9 pkgrel=0`; source `nginx.org/download/nginx-1.30.9.tar.gz`; same six CVEs under its `1.30.7-r0` secfixes |
+| nginx.org tarball | SHA-512 identical to the APKBUILD's; `.asc` is a good signature by key `4338 7825 DDB1 BB97 EC36 BA5D 007C 8D7C 15D8 7369` (nginx.org/keys/arut.key) |
+| Alpine package index | `nginx 1.30.9-r0`; index signed by `alpine-devel@lists.alpinelinux.org-6165ee59`, a key the base image already trusts |
+
+So these are upstream fixes in an unmodified upstream release, not Alpine backports. The only
+core patch Alpine applies is `no-werror.patch`, which drops `-Werror` from the compiler flags.
+
+Correction: an earlier version of this section said the upstream fix was 1.31.9 and that
+"1.30.7-r0" was only an Alpine revision. Both were wrong. The changelog I read has no 1.30.x
+entries, but the advisories page lists 1.30.7 as fixed. `scripts/ci/check_nginx_patch.py` now
+reads the advisories page instead.
+
+What changes in the image (branch `fix/dashboard-nginx-alpine-security`):
+- nginx comes from Alpine's own build instead of nginx.org's Alpine package. The compiled-in
+  defaults differ (`--prefix=/var/lib/nginx` instead of `/etc/nginx`), but apk keeps the image's
+  unprivileged `nginx.conf`, so the pid, temp paths and logs stay as before. The command adds
+  `-e /var/log/nginx/error.log` so the non-root user does not hit a startup `[alert]` from the new
+  compiled-in error log path.
+- The four nginx.org dynamic modules (`geoip`, `image-filter`, `njs`, `xslt`) are removed: they
+  are 1.30.6 builds that block the upgrade, and neither the base config nor TraceGuard's config
+  loads any of them.
+- The version is pinned (`nginx=1.30.9-r0`), and the build fails if the installed nginx is not
+  1.30.9. When Alpine publishes a newer revision, rerun the check and update the pin.
+
+Re-check at any time:
+`python scripts/ci/check_nginx_patch.py --alpine` (Alpine package) or
+`python scripts/ci/check_nginx_patch.py --trivy-container aquasec/trivy:0.77.0` (official image;
+`PATCH NOT AVAILABLE` today). When an official image passes, switch back to it.
+
+A clean Trivy result alone is not proof of a fix: Trivy reports no nginx CVE for 1.31.7, which the
+advisories list as vulnerable. The check script therefore requires the advisory version as well.
 
 Already mitigated: the web Dockerfile now runs `apk upgrade`, which cleared the busybox, openssl,
 zlib, curl, libxml2, expat and musl findings. The Trivy secret scan reported masked placeholder
