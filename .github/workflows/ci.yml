@@ -133,6 +133,9 @@ jobs:
         # Only that directory is excluded; the SDK's package versions are still scanned.
         run: bash scripts/ci/trivy-image-scan.sh traceguard-api:ci /opt/venv/lib/python3.12/site-packages/anthropic
       - name: Scan dashboard image (HIGH/CRITICAL vulnerabilities and secrets)
+        # Runs even when the backend scan found issues, so one run reports both images. The job
+        # still fails if either scan fails; skipped only when the job is cancelled.
+        if: ${{ !cancelled() }}
         run: bash scripts/ci/trivy-image-scan.sh traceguard-web:ci
 
   web:
