@@ -15,13 +15,28 @@
   ruff and pytest (107 passed) re-run 2026-12-19.
 - **Local deployment (2026-12-21):** the chart is deployed and verified on `kind-traceguard`
   (release `traceguard`, namespace `traceguard`; dev Kafka/PostgreSQL in `traceguard-deps`). Two chart
-  bugs found and fixed (float env value, web gateway config path). Production is BLOCKED on the inputs
-  below; `scripts/prod-readiness.sh` is the gate.
-- **Next:** complete phase 13 using the production inputs listed below.
-- **Blockers:** production cluster access/context, approved registry and (if private) credentials,
+  bugs found and fixed (float env value, web gateway config path). See docs/LOCAL_KIND.md.
+- **Production preparation (2026-12-21), verdict: PREPARED, not deployment-ready, not
+  production-ready.** Readiness gate rewritten in Python with a PowerShell wrapper
+  (`scripts/prod-readiness.ps1`; cluster identity, values file, render guards, images, Secret
+  names/keys/types, OIDC/Kafka/ingress settings); Secret helper hardened (local-cluster refusal,
+  `-ExpectedServer`, ACL temp dir, no manifests on disk, server-side apply, PostgreSQL TLS check,
+  `-DryRun`); chart refuses plaintext Kafka and http issuer/CORS in prod and has a values schema;
+  CI runs the same `scripts/ci/helm-checks.sh`. Observed locally: ruff clean, pytest 413 passed /
+  44 skipped, helm-checks.sh 0 failures (kubeconform strict 0 invalid, 0 skipped), PowerShell
+  helper tests pass on 5.1, ShellCheck clean, both images build. Not run: the CI workflow on
+  GitHub, pwsh 7, the Secret helper's real apply path, anything against a production cluster.
+  Image scans FAIL the HIGH/CRITICAL gate: nginx 1.30.6 in the web image (fix 1.30.7 not yet in the
+  pinned base) and kubectl 1.33-1.35 in the API image (no patched release); details in
+  docs/DEPLOYMENT.md. gitleaks (full history) clean.
+- **Next:** the owner supplies the inputs in docs/DEPLOYMENT.md; then the gate, approval, Secrets,
+  push, install, smoke tests. Separately, the gates in PRODUCTION_READINESS.md (load/failover
+  tests, backup/restore drill, predictor scaling decision) must pass before "production-ready".
+- **Blockers:** predictor scaling decision (active-active needs a redesign, SCALABILITY_PLAN.md);
+  load/failover tests; PostgreSQL backup/restore drill; production cluster access/context, approved registry and (if private) credentials,
   Kafka bootstrap/SASL credentials and CA details, PostgreSQL TLS URL, OIDC issuer/audience,
   production DNS/TLS or cert-manager details. Do not push to an unapproved registry. The local
-  kind cluster is for local verification only (see docs/DEPLOYMENT.md), never a production substitute.
+  kind cluster is for local verification only (see docs/LOCAL_KIND.md), never a production substitute.
 - **Local environment:** Helm 3.16.4 exists at `C:\Users\KIIT\bin\helm.exe`; Docker Desktop is
   installed and was started without elevation; both configured loopback kind contexts are
   reachable but neither is verified as production. Helm lint/render, kubeconform, local image
@@ -120,5 +135,6 @@
 - [x] 13.1 Private production values file is ignored; chart rejects unresolved production placeholders and retains `agent.rbac.allowActions: false`.
 - [x] 13.2 Document Secret names, keys, formats, secure provisioning, build/tag/push, deployment, and smoke-test commands.
 - [x] 13.3 CI validates production Helm rendering, runs tests, builds both images, and scans images/secrets.
+- [x] 13.3a Readiness gate usable from Windows PowerShell (no WSL), Secret helper hardened and tested offline, chart prod guards + values schema, CI checks runnable locally — *done when* the local checks above pass (2026-12-21).
 - [ ] 13.4 Validate production values and provision credentials — blocked on the owner's Kafka, database, OIDC, TLS, and registry choices.
 - [ ] 13.5 Push approved release images, install into verified production cluster, and pass smoke tests — blocked on production registry and cluster access.

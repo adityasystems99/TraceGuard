@@ -5,6 +5,13 @@ for local demos only. The chart expects Kafka, PostgreSQL, an OIDC identity prov
 terminator/Ingress controller, and a Prometheus installation to be provided by the platform.
 It intentionally does not create those stateful or identity services.
 
+Read the evidence-based readiness status in [`PRODUCTION_READINESS.md`](../PRODUCTION_READINESS.md),
+the target architecture in [`ARCHITECTURE.md`](../ARCHITECTURE.md), and the operational
+documents for [scalability](../SCALABILITY_PLAN.md), [security](../SECURITY_CHECKLIST.md),
+[performance](../PERFORMANCE_TEST_PLAN.md), [disaster recovery](../DISASTER_RECOVERY.md), and
+the [production runbook](../PRODUCTION_RUNBOOK.md). These documents distinguish local
+verification from production evidence and do not authorize deployment.
+
 ## Build and publish
 
 Build both images from a clean checkout and publish immutable release tags or digests:
@@ -38,12 +45,15 @@ Copy `deploy/helm/traceguard/values-prod.example.yaml` to a private file, replac
 values, and validate it before installing:
 
 ```bash
-helm lint deploy/helm/traceguard -f values-prod.yaml
+# helm template, not helm lint, is the guard check: lint only logs the chart's fail() checks.
 helm template traceguard deploy/helm/traceguard -n traceguard \
-  --create-namespace -f values-prod.yaml | kubeconform -strict -ignore-missing-schemas
+  -f values-prod.yaml | kubeconform -strict -summary -kubernetes-version 1.30.0
 helm upgrade --install traceguard deploy/helm/traceguard -n traceguard \
   --create-namespace -f values-prod.yaml --wait --timeout 10m
 ```
+
+The full gated procedure (readiness gate, Secrets, approvals) is in [DEPLOYMENT.md](DEPLOYMENT.md);
+run nothing above until that gate passes and the release is approved.
 
 The migration Job runs before the agent deployment. Verify that it completed, then check:
 

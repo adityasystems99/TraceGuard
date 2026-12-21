@@ -197,7 +197,8 @@ otelCollector:
   enabled: true
   replicaCount: 2
   image:
-    repository: otel/opentelemetry-collector-contrib
+    # Explicit registry host: the production gate refuses implicit Docker Hub references.
+    repository: docker.io/otel/opentelemetry-collector-contrib
     tag: "0.115.1"
     digest: sha256:d2da12c4336a79758826700be9e21ecf4a9f7d945b7f8a58ba55ee3fa45427c8
     pullPolicy: IfNotPresent

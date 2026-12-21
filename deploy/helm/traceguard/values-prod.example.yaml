@@ -1,40 +1,140 @@
-# Copy to values-prod.yaml (ignored by Git) and replace every __REPLACE_ME__ value.
-# Credentials belong in Kubernetes Secrets, never in either values file.
-environment: prod
+# TraceGuard production values: TEMPLATE. Copy it to values-prod.yaml (ignored by Git) and
+# replace every __REPLACE_ME__ value. The chart refuses to render prod while any checked key
+# still holds __REPLACE_ME__ (see traceguard.validate in templates/_helpers.tpl).
+#
+# NO CREDENTIALS IN THIS FILE OR IN values-prod.yaml. Every credential lives in a Kubernetes
+# Secret created beforehand (scripts/provision-prod-secrets.ps1); the values only name it.
+# Secrets expected in the release namespace:
+#   traceguard-kafka      keys: username, password      (Kafka SASL credentials)
+#   traceguard-kafka-ca   key:  ca.crt                  (Kafka broker CA bundle)
+#   traceguard-postgres   key:  url                     (postgresql://...?sslmode=verify-full)
+#   traceguard-tls        type kubernetes.io/tls        (unless cert-manager issues it)
+#   traceguard-registry   type dockerconfigjson         (only for a private registry)
+#
+# Prod rules the chart enforces: OIDC auth with an https:// issuer, https:// CORS origins only,
+# Kafka over SSL/SASL_SSL with allowPlaintext=false, ingress with TLS, agent actions disabled,
+# no localDevelopment values, no pullPolicy Never, no "latest" or empty image tags.
+#
+# The gate is `helm template` (or scripts/prod-readiness.ps1), NOT `helm lint`: lint turns the
+# chart's fail() guards into [INFO] lines and still exits 0, so a passing lint proves nothing
+# about these rules.
 
+environment: prod
+localDevelopment: false
+
+# ---------- images ----------
+# Use an immutable release tag (never "latest") or pin a digest (sha256:...). The repository
+# must include the registry host, e.g. ghcr.io/<org>/traceguard.
 image:
   repository: __REPLACE_ME__/traceguard
   tag: "__REPLACE_ME__"
+  # digest: sha256:<64 hex>        # optional; recommended
+  pullPolicy: IfNotPresent
 web:
   image:
     repository: __REPLACE_ME__/traceguard-web
     tag: "__REPLACE_ME__"
+    # digest: sha256:<64 hex>
+    pullPolicy: IfNotPresent
 
+# Private registry only: the name of a dockerconfigjson Secret in the release namespace.
+imagePullSecrets: []
+# imagePullSecrets:
+#   - name: traceguard-registry
+
+# ---------- browser access ----------
+# Explicit https:// origins, comma-separated (no "*", no http://). Normally the public URL of
+# the ingress host below.
 corsOrigins: https://__REPLACE_ME__
+docsEnabled: false
+modelRequired: true
+
+# ---------- authentication (OIDC) ----------
 auth:
   mode: oidc
   oidc:
-    issuer: https://__REPLACE_ME__/issuer
+    # https:// issuer URL exactly as it appears in the tokens' "iss" claim.
+    issuer: https://__REPLACE_ME__
+    # Expected "aud" claim (with the auth proxy: the OIDC client id).
     audience: __REPLACE_ME__
+    # Claim that carries the IdP roles or groups.
+    rolesClaim: roles
+    # IdP role/group name -> viewer | operator | admin. Empty: role names must already match.
+    roleMap: {}
+    # roleMap:
+    #   tg-viewers: viewer
+    #   tg-operators: operator
+    #   tg-admins: admin
 
+# ---------- Kafka (external, managed) ----------
 kafka:
+  # host:port[,host:port] of the TLS listener.
   bootstrap: __REPLACE_ME__:9093
-  securityProtocol: SASL_SSL
+  securityProtocol: SASL_SSL       # prod allows SSL or SASL_SSL only
+  allowPlaintext: false            # must stay false in prod
   sasl:
+    mechanism: SCRAM-SHA-512       # PLAIN | SCRAM-SHA-256 | SCRAM-SHA-512
     existingSecret: traceguard-kafka
+    usernameKey: username
+    passwordKey: password
   tls:
+    # Secret with the broker CA bundle. Set existingSecret: "" if the brokers use a public CA
+    # (the system CA store is used then).
     existingSecret: traceguard-kafka-ca
+    caKey: ca.crt
+  # Create the topics beforehand. The spans topic MUST have exactly ONE partition (one predictor
+  # owns it; the others are hot standbys) and accept messages up to 10 MB
+  # (max.message.bytes >= 10000000, matching otelCollector.kafka.maxMessageBytes).
+  topics:
+    spans: otlp_spans
+    risk: traceguard.risk
+    alerts: traceguard.alerts
+    dlq: traceguard.dlq
 
+# ---------- incident agent ----------
 agent:
   database:
+    # Secret with the PostgreSQL URL under key "url". The URL must use sslmode=verify-full.
     existingSecret: traceguard-postgres
+    key: url
+  kube:
+    # Namespace of the monitored workload (read-only tools look here). Change "default" to
+    # your workload's namespace.
+    namespace: default
+    # Where approved scale / rollout-undo actions may run (unused while allowActions=false).
+    actionNamespaces: [default]
   rbac:
-    # Keep operational actions disabled until the approval workflow is tested in production.
+    # Must stay false in prod: the agent is read-only until the approval workflow is tested.
     allowActions: false
+  # Optional evidence sources; empty disables those tools' data (reported as missing evidence).
+  # prometheusUrl: http://prometheus-operated.monitoring.svc:9090
+  # jaegerUrl: http://jaeger-query.observability.svc:16686
 
+# ---------- ingress (HTTPS terminates here) ----------
 ingress:
   enabled: true
+  className: nginx
   host: __REPLACE_ME__
   tls:
     enabled: true
     secretName: traceguard-tls
+  # Alternative to a hand-made TLS Secret: let cert-manager issue it.
+  # certManagerClusterIssuer: letsencrypt-prod
+
+# ---------- network policy ----------
+networkPolicy:
+  enabled: true
+  # Namespace of the ingress controller (allowed to reach the web gateway / auth proxy).
+  ingressControllerNamespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: ingress-nginx
+  # Namespace of Prometheus (allowed to scrape the metrics ports).
+  monitoringNamespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: monitoring
+
+# ---------- OpenTelemetry Collector ----------
+otelCollector:
+  # Namespaces allowed to send OTLP. {} = every namespace; restrict it to the workload, e.g.
+  # matchLabels: {kubernetes.io/metadata.name: <workload namespace>}
+  allowedNamespaceSelector: {}

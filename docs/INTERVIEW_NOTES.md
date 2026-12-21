@@ -372,3 +372,9 @@ PostgreSQL, and checked each hop. Synthetic traffic proves the plumbing, never m
 **Topics before consumers.** A Kafka consumer with `auto.offset.reset=latest` that subscribes to a
 topic before it exists starts at the end of the log once the topic appears, so the first message
 is skipped. Production topics are created in advance (the spans topic with one partition).
+
+**A preflight gate proves preconditions, not health.** The readiness script checks that the
+target is the cluster a human confirmed, that the values render with every production guard, and
+that the named Secrets and images exist. It cannot show the release works: that takes a rollout
+and smoke tests against the real dependencies, which is why "gate passed" and "production-ready"
+are different statuses.

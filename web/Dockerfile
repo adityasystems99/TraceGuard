@@ -36,6 +36,8 @@ LABEL org.opencontainers.image.title="traceguard-web" \
       org.opencontainers.image.licenses="${LICENSES}"
 
 USER root
+# Pick up fixed Alpine packages (busybox, openssl, zlib, ...) published after the pinned base image.
+RUN apk upgrade --no-cache
 # Render the server config into /tmp (writable emptyDir) instead of /etc/nginx/conf.d, so the
 # root filesystem can be read-only. The pid and temp paths of this image are already in /tmp.
 RUN sed -i 's#include /etc/nginx/conf.d/\*\.conf;#include /tmp/nginx/conf.d/*.conf;#' /etc/nginx/nginx.conf \

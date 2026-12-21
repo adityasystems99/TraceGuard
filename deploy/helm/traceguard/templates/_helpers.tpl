@@ -143,23 +143,7 @@ itself carries a tag. Call with (dict "image" .Values.image "what" "image").
 {{- fail "auth.oidc.issuer and auth.oidc.audience are required when auth.mode=oidc" -}}
 {{- end -}}
 {{- end -}}
-{{- if include "traceguard.prodLike" . -}}
-{{- if ne $v.auth.mode "oidc" -}}
-{{- fail (printf "auth.mode must be oidc in %s" $v.environment) -}}
-{{- end -}}
-{{- if or (not $v.corsOrigins) (contains "*" $v.corsOrigins) -}}
-{{- fail (printf "corsOrigins must be an explicit origin list (no \"*\") in %s" $v.environment) -}}
-{{- end -}}
-{{- if and (has $v.kafka.securityProtocol (list "PLAINTEXT" "SASL_PLAINTEXT")) (not $v.kafka.allowPlaintext) -}}
-{{- fail (printf "kafka.securityProtocol=%s is unencrypted: use SSL/SASL_SSL or set kafka.allowPlaintext=true explicitly" $v.kafka.securityProtocol) -}}
-{{- end -}}
-{{- if and $v.agent.enabled (not $v.agent.database.existingSecret) -}}
-{{- fail (printf "agent.database.existingSecret (a Secret holding a postgresql:// URL) is required in %s" $v.environment) -}}
-{{- end -}}
-{{- if not $v.modelRequired -}}
-{{- fail (printf "modelRequired must be true in %s (no silent fallback mode)" $v.environment) -}}
-{{- end -}}
-{{- end -}}
+{{- /* prod-only rules come before the shared staging/prod rules so prod gets its exact messages. */ -}}
 {{- if eq $v.environment "prod" -}}
 {{- if $v.localDevelopment -}}
 {{- fail "localDevelopment values (values-local.yaml) must never be used in prod" -}}
@@ -169,6 +153,28 @@ itself carries a tag. Call with (dict "image" .Values.image "what" "image").
 {{- end -}}
 {{- if $v.agent.rbac.allowActions -}}
 {{- fail "agent.rbac.allowActions must be false in prod" -}}
+{{- end -}}
+{{- /* Encryption in transit: Kafka over TLS, the IdP and the browser origins over HTTPS. */ -}}
+{{- if $v.kafka.allowPlaintext -}}
+{{- fail "kafka.allowPlaintext must be false in prod" -}}
+{{- end -}}
+{{- if not (has $v.kafka.securityProtocol (list "SSL" "SASL_SSL")) -}}
+{{- fail "kafka.securityProtocol must be SSL or SASL_SSL in prod" -}}
+{{- end -}}
+{{- /* "https://" followed by a host: a bare "https://" does not count as an https URL. */ -}}
+{{- $httpsUrl := "^https://[^/\\s]+" -}}
+{{- if and (eq $v.auth.mode "oidc") (not (regexMatch $httpsUrl (toString $v.auth.oidc.issuer))) -}}
+{{- fail "auth.oidc.issuer must be an https:// URL in prod" -}}
+{{- end -}}
+{{- if and $v.authProxy.enabled (not (regexMatch $httpsUrl (toString $v.authProxy.oidcIssuerUrl))) -}}
+{{- fail "authProxy.oidcIssuerUrl must be an https:// URL in prod" -}}
+{{- end -}}
+{{- if $v.corsOrigins -}}
+{{- range $origin := splitList "," (toString $v.corsOrigins) -}}
+{{- if not (regexMatch $httpsUrl (trim $origin)) -}}
+{{- fail "corsOrigins must list https:// origins only in prod" -}}
+{{- end -}}
+{{- end -}}
 {{- end -}}
 {{- $required := dict
   "image.repository" $v.image.repository
@@ -194,6 +200,23 @@ itself carries a tag. Call with (dict "image" .Values.image "what" "image").
 {{- end -}}
 {{- if not $v.ingress.tls.enabled -}}
 {{- fail "ingress.tls.enabled must be true in prod" -}}
+{{- end -}}
+{{- end -}}
+{{- if include "traceguard.prodLike" . -}}
+{{- if ne $v.auth.mode "oidc" -}}
+{{- fail (printf "auth.mode must be oidc in %s" $v.environment) -}}
+{{- end -}}
+{{- if or (not $v.corsOrigins) (contains "*" $v.corsOrigins) -}}
+{{- fail (printf "corsOrigins must be an explicit origin list (no \"*\") in %s" $v.environment) -}}
+{{- end -}}
+{{- if and (has $v.kafka.securityProtocol (list "PLAINTEXT" "SASL_PLAINTEXT")) (not $v.kafka.allowPlaintext) -}}
+{{- fail (printf "kafka.securityProtocol=%s is unencrypted: use SSL/SASL_SSL or set kafka.allowPlaintext=true explicitly" $v.kafka.securityProtocol) -}}
+{{- end -}}
+{{- if and $v.agent.enabled (not $v.agent.database.existingSecret) -}}
+{{- fail (printf "agent.database.existingSecret (a Secret holding a postgresql:// URL) is required in %s" $v.environment) -}}
+{{- end -}}
+{{- if not $v.modelRequired -}}
+{{- fail (printf "modelRequired must be true in %s (no silent fallback mode)" $v.environment) -}}
 {{- end -}}
 {{- end -}}
 {{- if and $v.agent.enabled (not $v.agent.database.existingSecret) (not $v.agent.database.devSqlite) -}}

@@ -2,7 +2,7 @@
 # Bring up the whole TraceGuard system: kind cluster + app + collector + chaos + data plane + API.
 source "$(dirname "$0")/common.sh"
 for t in docker kind kubectl helm; do need $t; done
-cd "$ROOT"
+cd "$ROOT" || exit 1
 
 if ! kind get clusters 2>/dev/null | grep -qx "$CLUSTER"; then
   log "creating kind cluster $CLUSTER"
@@ -31,7 +31,7 @@ log "waiting for all pods to be ready (first run pulls images; can take ~10 min)
 $K wait --for=condition=Available deployment --all -n default --timeout=900s >/dev/null
 
 log "waiting for the TraceGuard API"
-for i in $(seq 1 60); do
+for _ in $(seq 1 60); do
   curl -sf localhost:8000/health >/dev/null && break; sleep 5
 done
 curl -sf localhost:8000/health >/dev/null || { echo "API did not become healthy"; exit 1; }

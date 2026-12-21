@@ -193,6 +193,11 @@ the before/after of the training fix are in [RESULTS.md](RESULTS.md).
   actually avoided.
 - Train on multiple apps (e.g. DeathStarBench) to test cross-application transfer.
 
+Production operations: see [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md),
+[ARCHITECTURE.md](ARCHITECTURE.md), [SCALABILITY_PLAN.md](SCALABILITY_PLAN.md),
+[SECURITY_CHECKLIST.md](SECURITY_CHECKLIST.md), [PERFORMANCE_TEST_PLAN.md](PERFORMANCE_TEST_PLAN.md),
+[DISASTER_RECOVERY.md](DISASTER_RECOVERY.md), and [PRODUCTION_RUNBOOK.md](PRODUCTION_RUNBOOK.md).
+
 ## Docs
 [docs/BRIEF.md](docs/BRIEF.md) · [PLAN.md](PLAN.md) · [docs/DECISIONS.md](docs/DECISIONS.md) ·
 [docs/INTERVIEW_NOTES.md](docs/INTERVIEW_NOTES.md) · [RESULTS.md](RESULTS.md)

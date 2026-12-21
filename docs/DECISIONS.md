@@ -413,3 +413,26 @@ one file, no extra container in Docker's 16 GB, and enough for one laptop.
   `prod-readiness.sh` checks the rendered RBAC and the Secret names from the values file.
 - **Production:** still BLOCKED (no cluster, registry, Kafka, PostgreSQL, OIDC, domain, TLS).
   Nothing was pushed or deployed outside the local cluster.
+
+## 2026-12-21 — Production preparation: gate, Secret helper, chart guards
+- **Readiness gate in Python, not bash.** In PowerShell `bash` is the WSL shim and fails (no
+  distribution installed), so the gate is `scripts/prod_readiness.py` with a PowerShell wrapper that
+  finds `.venv\Scripts\python.exe`, helm and kubectl itself. The bash wrapper remains for Linux/CI.
+- **Identity, not reachability.** The gate and the Secret helper require the context's API server
+  to equal a server URL the human confirmed out-of-band, and refuse kind/loopback/Docker-Desktop
+  targets before contacting anything. A cluster that merely answers is not "verified".
+- **Secrets are never read.** The gate lists only Secret type and key names (go-template); the
+  helper pipes manifests to `kubectl apply --server-side` so no file or last-applied annotation
+  holds the data. The helper's real apply path has not run against any cluster.
+- **Placeholders are checked in values, not text.** Comments that mention `__REPLACE_ME__` no
+  longer keep the gate blocked once the real values are filled in.
+- **`--skip-network` blocks.** Skipping the registry/DNS/OIDC lookups can never yield a pass.
+- **Prod chart guards:** plaintext Kafka (`allowPlaintext` or a non-TLS protocol), `http://` or bare
+  `https://` OIDC/auth-proxy issuers and `http://` CORS origins now fail the render in prod; a
+  `values.schema.json` rejects unknown keys and wrong types. `helm template`, not `helm lint`, is
+  the gate: lint turns `fail()` into an INFO line and exits 0.
+- **Collector image names its registry** (`docker.io/otel/...`, same digest), so the gate's
+  "explicit registry" rule holds for every image the chart ships.
+- **Predictor scaling not changed.** One spans partition means one active predictor; replicas
+  are standbys. The active-active design (partial-window builders + reducers) needs an owner
+  decision and benchmarks; it is tracked in SCALABILITY_PLAN.md / PRODUCTION_READINESS.md.

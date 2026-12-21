@@ -4,8 +4,14 @@ on:
     branches: [main]
   pull_request:
 
+# Read-only token: no job pushes images, logs in to a registry or deploys.
 permissions:
   contents: read
+
+# A newer push to the same branch or PR cancels the run it supersedes.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -22,7 +28,7 @@ jobs:
           uv pip sync requirements.lock --python .venv/bin/python --index-strategy unsafe-best-match
       - name: Lint
         run: .venv/bin/python -m ruff check .
-      - name: Unit tests
+      - name: Unit tests (includes tests/test_prod_readiness.py)
         run: .venv/bin/python -m pytest -q
       - name: Validate deploy manifests render
         run: |
@@ -30,6 +36,12 @@ jobs:
             deploy/compose.yaml deploy/k8s/otel-collector.yaml deploy/kind/kind-config.yaml \
             deploy/k8s/boutique/kustomization.yaml
           kubectl kustomize deploy/k8s/boutique > /dev/null
+
+  helm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
       - name: Install Helm
         uses: azure/setup-helm@v4
         with:
@@ -38,86 +50,61 @@ jobs:
         uses: bmuschko/setup-kubeconform@v1
         with:
           version: 0.6.7
-      - name: Render and validate the production chart
-        shell: bash
+      - name: Lint, render and validate the chart (same script as locally)
+        run: bash scripts/ci/helm-checks.sh
+
+  scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bash syntax (every scripts/**/*.sh)
         run: |
-          set -euo pipefail
-          args=(
-            --set-string image.repository=registry.invalid/traceguard
-            --set-string image.tag=ci-${GITHUB_SHA}
-            --set-string web.image.repository=registry.invalid/traceguard-web
-            --set-string web.image.tag=ci-${GITHUB_SHA}
-            --set-string kafka.bootstrap=kafka.invalid:9093
-            --set-string kafka.sasl.existingSecret=traceguard-kafka
-            --set-string auth.oidc.issuer=https://idp.invalid/realms/traceguard
-            --set-string auth.oidc.audience=traceguard
-            --set-string corsOrigins=https://traceguard.invalid
-            --set-string agent.database.existingSecret=traceguard-postgres
-            --set-string ingress.host=traceguard.invalid
-          )
-          helm lint deploy/helm/traceguard \
-            --values deploy/helm/traceguard/values-prod.example.yaml "${args[@]}"
-          if helm template traceguard deploy/helm/traceguard \
-            --values deploy/helm/traceguard/values-prod.example.yaml > /tmp/traceguard-placeholders.yaml 2>&1; then
-            echo "Production values with placeholders unexpectedly rendered" >&2
-            exit 1
-          fi
-          grep -q "still contains the production placeholder" /tmp/traceguard-placeholders.yaml
-          if helm template traceguard deploy/helm/traceguard \
-            --values deploy/helm/traceguard/values-prod.example.yaml "${args[@]}" \
-            --set agent.rbac.allowActions=true > /tmp/traceguard-actions.yaml 2>&1; then
-            echo "Production values unexpectedly enabled agent actions" >&2
-            exit 1
-          fi
-          grep -q "agent.rbac.allowActions must be false" /tmp/traceguard-actions.yaml
-          helm template traceguard deploy/helm/traceguard \
-            --values deploy/helm/traceguard/values-prod.example.yaml "${args[@]}" \
-            > /tmp/traceguard-rendered.yaml
-          if grep -q "traceguard-agent-actions" /tmp/traceguard-rendered.yaml; then
-            echo "Agent action RBAC must remain disabled" >&2
-            exit 1
-          fi
-          # Regression: Helm renders large YAML integers as floats ("1e+06"), which the services
-          # reject (TG_MAX_BODY_BYTES must be an integer).
-          if grep -E 'value: "[0-9.]+e[+-][0-9]+"' /tmp/traceguard-rendered.yaml; then
-            echo "A numeric value rendered in scientific notation" >&2
-            exit 1
-          fi
-          # Regression: the web gateway config must replace the image's nginx template, because
-          # the image only includes the config rendered from that template.
-          grep -q "mountPath: /etc/nginx/templates/default.conf.template" /tmp/traceguard-rendered.yaml
-          # The local-development values must render for staging and never for prod.
-          helm lint deploy/helm/traceguard --values deploy/helm/traceguard/values-local.yaml
-          # ...even with an ingress added: the localDevelopment marker is what must refuse it,
-          # and without the marker the locally loaded images (pullPolicy Never) still do.
-          local_prod=(--values deploy/helm/traceguard/values-local.yaml --set environment=prod
-                      --set ingress.enabled=true --set-string ingress.host=traceguard.invalid)
-          if helm template traceguard deploy/helm/traceguard "${local_prod[@]}" \
-            > /tmp/traceguard-local-prod.yaml 2>&1; then
-            echo "values-local.yaml unexpectedly rendered for prod" >&2
-            exit 1
-          fi
-          grep -q "localDevelopment values (values-local.yaml) must never be used in prod" \
-            /tmp/traceguard-local-prod.yaml
-          if helm template traceguard deploy/helm/traceguard "${local_prod[@]}" \
-            --set localDevelopment=false > /tmp/traceguard-local-prod.yaml 2>&1; then
-            echo "pullPolicy Never unexpectedly rendered for prod" >&2
-            exit 1
-          fi
-          grep -q "pullPolicy Never (locally loaded images) is not allowed in prod" \
-            /tmp/traceguard-local-prod.yaml
-          # Numbers: a fraction is kept, a non-number fails the render instead of becoming 0.
-          helm template traceguard deploy/helm/traceguard \
-            --values deploy/helm/traceguard/values-local.yaml \
-            --set predictor.pipelineStallSeconds=2.5 | grep -A1 TG_PIPELINE_STALL_S | grep -q '"2.5"'
-          if helm template traceguard deploy/helm/traceguard \
-            --values deploy/helm/traceguard/values-local.yaml \
-            --set-string agent.database.poolMax=abc >/dev/null 2>&1; then
-            echo "a non-numeric poolMax unexpectedly rendered" >&2
-            exit 1
-          fi
-          kubeconform -strict -ignore-missing-schemas -kubernetes-version 1.30.0 \
-            /tmp/traceguard-rendered.yaml
+          shopt -s globstar nullglob
+          for f in scripts/**/*.sh; do
+            echo "bash -n $f"
+            bash -n "$f"
+          done
+      - name: ShellCheck (warnings and errors)
+        run: shellcheck -S warning scripts/*.sh scripts/ci/*.sh
+
+  powershell:
+    # Its own job, so a failing shell check cannot hide these results.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: PowerShell syntax (every *.ps1)
+        shell: pwsh
+        run: |
+          $failed = $false
+          $files = Get-ChildItem -Path . -Recurse -File -Filter *.ps1 |
+            Where-Object { $_.FullName -notmatch '[\\/](\.git|node_modules|\.venv[^\\/]*)[\\/]' }
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              $file.FullName, [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              $failed = $true
+              foreach ($e in $errors) {
+                Write-Host "$($file.FullName):$($e.Extent.StartLineNumber): $($e.Message)"
+              }
+            } else {
+              Write-Host "ok: $($file.FullName)"
+            }
+          }
+          if ($failed) { exit 1 }
+      - name: Secrets helper tests (kubectl is preinstalled; no cluster is used)
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: pwsh -NoProfile -File tests/powershell/Test-ProvisionSecrets.ps1
+
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
       - name: Validate Prometheus rules
         run: |
           docker run --rm -v "$PWD:/work" --entrypoint /bin/promtool \
@@ -128,11 +115,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      # Local builds only: no registry login, no push.
       - name: Build backend image
-        run: docker build --tag traceguard-api:ci --file Dockerfile .
+        run: docker build --pull --tag traceguard-api:ci --file Dockerfile .
       - name: Build dashboard image
-        run: docker build --tag traceguard-web:ci --file web/Dockerfile web
-      - name: Scan backend image for high and critical vulnerabilities
+        run: docker build --pull --tag traceguard-web:ci --file web/Dockerfile web
+      - name: Scan backend image (HIGH/CRITICAL vulnerabilities and secrets)
         uses: aquasecurity/trivy-action@0.28.0
         with:
           image-ref: traceguard-api:ci
@@ -140,8 +128,13 @@ jobs:
           exit-code: "1"
           ignore-unfixed: true
           vuln-type: os,library
+          scanners: vuln,secret
           severity: HIGH,CRITICAL
-      - name: Scan dashboard image for high and critical vulnerabilities
+          # False positives: Trivy's GCP-service-account rule matches a masked placeholder in
+          # docstrings across the pinned anthropic SDK (checked 2026-12-21). Only that package
+          # directory is skipped; its vulnerabilities are still reported from its dist-info.
+          skip-dirs: /opt/venv/lib/python3.12/site-packages/anthropic
+      - name: Scan dashboard image (HIGH/CRITICAL vulnerabilities and secrets)
         uses: aquasecurity/trivy-action@0.28.0
         with:
           image-ref: traceguard-web:ci
@@ -149,6 +142,7 @@ jobs:
           exit-code: "1"
           ignore-unfixed: true
           vuln-type: os,library
+          scanners: vuln,secret
           severity: HIGH,CRITICAL
 
   web:

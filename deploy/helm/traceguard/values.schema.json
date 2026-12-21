@@ -1,0 +1,425 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TraceGuard Helm chart values",
+  "description": "Types for every key in values.yaml. Unknown keys fail where values.yaml lists them all; free-form maps (annotations, labels, selectors, resources, affinity, roleMap) stay open. Rules that depend on the environment (prod/staging) live in templates/_helpers.tpl (traceguard.validate).",
+  "type": "object",
+  "additionalProperties": false,
+  "definitions": {
+    "pullPolicy": {"type": "string", "enum": ["Always", "IfNotPresent", "Never"]},
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repository": {"type": "string"},
+        "tag": {"type": ["string", "integer"], "description": "Immutable version tag; \"\" only together with a digest. \"latest\" is refused by the chart. An integer is allowed because --set image.tag=20261221 parses as one (the chart applies toString); prefer --set-string so leading zeros survive."},
+        "digest": {"type": "string", "description": "sha256:<64 hex> or \"\"."},
+        "pullPolicy": {"$ref": "#/definitions/pullPolicy"}
+      }
+    },
+    "service": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {"type": "string", "enum": ["ClusterIP", "NodePort", "LoadBalancer"]},
+        "port": {"$ref": "#/definitions/port"}
+      }
+    },
+    "port": {"type": "integer", "minimum": 1, "maximum": 65535},
+    "replicas": {"type": "integer", "minimum": 0},
+    "numberOrNumericString": {
+      "description": "Read by the traceguard.num helper: a number, or a numeric string (--set-string).",
+      "type": ["integer", "number", "string"],
+      "minimum": 0,
+      "pattern": "^[0-9]+(\\.[0-9]+)?$"
+    },
+    "integerOrNumericString": {
+      "description": "Read by the traceguard.num helper: an integer, or an integer string (--set-string).",
+      "type": ["integer", "string"],
+      "minimum": 0,
+      "pattern": "^[0-9]+$"
+    },
+    "openMap": {"type": "object"},
+    "openList": {"type": "array"},
+    "envList": {
+      "description": "Plain env vars ({name, value}); never secrets.",
+      "type": "array",
+      "items": {"type": "object"}
+    },
+    "tolerations": {"type": "array", "items": {"type": "object"}}
+  },
+  "properties": {
+    "environment": {"type": "string", "enum": ["dev", "test", "staging", "prod"]},
+    "localDevelopment": {"type": "boolean"},
+    "nameOverride": {"type": "string"},
+    "fullnameOverride": {"type": "string"},
+    "image": {"$ref": "#/definitions/image"},
+    "imagePullSecrets": {"type": "array", "items": {"type": "object"}},
+    "corsOrigins": {"type": "string"},
+    "docsEnabled": {"type": "boolean"},
+    "modelRequired": {"type": "boolean"},
+    "extraEnv": {"$ref": "#/definitions/envList"},
+
+    "auth": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {"type": "string", "enum": ["none", "oidc"]},
+        "devRole": {"type": "string", "enum": ["viewer", "operator", "admin"]},
+        "oidc": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "issuer": {"type": "string"},
+            "audience": {"type": "string"},
+            "jwksUrl": {"type": "string"},
+            "jwksFile": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "existingSecret": {"type": "string"},
+                "key": {"type": "string"}
+              }
+            },
+            "algorithms": {"type": "string"},
+            "rolesClaim": {"type": "string"},
+            "roleMap": {"$ref": "#/definitions/openMap"},
+            "leewaySeconds": {"$ref": "#/definitions/numberOrNumericString"},
+            "subjectClaim": {"type": "string"},
+            "nameClaim": {"type": "string"}
+          }
+        }
+      }
+    },
+
+    "kafka": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bootstrap": {"type": "string"},
+        "securityProtocol": {"type": "string", "enum": ["PLAINTEXT", "SSL", "SASL_SSL", "SASL_PLAINTEXT"]},
+        "allowPlaintext": {"type": "boolean"},
+        "sasl": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mechanism": {"type": "string", "enum": ["PLAIN", "SCRAM-SHA-256", "SCRAM-SHA-512"]},
+            "existingSecret": {"type": "string"},
+            "usernameKey": {"type": "string"},
+            "passwordKey": {"type": "string"}
+          }
+        },
+        "tls": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "existingSecret": {"type": "string"},
+            "caKey": {"type": "string"},
+            "certKey": {"type": "string"},
+            "keyKey": {"type": "string"}
+          }
+        },
+        "topics": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "spans": {"type": "string", "minLength": 1},
+            "risk": {"type": "string", "minLength": 1},
+            "alerts": {"type": "string", "minLength": 1},
+            "dlq": {"type": "string", "minLength": 1}
+          }
+        },
+        "groups": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "predictor": {"type": "string", "minLength": 1},
+            "agent": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
+
+    "pod": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "terminationGracePeriodSeconds": {"type": "integer", "minimum": 0},
+        "preStopSleepSeconds": {"type": "integer", "minimum": 0},
+        "tmpSizeLimit": {"type": "string"},
+        "nodeSelector": {"$ref": "#/definitions/openMap"},
+        "tolerations": {"$ref": "#/definitions/tolerations"}
+      }
+    },
+
+    "predictor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "replicaCount": {"$ref": "#/definitions/replicas"},
+        "pipelineStallSeconds": {"$ref": "#/definitions/numberOrNumericString"},
+        "podAnnotations": {"$ref": "#/definitions/openMap"},
+        "resources": {"$ref": "#/definitions/openMap"},
+        "nodeSelector": {"$ref": "#/definitions/openMap"},
+        "tolerations": {"$ref": "#/definitions/tolerations"},
+        "affinity": {"$ref": "#/definitions/openMap"},
+        "extraEnv": {"$ref": "#/definitions/envList"}
+      }
+    },
+
+    "api": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "replicaCount": {"type": "integer", "minimum": 1},
+        "historyWindows": {"$ref": "#/definitions/integerOrNumericString"},
+        "maxBodyBytes": {
+          "type": ["integer", "string"],
+          "minimum": 1,
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "service": {"$ref": "#/definitions/service"},
+        "autoscaling": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "minReplicas": {"type": "integer", "minimum": 1},
+            "maxReplicas": {"type": "integer", "minimum": 1},
+            "targetCPUUtilizationPercentage": {"type": "integer", "minimum": 1, "maximum": 100}
+          }
+        },
+        "podAnnotations": {"$ref": "#/definitions/openMap"},
+        "resources": {"$ref": "#/definitions/openMap"},
+        "nodeSelector": {"$ref": "#/definitions/openMap"},
+        "tolerations": {"$ref": "#/definitions/tolerations"},
+        "affinity": {"$ref": "#/definitions/openMap"},
+        "extraEnv": {"$ref": "#/definitions/envList"}
+      }
+    },
+
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "replicaCount": {"$ref": "#/definitions/replicas"},
+        "service": {"$ref": "#/definitions/service"},
+        "database": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "existingSecret": {"type": "string"},
+            "key": {"type": "string"},
+            "poolMin": {"$ref": "#/definitions/integerOrNumericString"},
+            "poolMax": {"$ref": "#/definitions/integerOrNumericString"},
+            "devSqlite": {"type": "boolean"}
+          }
+        },
+        "apiUrl": {"type": "string"},
+        "prometheusUrl": {"type": "string"},
+        "jaegerUrl": {"type": "string"},
+        "kube": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "namespace": {"type": "string", "minLength": 1},
+            "actionNamespaces": {"type": "array", "items": {"type": "string", "minLength": 1}},
+            "maxScaleReplicas": {"$ref": "#/definitions/integerOrNumericString"}
+          }
+        },
+        "rbac": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "create": {"type": "boolean"},
+            "allowActions": {"type": "boolean"},
+            "readConfigMaps": {"type": "boolean"}
+          }
+        },
+        "serviceAccount": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "create": {"type": "boolean"},
+            "name": {"type": "string"},
+            "annotations": {"$ref": "#/definitions/openMap"}
+          }
+        },
+        "llm": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "model": {"type": "string"},
+            "existingSecret": {"type": "string"},
+            "key": {"type": "string"}
+          }
+        },
+        "podAnnotations": {"$ref": "#/definitions/openMap"},
+        "resources": {"$ref": "#/definitions/openMap"},
+        "nodeSelector": {"$ref": "#/definitions/openMap"},
+        "tolerations": {"$ref": "#/definitions/tolerations"},
+        "affinity": {"$ref": "#/definitions/openMap"},
+        "extraEnv": {"$ref": "#/definitions/envList"}
+      }
+    },
+
+    "migrate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "backoffLimit": {"type": "integer", "minimum": 0},
+        "activeDeadlineSeconds": {"type": "integer", "minimum": 1},
+        "resources": {"$ref": "#/definitions/openMap"}
+      }
+    },
+
+    "otelCollector": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "replicaCount": {"$ref": "#/definitions/replicas"},
+        "image": {"$ref": "#/definitions/image"},
+        "memoryLimitMiB": {"type": "integer", "minimum": 1},
+        "kafka": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "protocolVersion": {"type": "string"},
+            "maxMessageBytes": {"type": "integer", "minimum": 1},
+            "compression": {"type": "string", "enum": ["none", "gzip", "snappy", "lz4", "zstd"]}
+          }
+        },
+        "tracing": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "endpoint": {"type": "string"},
+            "insecure": {"type": "boolean"}
+          }
+        },
+        "allowedNamespaceSelector": {"$ref": "#/definitions/openMap"},
+        "resources": {"$ref": "#/definitions/openMap"},
+        "nodeSelector": {"$ref": "#/definitions/openMap"},
+        "tolerations": {"$ref": "#/definitions/tolerations"},
+        "affinity": {"$ref": "#/definitions/openMap"}
+      }
+    },
+
+    "web": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "replicaCount": {"$ref": "#/definitions/replicas"},
+        "image": {"$ref": "#/definitions/image"},
+        "service": {"$ref": "#/definitions/service"},
+        "allowEndpointOverride": {"type": "boolean"},
+        "contentSecurityPolicy": {"type": "string"},
+        "podAnnotations": {"$ref": "#/definitions/openMap"},
+        "resources": {"$ref": "#/definitions/openMap"},
+        "nodeSelector": {"$ref": "#/definitions/openMap"},
+        "tolerations": {"$ref": "#/definitions/tolerations"},
+        "affinity": {"$ref": "#/definitions/openMap"}
+      }
+    },
+
+    "authProxy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "replicaCount": {"$ref": "#/definitions/replicas"},
+        "image": {"$ref": "#/definitions/image"},
+        "oidcIssuerUrl": {"type": "string"},
+        "existingSecret": {"type": "string"},
+        "emailDomains": {"type": "array", "items": {"type": "string"}},
+        "extraArgs": {"$ref": "#/definitions/openList"},
+        "resources": {"$ref": "#/definitions/openMap"},
+        "nodeSelector": {"$ref": "#/definitions/openMap"},
+        "tolerations": {"$ref": "#/definitions/tolerations"},
+        "affinity": {"$ref": "#/definitions/openMap"}
+      }
+    },
+
+    "ingress": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "className": {"type": "string"},
+        "host": {"type": "string"},
+        "annotations": {"$ref": "#/definitions/openMap"},
+        "tls": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "secretName": {"type": "string"}
+          }
+        },
+        "certManagerClusterIssuer": {"type": "string"},
+        "rateLimit": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rps": {"type": "integer", "minimum": 0},
+            "connections": {"type": "integer", "minimum": 0}
+          }
+        }
+      }
+    },
+
+    "networkPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "ingressControllerNamespaceSelector": {"$ref": "#/definitions/openMap"},
+        "monitoringNamespaceSelector": {"$ref": "#/definitions/openMap"},
+        "egress": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "restrict": {"type": "boolean"},
+            "extraRules": {"type": "array", "items": {"type": "object"}}
+          }
+        }
+      }
+    },
+
+    "monitoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "prometheusOperator": {"type": "boolean"},
+        "serviceMonitor": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "interval": {"type": "string"},
+            "labels": {"$ref": "#/definitions/openMap"}
+          }
+        },
+        "prometheusRule": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "labels": {"$ref": "#/definitions/openMap"}
+          }
+        },
+        "grafanaDashboard": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "labels": {"$ref": "#/definitions/openMap"}
+          }
+        }
+      }
+    }
+  }
+}
