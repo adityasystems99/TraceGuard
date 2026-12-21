@@ -183,15 +183,15 @@ Load, failover, backup/restore and the predictor scaling limit are separate gate
 (see [PRODUCTION_READINESS.md](../PRODUCTION_READINESS.md) and
 [SCALABILITY_PLAN.md](../SCALABILITY_PLAN.md)).
 
-## Known release blockers from the image scans (observed 2026-12-21, Trivy 0.58.1)
+## Known release blockers from the image scans (observed 2026-12-21, Trivy 0.77.0)
 
 The CI image job fails its HIGH/CRITICAL vulnerability gate today, and that is deliberate: do not
 publish a release image until both are cleared or the service owner accepts the risk in writing.
 
 | Image | Finding | State |
 | --- | --- | --- |
-| `traceguard-web` | `nginx 1.30.6-r1` (1 CRITICAL, 5 HIGH), fixed in `1.30.7-r0` | The pinned base `nginxinc/nginx-unprivileged:1.30-alpine` has no 1.30.7 build yet. Re-pin to the new digest when it is published. |
-| `traceguard-api` | `kubectl v1.33.13` (Go 1.25.11 stdlib, `golang.org/x/net` 0.38.0, `x/text`), 11 HIGH packages / 27 findings | Kubectl v1.34.13 and v1.35.12 were also scanned and still carry the stdlib/`x/net`/`x/text` findings, so a minor-version bump does not clear them. Wait for a patched kubectl release (or drop the binary if the agent's approved actions stay disabled). |
+| `traceguard-web` | `nginx 1.30.6-r1` (4 CRITICAL, 2 HIGH), fixed in `1.30.7-r0` | The pinned base `nginxinc/nginx-unprivileged:1.30-alpine` has no 1.30.7 build yet. Re-pin to the new digest when it is published. |
+| `traceguard-api` | `kubectl v1.33.13` (Go 1.25.11 stdlib, `golang.org/x/net` 0.38.0, `x/text`), 28 HIGH findings | Kubectl v1.34.13 and v1.35.12 were also scanned in the earlier Trivy 0.58.1 run and still carried the stdlib/`x/net`/`x/text` findings, so a minor-version bump does not clear them. Wait for a patched kubectl release (or drop the binary if the agent's approved actions stay disabled). |
 
 Already mitigated: the web Dockerfile now runs `apk upgrade`, which cleared the busybox, openssl,
 zlib, curl, libxml2, expat and musl findings. The Trivy secret scan reported masked placeholder

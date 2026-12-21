@@ -120,30 +120,20 @@ jobs:
         run: docker build --pull --tag traceguard-api:ci --file Dockerfile .
       - name: Build dashboard image
         run: docker build --pull --tag traceguard-web:ci --file web/Dockerfile web
+      # Trivy CLI installed directly from the official release, pinned by version and SHA-256
+      # (see scripts/ci/install-trivy.sh). Replaces aquasecurity/trivy-action, whose nested
+      # setup-trivy dependency could not be resolved.
+      - name: Install Trivy (pinned, checksum-verified)
+        run: |
+          bash scripts/ci/install-trivy.sh "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: Scan backend image (HIGH/CRITICAL vulnerabilities and secrets)
-        uses: aquasecurity/trivy-action@v0.28.0
-        with:
-          image-ref: traceguard-api:ci
-          format: table
-          exit-code: "1"
-          ignore-unfixed: true
-          vuln-type: os,library
-          scanners: vuln,secret
-          severity: HIGH,CRITICAL
-          # False positives: Trivy's GCP-service-account rule matches a masked placeholder in
-          # docstrings across the pinned anthropic SDK (checked 2026-12-21). Only that package
-          # directory is skipped; its vulnerabilities are still reported from its dist-info.
-          skip-dirs: /opt/venv/lib/python3.12/site-packages/anthropic
+        # The anthropic SDK's package directory is skipped: Trivy's GCP-service-account rule
+        # matches masked placeholder text in its docstrings (false positive, checked 2026-12-21).
+        # Only that directory is excluded; the SDK's package versions are still scanned.
+        run: bash scripts/ci/trivy-image-scan.sh traceguard-api:ci /opt/venv/lib/python3.12/site-packages/anthropic
       - name: Scan dashboard image (HIGH/CRITICAL vulnerabilities and secrets)
-        uses: aquasecurity/trivy-action@v0.28.0
-        with:
-          image-ref: traceguard-web:ci
-          format: table
-          exit-code: "1"
-          ignore-unfixed: true
-          vuln-type: os,library
-          scanners: vuln,secret
-          severity: HIGH,CRITICAL
+        run: bash scripts/ci/trivy-image-scan.sh traceguard-web:ci
 
   web:
     runs-on: ubuntu-latest
