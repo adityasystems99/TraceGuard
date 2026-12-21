@@ -1,0 +1,14 @@
+# Extends the default gitleaks rules. The allowlist covers ONLY three files that contain fake
+# fixtures made to test the secret scanners and the Secret helper (dummy base64 PEM bodies, a
+# textbook example AWS key, a placeholder docker auth for the .invalid dry-run registry).
+# Global [allowlist] syntax is used because it works in every gitleaks version.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake fixtures used by the scanner tests and the Secret helper's dry run"
+paths = [
+  '''tests/powershell/Test-ProvisionSecrets\.ps1''',
+  '''tests/test_prod_readiness\.py''',
+  '''scripts/provision-prod-secrets\.ps1''',
+]

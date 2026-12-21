@@ -121,7 +121,7 @@ jobs:
       - name: Build dashboard image
         run: docker build --pull --tag traceguard-web:ci --file web/Dockerfile web
       - name: Scan backend image (HIGH/CRITICAL vulnerabilities and secrets)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.28.0
         with:
           image-ref: traceguard-api:ci
           format: table
@@ -135,7 +135,7 @@ jobs:
           # directory is skipped; its vulnerabilities are still reported from its dist-info.
           skip-dirs: /opt/venv/lib/python3.12/site-packages/anthropic
       - name: Scan dashboard image (HIGH/CRITICAL vulnerabilities and secrets)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.28.0
         with:
           image-ref: traceguard-web:ci
           format: table
