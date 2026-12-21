@@ -1,7 +1,7 @@
 # TraceGuard — Plan
 
 ## STATUS
-- **Current phase:** all planned phases (0-12) done (2026-12-17).
+- **Current phase:** phase 13 deployment preparation.
 - **Last completed:** phase 12. `make eval` writes `results/eval/report.md` + `.json`
   (per-incident lead buckets recomputed from saved scores and checked against the recorded
   counts; root-cause rules; agent metrics from the recorded live incidents; RefundGuard). It
@@ -13,11 +13,15 @@
   alerts, breaches and injected faults). Checked with `npm run build`, `npm run lint` and
   headless-browser renders (recorded, alert, live, disconnected, 390 px mobile). Build, lint,
   ruff and pytest (107 passed) re-run 2026-12-19.
-- **Next:** nothing planned. Optional: run the agent with an LLM once a key is configured
-  (`ant auth login` or `ANTHROPIC_API_KEY`, then `TG_AGENT_LLM=1`) and add its numbers to the
-  report.
-- **Blockers:** none. No LLM key (owner's choice): the live agent uses the deterministic planner.
-  No GitHub remote exists, so CI is verified locally with the same commands.
+- **Next:** complete phase 13 using the production inputs listed below.
+- **Blockers:** production cluster access/context, approved registry and (if private) credentials,
+  Kafka bootstrap/SASL credentials and CA details, PostgreSQL TLS URL, OIDC issuer/audience,
+  production DNS/TLS or cert-manager details. Do not deploy to the local kind contexts or push
+  to an unapproved registry.
+- **Local environment:** Helm 3.16.4 exists at `C:\Users\KIIT\bin\helm.exe`; Docker Desktop is
+  installed and was started without elevation; both configured loopback kind contexts are
+  reachable but neither is verified as production. Helm lint/render, kubeconform, local image
+  builds, pytest, and Ruff passed. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for commands.
 - **Note:** the original brief file was empty. docs/BRIEF.md is rebuilt from the kickoff instructions.
 
 ---
@@ -107,3 +111,10 @@
 - [x] 12.1 `make eval`: lead-time buckets, root-cause top-1/top-3, agent metrics, RefundGuard → markdown + JSON — *done when* it runs end to end from a clean state.
 - [x] 12.2 UI: incidents (briefs, tasks, approvals), refund queue, results page from the eval report — *done when* each renders with real data.
 - [x] 12.3 Docs: README, RESULTS, INTERVIEW_NOTES, DECISIONS updated with measured numbers only — *done when* every number traces to `results/`.
+
+## Phase 13 — Production deployment preparation
+- [x] 13.1 Private production values file is ignored; chart rejects unresolved production placeholders and retains `agent.rbac.allowActions: false`.
+- [x] 13.2 Document Secret names, keys, formats, secure provisioning, build/tag/push, deployment, and smoke-test commands.
+- [x] 13.3 CI validates production Helm rendering, runs tests, builds both images, and scans images/secrets.
+- [ ] 13.4 Validate production values and provision credentials — blocked on the owner's Kafka, database, OIDC, TLS, and registry choices.
+- [ ] 13.5 Push approved release images, install into verified production cluster, and pass smoke tests — blocked on production registry and cluster access.

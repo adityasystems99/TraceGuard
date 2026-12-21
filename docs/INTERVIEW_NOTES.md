@@ -49,6 +49,11 @@ independently, each with its own consumer group, so they don't interfere.
 **Jaeger.** A trace viewer. It isn't needed by the model, but it is how you debug and how you
 show an interviewer what a trace looks like.
 
+**Production Helm values and Kubernetes Secrets.** The chart stores only Secret names and key
+references in values; Kubernetes injects secret bytes at runtime, so credentials do not enter
+the release configuration. Production rendering rejects marked placeholders, and the incident
+agent's action RBAC stays disabled until a human-approved operational workflow is reviewed.
+
 ## 3. Trace coverage (a good interview story)
 Only 7 of the 10 app services emit their own spans. In the v0.10.7 source, shipping (Go) and
 ad (Java) have `TODO` stubs where tracing should be, and cart (C#) has none. Instead of

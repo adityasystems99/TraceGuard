@@ -145,6 +145,36 @@ itself carries a tag. Call with (dict "image" .Values.image "what" "image").
 {{- fail (printf "modelRequired must be true in %s (no silent fallback mode)" $v.environment) -}}
 {{- end -}}
 {{- end -}}
+{{- if eq $v.environment "prod" -}}
+{{- if $v.agent.rbac.allowActions -}}
+{{- fail "agent.rbac.allowActions must be false in prod" -}}
+{{- end -}}
+{{- $required := dict
+  "image.repository" $v.image.repository
+  "image.tag" $v.image.tag
+  "web.image.repository" $v.web.image.repository
+  "web.image.tag" $v.web.image.tag
+  "kafka.bootstrap" $v.kafka.bootstrap
+  "auth.oidc.issuer" $v.auth.oidc.issuer
+  "auth.oidc.audience" $v.auth.oidc.audience
+  "corsOrigins" $v.corsOrigins
+  "agent.database.existingSecret" $v.agent.database.existingSecret
+  "kafka.sasl.existingSecret" $v.kafka.sasl.existingSecret
+  "ingress.host" $v.ingress.host
+  "ingress.tls.secretName" $v.ingress.tls.secretName
+-}}
+{{- range $name, $value := $required -}}
+{{- if contains "__REPLACE_ME__" (toString $value) -}}
+{{- fail (printf "%s still contains the production placeholder __REPLACE_ME__" $name) -}}
+{{- end -}}
+{{- end -}}
+{{- if not $v.ingress.enabled -}}
+{{- fail "ingress.enabled must be true in prod; terminate HTTPS at the configured ingress" -}}
+{{- end -}}
+{{- if not $v.ingress.tls.enabled -}}
+{{- fail "ingress.tls.enabled must be true in prod" -}}
+{{- end -}}
+{{- end -}}
 {{- if and $v.agent.enabled (not $v.agent.database.existingSecret) (not $v.agent.database.devSqlite) -}}
 {{- fail "agent.database.existingSecret is required (or agent.database.devSqlite=true for a throwaway dev database)" -}}
 {{- end -}}

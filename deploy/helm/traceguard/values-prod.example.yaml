@@ -1,24 +1,24 @@
-# Copy this file to a private values file and replace every example value before installing.
-# Production requires external Kafka, PostgreSQL, an OIDC provider, and TLS.
+# Copy to values-prod.yaml (ignored by Git) and replace every __REPLACE_ME__ value.
+# Credentials belong in Kubernetes Secrets, never in either values file.
 environment: prod
 
 image:
-  repository: ghcr.io/adityasystems99/traceguard
-  tag: "REPLACE_WITH_RELEASE_TAG"
+  repository: __REPLACE_ME__/traceguard
+  tag: "__REPLACE_ME__"
 web:
   image:
-    repository: ghcr.io/adityasystems99/traceguard-web
-    tag: "REPLACE_WITH_RELEASE_TAG"
+    repository: __REPLACE_ME__/traceguard-web
+    tag: "__REPLACE_ME__"
 
-corsOrigins: https://traceguard.example.com
+corsOrigins: https://__REPLACE_ME__
 auth:
   mode: oidc
   oidc:
-    issuer: https://idp.example.com/realms/traceguard
-    audience: traceguard
+    issuer: https://__REPLACE_ME__/issuer
+    audience: __REPLACE_ME__
 
 kafka:
-  bootstrap: kafka.example.internal:9093
+  bootstrap: __REPLACE_ME__:9093
   securityProtocol: SASL_SSL
   sasl:
     existingSecret: traceguard-kafka
@@ -28,10 +28,13 @@ kafka:
 agent:
   database:
     existingSecret: traceguard-postgres
+  rbac:
+    # Keep operational actions disabled until the approval workflow is tested in production.
+    allowActions: false
 
 ingress:
   enabled: true
-  host: traceguard.example.com
+  host: __REPLACE_ME__
   tls:
     enabled: true
     secretName: traceguard-tls
