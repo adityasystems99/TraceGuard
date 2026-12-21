@@ -414,6 +414,17 @@ one file, no extra container in Docker's 16 GB, and enough for one laptop.
 - **Production:** still BLOCKED (no cluster, registry, Kafka, PostgreSQL, OIDC, domain, TLS).
   Nothing was pushed or deployed outside the local cluster.
 
+## 2026-12-21 — kubectl removed from the backend image
+- **Why:** every pinned kubectl release (v1.33.13, v1.34.13, v1.35.12) carried unfixed HIGH
+  vulnerabilities (Go stdlib, x/net, x/text), so the CI image gate could not pass. Removing the
+  binary cleared the backend scan (28 findings -> exit 0) without weakening any threshold.
+- **Cost, stated plainly:** the agent's `search_logs`, `list_recent_deploys`,
+  `list_config_changes`, `k8s_describe` and approved scale/rollback actions now fail with a clear
+  `KubectlNotInstalled` error instead of working. I had earlier described the removal as
+  affecting only approved actions; that was wrong, the read-only tools use kubectl too.
+- **Follow-up (not done):** reimplement those paths against the Kubernetes API using the agent's
+  existing read-only service account, or restore kubectl once a patched release exists.
+
 ## 2026-12-21 — Production preparation: gate, Secret helper, chart guards
 - **Readiness gate in Python, not bash.** In PowerShell `bash` is the WSL shim and fails (no
   distribution installed), so the gate is `scripts/prod_readiness.py` with a PowerShell wrapper that

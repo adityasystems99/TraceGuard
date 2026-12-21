@@ -191,7 +191,27 @@ publish a release image until both are cleared or the service owner accepts the 
 | Image | Finding | State |
 | --- | --- | --- |
 | `traceguard-web` | `nginx 1.30.6-r1` (4 CRITICAL, 2 HIGH), fixed in `1.30.7-r0` | The pinned base `nginxinc/nginx-unprivileged:1.30-alpine` has no 1.30.7 build yet. Re-pin to the new digest when it is published. |
-| `traceguard-api` | `kubectl v1.33.13` (Go 1.25.11 stdlib, `golang.org/x/net` 0.38.0, `x/text`), 28 HIGH findings | Kubectl v1.34.13 and v1.35.12 were also scanned in the earlier Trivy 0.58.1 run and still carried the stdlib/`x/net`/`x/text` findings, so a minor-version bump does not clear them. Wait for a patched kubectl release (or drop the binary if the agent's approved actions stay disabled). |
+| `traceguard-api` | Was `kubectl v1.33.13` (28 HIGH findings in Go stdlib, `golang.org/x/net`, `x/text`) | **Cleared by removing kubectl from the image** (scan exit 0, no findings). Newer kubectl 1.34/1.35 still carried the same findings, so a version bump did not help. Cost: see "Agent without kubectl" below. |
+
+### Agent without kubectl
+
+The backend image no longer contains kubectl. The incident agent still runs, but four read-only
+evidence tools and the approved actions depend on it and now report
+`KubectlNotInstalled: kubectl ... is not installed in this image` (recorded in the audit log;
+no evidence is cited for them):
+
+| Unavailable | Used for |
+| --- | --- |
+| `search_logs` | searching a service's recent pod logs |
+| `list_recent_deploys` | deploy/rollout correlation (ReplicaSets) |
+| `list_config_changes` | recent ConfigMap changes |
+| `k8s_describe` | deployment and pod state (restarts, last termination) |
+| approved `scale` / `rollout undo` | recorded as `failed` with the same message; production keeps `agent.rbac.allowActions=false` anyway |
+
+Still available: risk and root-cause ranking, Prometheus, Jaeger, runbooks and ownership tools.
+Briefs will therefore lack deploy/config/log evidence until kubectl is restored or these five
+paths are reimplemented against the Kubernetes API with the agent's read-only service account.
+The chart's read-only RBAC and `TG_KUBECTL` are left in place for that.
 
 Already mitigated: the web Dockerfile now runs `apk upgrade`, which cleared the busybox, openssl,
 zlib, curl, libxml2, expat and musl findings. The Trivy secret scan reported masked placeholder

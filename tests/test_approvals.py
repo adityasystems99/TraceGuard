@@ -4,6 +4,7 @@ DB tests run on SQLite and, when TG_TEST_DATABASE_URL is set, on PostgreSQL."""
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 import threading
 import time
@@ -14,7 +15,13 @@ from test_db import db_url, pg_url, store  # noqa: F401  (fixtures)
 from traceguard.agent import approvals, worker
 from traceguard.agent.approvals import ExecutionTimeout, NotAllowed, check_write_command
 from traceguard.agent.store import Store
-from traceguard.agent.tools import Limits, LiveBackend, fallback_limits, safe_regex
+from traceguard.agent.tools import (
+    KubectlNotInstalled,
+    Limits,
+    LiveBackend,
+    fallback_limits,
+    safe_regex,
+)
 from traceguard.auth import Principal
 
 SVC = "cartservice"
@@ -229,6 +236,12 @@ def test_execution_outside_allowed_namespace_fails_without_kubectl(store, monkey
 
 
 # ------------------------------------------------------------------ LiveBackend kubectl split
+@pytest.fixture
+def kubectl_present(monkeypatch):
+    """These tests fake subprocess.run, so pretend the binary exists."""
+    monkeypatch.setattr(shutil, "which", lambda name, *a, **k: f"/usr/bin/{name}")
+
+
 class FakeRun:
     def __init__(self, outcome=None):
         self.calls: list[list[str]] = []
@@ -242,7 +255,7 @@ class FakeRun:
         return subprocess.CompletedProcess(cmd, rc, stdout="ok", stderr="boom")
 
 
-def test_read_kubectl_refuses_write_verbs(monkeypatch):
+def test_read_kubectl_refuses_write_verbs(monkeypatch, kubectl_present):
     run = FakeRun()
     monkeypatch.setattr(subprocess, "run", run)
     b = LiveBackend()
@@ -253,7 +266,7 @@ def test_read_kubectl_refuses_write_verbs(monkeypatch):
     assert run.calls == [run.calls[-1]]  # nothing else was run
 
 
-def test_write_is_not_retried_and_has_its_own_breaker(monkeypatch):
+def test_write_is_not_retried_and_has_its_own_breaker(monkeypatch, kubectl_present):
     run = FakeRun(subprocess.TimeoutExpired("kubectl", 20))
     monkeypatch.setattr(subprocess, "run", run)
     b = LiveBackend()
@@ -272,7 +285,7 @@ def test_write_is_not_retried_and_has_its_own_breaker(monkeypatch):
         b.kubectl_write(["delete", f"deploy/{SVC}"], namespace="default")
 
 
-def test_kube_context_and_binary_from_env(monkeypatch):
+def test_kube_context_and_binary_from_env(monkeypatch, kubectl_present):
     run = FakeRun()
     monkeypatch.setattr(subprocess, "run", run)
     monkeypatch.setenv("TG_KUBECTL", "/opt/bin/kubectl")
@@ -283,6 +296,42 @@ def test_kube_context_and_binary_from_env(monkeypatch):
     monkeypatch.setenv("TG_ENV", "prod")  # in-cluster: no --context, service-account creds
     LiveBackend().kubectl(["get", "pods"])
     assert run.calls[-1][:3] == ["/opt/bin/kubectl", "-n", "default"]
+
+
+def test_missing_kubectl_is_a_clear_error_not_a_retry_loop(monkeypatch):
+    """The image ships without kubectl: reads and approved writes say so, run nothing, and do
+    not feed the circuit breakers."""
+    run = FakeRun()
+    monkeypatch.setattr(subprocess, "run", run)
+    monkeypatch.setattr(shutil, "which", lambda *a, **k: None)
+    b = LiveBackend()
+    for _ in range(5):  # more than the breaker threshold: still the same clear message
+        with pytest.raises(KubectlNotInstalled, match="not installed in this image"):
+            b.kubectl(["get", "pods"])
+    with pytest.raises(KubectlNotInstalled, match="approved scale/rollback actions"):
+        b.kubectl_write(["scale", f"deploy/{SVC}", "--replicas=2"], namespace="default")
+    assert run.calls == [] and b.breakers == {}
+    with pytest.raises(NotAllowed):  # the allow-list is still checked first
+        b.kubectl_write(["delete", f"deploy/{SVC}"], namespace="default")
+    with pytest.raises(PermissionError):  # and so is the read-only verb check
+        b.kubectl(["delete", "pods"])
+
+
+def test_tools_report_missing_kubectl_as_unavailable_evidence(monkeypatch):
+    from traceguard.agent.tools import Toolbox
+
+    class FakeStore:
+        def audit(self, *a, **k):
+            pass
+
+    monkeypatch.setattr(shutil, "which", lambda *a, **k: None)
+    box = Toolbox(backend=LiveBackend(), store=FakeStore(), incident_id="inc-1", alert={})
+    for tool, args in (("list_recent_deploys", {"minutes": 60}),
+                       ("list_config_changes", {"minutes": 60}),
+                       ("search_logs", {"service": SVC, "minutes": 10})):
+        out = box.call(tool, args)
+        assert out["error"].startswith("KubectlNotInstalled: kubectl"), (tool, out)
+        assert "evidence_ids" not in out  # nothing is cited for evidence that was not gathered
 
 
 # ------------------------------------------------------------------ limits and regex bounds

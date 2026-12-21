@@ -60,6 +60,10 @@ To push data through the whole pipeline, port-forward the collector
 agent, PostgreSQL). Any alert they raise comes from made-up traffic, not from the model.
 
 ## Notes
+- The backend image ships without kubectl (see "Agent without kubectl" in DEPLOYMENT.md), so
+  on the local release the agent's log, deploy, config-change and pod-state tools report
+  "kubectl is not installed in this image". The running local release still has the old image
+  until `scripts/local-deploy.sh` is re-run with a rebuilt `traceguard-api:local`.
 
 - `kind load docker-image` fails on multi-arch images from Docker Desktop ("content digest not
   found"), so only the two TraceGuard images are loaded; Kafka, PostgreSQL and the collector are

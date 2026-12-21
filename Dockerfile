@@ -8,7 +8,7 @@
 # Base image pinned by digest (python:3.12-slim-bookworm, multi-arch index).
 ARG PYTHON_IMAGE=python:3.12-slim-bookworm@sha256:77ef0923e54ba27cd858ab39addb22d0e6cddb22165b8618429c9065dbf3fe68
 
-# ---------- builder: virtualenv from the hash-pinned runtime lock, kubectl, app code ----------
+# ---------- builder: virtualenv from the hash-pinned runtime lock, app code ----------
 FROM ${PYTHON_IMAGE} AS builder
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN python -m venv /opt/venv
@@ -16,25 +16,11 @@ COPY requirements-runtime.lock /tmp/requirements-runtime.lock
 # --require-hashes: every wheel must match the lock; --no-deps: the lock is the full closure.
 RUN /opt/venv/bin/pip install --require-hashes --no-deps -r /tmp/requirements-runtime.lock
 
-# kubectl for the agent's approved actions (scale / rollout undo) and read-only tools.
-# Pinned by version and sha256 (from dl.k8s.io/release/<version>/bin/linux/<arch>/kubectl.sha256).
-# v1.33 talks to API servers 1.32-1.34 (kubectl supports +/-1 minor version).
-ARG KUBECTL_VERSION=v1.33.13
-ARG KUBECTL_SHA256_AMD64=316d712726d857c20744c57cb36aa47cfc79bc0af7e82cebf3780244b654c073
-ARG KUBECTL_SHA256_ARM64=9fe8aadd5aab9421978c7ac95de6fad304a3c4c0ce9dbf4127579779e0699080
-ARG TARGETARCH
-RUN set -eu; \
-    arch="${TARGETARCH:-amd64}"; \
-    case "$arch" in \
-      amd64) sha="$KUBECTL_SHA256_AMD64" ;; \
-      arm64) sha="$KUBECTL_SHA256_ARM64" ;; \
-      *) echo "unsupported architecture: $arch" >&2; exit 1 ;; \
-    esac; \
-    python -c "import sys, urllib.request; urllib.request.urlretrieve(sys.argv[1], sys.argv[2])" \
-      "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${arch}/kubectl" /tmp/kubectl; \
-    echo "${sha}  /tmp/kubectl" | sha256sum -c -; \
-    install -m 0755 /tmp/kubectl /usr/local/bin/kubectl; \
-    rm /tmp/kubectl
+# kubectl is deliberately NOT installed. The pinned v1.33-1.35 binaries carry unfixed HIGH
+# vulnerabilities (Go stdlib, x/net, x/text). The agent's Kubernetes tools (logs, deploys, config
+# changes, deployment/pod state) and approved scale/rollback actions therefore report
+# "kubectl is not installed in this image" and the agent states that evidence is unavailable.
+# Restore it, or replace it with Kubernetes API calls, before enabling those features.
 
 # Application code: only the runtime packages (no research, demo, RefundGuard or MCP code).
 COPY traceguard /app/traceguard
@@ -65,7 +51,6 @@ RUN groupadd --system --gid 10001 traceguard \
             --shell /usr/sbin/nologin traceguard
 
 COPY --from=builder /opt/venv /opt/venv
-COPY --from=builder /usr/local/bin/kubectl /usr/local/bin/kubectl
 COPY --from=builder /app/traceguard /app/traceguard
 # Model bundle and its manifest (bundle.json, when present). The glob needs bundle.pt to exist.
 COPY deploy/model/bundle.* /app/deploy/model/

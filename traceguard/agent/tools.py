@@ -24,6 +24,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import time
 from dataclasses import dataclass, field
@@ -53,6 +54,10 @@ def kube_context() -> str:
     default = "" if is_production_like() else "kind-traceguard"
     value = os.environ.get("TG_KUBE_CONTEXT")
     return default if value is None else value.strip()
+
+
+class KubectlNotInstalled(RuntimeError):
+    """The kubectl binary is not in this image (the backend image no longer ships it)."""
 
 
 class LiveBackend:
@@ -92,10 +97,23 @@ class LiveBackend:
         ctx = ["--context", self.context] if self.context else []
         return [self.kubectl_bin, *ctx, "-n", namespace, *args]
 
+    def _require_kubectl(self) -> None:
+        """A clear error, outside the retry and breaker, when the binary is missing.
+
+        The backend image ships without kubectl (its bundled Go binary carried unfixed HIGH
+        vulnerabilities), so the Kubernetes tools and approved actions report this instead of a
+        bare FileNotFoundError; the agent then states that this evidence is unavailable."""
+        if shutil.which(self.kubectl_bin) is None:
+            raise KubectlNotInstalled(
+                f"kubectl ({self.kubectl_bin!r}) is not installed in this image: Kubernetes "
+                "evidence (logs, deploys, config changes, deployment and pod state) and "
+                "approved scale/rollback actions are unavailable")
+
     def kubectl(self, args: list[str], timeout: float = 15.0) -> str:
         """Read-only kubectl (get/describe/logs/events), retried with backoff."""
         if not args or args[0] not in READ_VERBS:
             raise PermissionError(f"kubectl verb {args[:1]} is not a read-only verb")
+        self._require_kubectl()
         cmd = self._cmd(self.namespace, args)
 
         def call():
@@ -116,6 +134,7 @@ class LiveBackend:
 
         namespace = namespace or self.namespace
         check_write_command(args, namespace)
+        self._require_kubectl()
         cmd = self._cmd(namespace, args)
         limit = timeout or self.write_timeout
 
