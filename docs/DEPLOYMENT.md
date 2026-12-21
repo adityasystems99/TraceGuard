@@ -166,3 +166,120 @@ release healthy:
 kubectl --context $context --namespace $namespace get events --sort-by=.lastTimestamp
 kubectl --context $context --namespace $namespace logs deployment/traceguard-api --all-containers
 ```
+
+---
+
+## Local deployment on kind (development only)
+
+Verified 2026-12-21 on the `kind-traceguard` cluster (the project's own, loopback API server).
+It stands in for nothing in production: Kafka and PostgreSQL are throwaway plaintext pods in the
+`traceguard-deps` namespace, and OIDC uses a static JWKS from a key generated into the
+Git-ignored `.local/` directory. The release itself uses `environment: staging`, so the strict
+checks (OIDC, model required, PostgreSQL required) stay on. `agent.rbac.allowActions=false`.
+
+```bash
+docker build -t traceguard-api:local .            # the two images the local values expect
+docker build -t traceguard-web:local web
+bash scripts/local-deploy.sh                      # checks the target, loads images, secrets, deps, helm install
+python scripts/local_oidc.py mint --role viewer   # a test JWT (viewer | operator | admin)
+kubectl --context kind-traceguard -n traceguard port-forward svc/traceguard-api 18000:8000 &
+sleep 3
+curl -s localhost:18000/readyz                    # {"ready":true,"checks":{...,"model":true,...}}
+curl -s -H "Authorization: Bearer $(python scripts/local_oidc.py mint)" localhost:18000/health
+python scripts/local_synth_spans.py --seconds 300 # SYNTHETIC spans (needs: port-forward otel-collector 14318:4318)
+```
+
+Files: `deploy/helm/traceguard/values-local.yaml`, `deploy/local/deps.yaml`,
+`scripts/local-deploy.sh`, `scripts/local_oidc.py`, `scripts/local_synth_spans.py`.
+
+Notes:
+- `kind load docker-image` fails on multi-arch images from Docker Desktop ("content digest not
+  found"), so only our two images are loaded; Kafka, PostgreSQL and the collector are pulled by
+  the cluster.
+- kind has no ingress controller and its host port mappings are fixed at creation, so the local
+  release uses port-forward (`ingress.enabled: false`). TLS/ingress is exercised only by the
+  production render checks, not by a running ingress.
+- Re-running `local-deploy.sh` is safe: the dev Postgres password is read back from its Secret,
+  the topic Job runs again, and the image IDs are pod annotations, so rebuilt `:local` images roll
+  the pods. `values-local.yaml` sets `localDevelopment: true`, which the chart refuses in prod.
+- Git Bash rewrites `/opt/...` arguments to `kubectl exec`; set `MSYS_NO_PATHCONV=1`.
+- The synthetic spans prove the plumbing (collector, Kafka, predictor, risk and alert topics, API,
+  agent, PostgreSQL). Any alert they raise is an artefact of made-up traffic, not a model result.
+
+Two chart bugs were found and fixed by this deployment (both would also have hit production):
+1. `api.maxBodyBytes: 1000000` rendered as `TG_MAX_BODY_BYTES=1e+06` (Helm parses YAML numbers as
+   floats), and the API refused to start. The numeric env values now go through `int64`.
+2. The web gateway ConfigMap was mounted at `/etc/nginx/conf.d`, but the image only includes the
+   config rendered into `/tmp/nginx/conf.d` from its template, so `/api/` and `/agent/` were never
+   proxied (the SPA's `index.html` was returned instead). The gateway config now replaces
+   `/etc/nginx/templates/default.conf.template`. CI has regression checks for both.
+
+## Production checklist (status: BLOCKED on external inputs)
+
+Run `bash scripts/prod-readiness.sh [<production-context>]` at any time; it is read-only. It
+renders the chart with the private values, reads the required Secret names from them (Kafka SASL
+and CA, PostgreSQL, TLS unless cert-manager issues it, pull secrets) and checks they exist, and
+refuses any `kind-`/loopback context. `READY` still needs a human to approve the push and deploy.
+
+| # | Input | Owner | Needed for |
+| --- | --- | --- | --- |
+| 1 | Production cluster context, verified by a human as production (not `kind-*`) | platform owner | every `kubectl`/`helm` step |
+| 2 | Approved registry + project, push credentials, immutable release tag | registry owner | image push, `image.repository`/`tag` |
+| 3 | Kafka bootstrap (`host:9093`), SASL user/password, CA bundle if private; topics created beforehand: `otlp_spans` (ONE partition), `traceguard.risk`, `traceguard.alerts`, `traceguard.dlq`, each allowing 10 MB messages (`max.message.bytes=10485760`; the collector sends batches up to 10 MB) | Kafka admin | `kafka.*`, Secrets `traceguard-kafka`, `traceguard-kafka-ca` |
+| 4 | PostgreSQL URL with TLS (`sslmode=verify-full`), database and user | DBA | Secret `traceguard-postgres` |
+| 5 | OIDC issuer URL and audience (client id), role-claim mapping | IdP admin | `auth.oidc.*` |
+| 6 | Production domain, DNS record to the ingress, TLS cert or cert-manager ClusterIssuer; an ingress controller in the cluster | DNS/ingress owner | `ingress.*`, `corsOrigins`, Secret `traceguard-tls` |
+| 7 | Written release approval | service owner | pushing and deploying |
+
+Order of operations (do not skip the confirmation steps):
+
+```bash
+# 0. Confirm the target. Stop if this is not the production cluster.
+CTX='<verified-production-context>'; NS=traceguard-prod
+kubectl config get-contexts; kubectl --context "$CTX" cluster-info; kubectl --context "$CTX" get nodes
+
+# 1. Private values: copy the example, replace every __REPLACE_ME__ (file is Git-ignored).
+cp deploy/helm/traceguard/values-prod.example.yaml deploy/helm/traceguard/values-prod.yaml
+
+# 2. Secrets (interactive prompts, nothing in argv or history). See "Provision secrets" above.
+powershell.exe -NoProfile -File scripts/provision-prod-secrets.ps1 -Context "$CTX" -Namespace "$NS"   # interactive console
+kubectl --context "$CTX" -n "$NS" get secrets          # names only: kafka, postgres, tls (+ca, registry)
+
+# 3. Images (ONLY after the registry owner approves). Build with version/revision labels, then push.
+REG='<approved-registry>/<project>'; VER='<immutable-tag>'
+docker build --build-arg VERSION=$VER --build-arg REVISION=$(git rev-parse --short HEAD) -t $REG/traceguard:$VER .
+docker build --build-arg VERSION=$VER --build-arg REVISION=$(git rev-parse --short HEAD) -t $REG/traceguard-web:$VER web
+docker login '<registry-host>'                          # interactive
+docker push $REG/traceguard:$VER && docker push $REG/traceguard-web:$VER
+
+# 4. Gate, then deploy.
+bash scripts/prod-readiness.sh "$CTX"                  # must print READY
+helm lint deploy/helm/traceguard -f deploy/helm/traceguard/values-prod.yaml
+helm upgrade --install traceguard deploy/helm/traceguard --kube-context "$CTX" -n "$NS" \
+  --create-namespace -f deploy/helm/traceguard/values-prod.yaml --wait --timeout 15m
+```
+
+TLS and ingress: install an ingress controller (the chart's NetworkPolicy expects it in the
+`ingress-nginx` namespace; change `networkPolicy.ingressControllerNamespaceSelector` otherwise),
+point the DNS record at it, and either create `traceguard-tls` from your certificate
+(`kubectl create secret tls traceguard-tls --cert=... --key=...`) or set
+`ingress.certManagerClusterIssuer` so cert-manager creates it.
+
+Production smoke tests (after rollout; every one must pass):
+
+```bash
+kubectl --context "$CTX" -n "$NS" rollout status deploy/traceguard-{api,predictor,agent,web} --timeout=5m
+kubectl --context "$CTX" -n "$NS" get pods                # all Ready, no restarts climbing
+helm --kube-context "$CTX" -n "$NS" status traceguard   # STATUS: deployed (a failed migrate hook fails the release;
+                                                        # the hook Job is deleted after success)
+kubectl --context "$CTX" -n "$NS" port-forward svc/traceguard-api 18000:8000 &
+kubectl --context "$CTX" -n "$NS" port-forward svc/traceguard-agent 18001:8001 &
+sleep 3
+curl -fsS localhost:18000/readyz        # ready:true, checks.model:true, checks.kafka_connected:true
+curl -fsS localhost:18001/readyz        # db:true, migrations:true (applied schema), kafka_connected:true
+curl -fsS "https://<domain>/healthz"; curl -s -o /dev/null -w '%{http_code}\n' "https://<domain>/api/health"  # 401 without a token
+# With a real token from your IdP (viewer role): /api/health returns model + kafka_connected.
+curl -fsS -H "Authorization: Bearer $TOKEN" "https://<domain>/api/health"
+# For every namespace in agent.kube.actionNamespaces (default: default) the answer must be "no":
+kubectl --context "$CTX" -n default auth can-i patch deployments --as=system:serviceaccount:$NS:traceguard-agent
+```

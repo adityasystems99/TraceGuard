@@ -13,11 +13,15 @@
   alerts, breaches and injected faults). Checked with `npm run build`, `npm run lint` and
   headless-browser renders (recorded, alert, live, disconnected, 390 px mobile). Build, lint,
   ruff and pytest (107 passed) re-run 2026-12-19.
+- **Local deployment (2026-12-21):** the chart is deployed and verified on `kind-traceguard`
+  (release `traceguard`, namespace `traceguard`; dev Kafka/PostgreSQL in `traceguard-deps`). Two chart
+  bugs found and fixed (float env value, web gateway config path). Production is BLOCKED on the inputs
+  below; `scripts/prod-readiness.sh` is the gate.
 - **Next:** complete phase 13 using the production inputs listed below.
 - **Blockers:** production cluster access/context, approved registry and (if private) credentials,
   Kafka bootstrap/SASL credentials and CA details, PostgreSQL TLS URL, OIDC issuer/audience,
-  production DNS/TLS or cert-manager details. Do not deploy to the local kind contexts or push
-  to an unapproved registry.
+  production DNS/TLS or cert-manager details. Do not push to an unapproved registry. The local
+  kind cluster is for local verification only (see docs/DEPLOYMENT.md), never a production substitute.
 - **Local environment:** Helm 3.16.4 exists at `C:\Users\KIIT\bin\helm.exe`; Docker Desktop is
   installed and was started without elevation; both configured loopback kind contexts are
   reachable but neither is verified as production. Helm lint/render, kubeconform, local image

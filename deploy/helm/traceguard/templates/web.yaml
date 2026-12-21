@@ -67,7 +67,10 @@ spec:
             {{- include "traceguard.containerSecurityContext" . | nindent 12 }}
           volumeMounts:
             - {name: tmp, mountPath: /tmp}
-            # Replaces the image's static-only server config with the gateway config.
+            # The image renders /etc/nginx/templates/default.conf.template into /tmp/nginx/conf.d
+            # at start (and nginx only includes that directory), so the gateway config replaces
+            # the template. The security-headers include stays under /etc/nginx/conf.d.
+            - {name: config, mountPath: /etc/nginx/templates/default.conf.template, subPath: default.conf, readOnly: true}
             - {name: config, mountPath: /etc/nginx/conf.d, readOnly: true}
             - {name: config, mountPath: /usr/share/nginx/html/config.json, subPath: config.json, readOnly: true}
       volumes:

@@ -1,0 +1,134 @@
+# DEVELOPMENT ONLY. Throwaway Kafka and PostgreSQL for the local kind cluster, in their own
+# namespace so the TraceGuard release stays clean. These stand in for the managed Kafka and
+# PostgreSQL that production uses; no production values ever point here. Plaintext, one node.
+# The PostgreSQL password comes from the Secret `postgres-auth`, created by
+# scripts/local-deploy.sh (never written to YAML).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: traceguard-deps
+  labels: {traceguard.io/purpose: local-dev-dependencies}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: kafka, namespace: traceguard-deps}
+spec:
+  serviceName: kafka
+  replicas: 1
+  selector: {matchLabels: {app: kafka}}
+  template:
+    metadata: {labels: {app: kafka}}
+    spec:
+      containers:
+        - name: kafka
+          image: apache/kafka:3.9.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: client, containerPort: 9092}
+          env:
+            - {name: KAFKA_NODE_ID, value: "1"}
+            - {name: KAFKA_PROCESS_ROLES, value: "broker,controller"}
+            - {name: KAFKA_LISTENERS, value: "PLAINTEXT://:9092,CONTROLLER://:9093"}
+            - {name: KAFKA_ADVERTISED_LISTENERS, value: "PLAINTEXT://kafka.traceguard-deps.svc.cluster.local:9092"}
+            - {name: KAFKA_CONTROLLER_LISTENER_NAMES, value: CONTROLLER}
+            - {name: KAFKA_LISTENER_SECURITY_PROTOCOL_MAP, value: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"}
+            - {name: KAFKA_CONTROLLER_QUORUM_VOTERS, value: "1@localhost:9093"}
+            - {name: KAFKA_INTER_BROKER_LISTENER_NAME, value: PLAINTEXT}
+            - {name: KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR, value: "1"}
+            - {name: KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR, value: "1"}
+            - {name: KAFKA_TRANSACTION_STATE_LOG_MIN_ISR, value: "1"}
+            - {name: KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS, value: "0"}
+            # The spans topic must have ONE partition (chart note); auto-created topics get 1.
+            - {name: KAFKA_NUM_PARTITIONS, value: "1"}
+            - {name: KAFKA_AUTO_CREATE_TOPICS_ENABLE, value: "true"}
+            # The collector sends batches up to 10 MB.
+            - {name: KAFKA_MESSAGE_MAX_BYTES, value: "10485760"}
+            - {name: KAFKA_REPLICA_FETCH_MAX_BYTES, value: "10485760"}
+            - {name: KAFKA_HEAP_OPTS, value: "-Xmx512m -Xms512m"}
+            # Without this the broker writes to /tmp/kafka-logs, not the volume below.
+            - {name: KAFKA_LOG_DIRS, value: /var/lib/kafka/data}
+          readinessProbe:
+            tcpSocket: {port: 9092}
+            periodSeconds: 5
+            failureThreshold: 30
+          resources:
+            requests: {cpu: 200m, memory: 768Mi}
+            limits: {memory: 1Gi}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/kafka/data}
+      volumes:
+        - {name: data, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: kafka, namespace: traceguard-deps}
+spec:
+  selector: {app: kafka}
+  ports:
+    - {name: client, port: 9092, targetPort: client}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: postgres, namespace: traceguard-deps}
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector: {matchLabels: {app: postgres}}
+  template:
+    metadata: {labels: {app: postgres}}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:15
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: pg, containerPort: 5432}
+          env:
+            - {name: POSTGRES_DB, value: traceguard}
+            - {name: POSTGRES_USER, value: traceguard}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: postgres-auth, key: password}}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+          readinessProbe:
+            exec: {command: ["pg_isready", "-U", "traceguard", "-d", "traceguard"]}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 512Mi}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+      volumes:
+        - {name: data, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: postgres, namespace: traceguard-deps}
+spec:
+  selector: {app: postgres}
+  ports:
+    - {name: pg, port: 5432, targetPort: pg}
+---
+# Pre-create the topics (production Kafka admins do this). The spans topic MUST have one
+# partition. Without this, consumers that start before the first producer subscribe to a missing
+# topic and, with auto.offset.reset=latest, can skip the first messages.
+apiVersion: batch/v1
+kind: Job
+metadata: {name: kafka-topics, namespace: traceguard-deps}
+spec:
+  backoffLimit: 6
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: create
+          image: apache/kafka:3.9.0
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              set -e
+              for t in otlp_spans traceguard.risk traceguard.alerts traceguard.dlq; do
+                /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists \
+                  --topic "$t" --partitions 1 --replication-factor 1 --config max.message.bytes=10485760
+              done
+              /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list

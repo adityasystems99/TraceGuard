@@ -1,0 +1,69 @@
+# LOCAL DEVELOPMENT ONLY (kind cluster `traceguard`). Contains no secrets and must never be used
+# for production: Kafka and PostgreSQL are throwaway plaintext pods (deploy/local/deps.yaml),
+# OIDC uses a locally generated static JWKS. Production uses values-prod.yaml (ignored by Git).
+# Deploy with scripts/local-deploy.sh.
+localDevelopment: true        # marker: the chart refuses these values when environment=prod
+environment: staging            # keep the strict checks: OIDC required, model required, Postgres required
+
+image:
+  repository: traceguard-api
+  tag: local
+  pullPolicy: Never             # the image is loaded into kind, never pulled
+web:
+  replicaCount: 1
+  image:
+    repository: traceguard-web
+    tag: local
+    pullPolicy: Never
+
+corsOrigins: http://localhost:18081
+
+auth:
+  mode: oidc
+  oidc:
+    issuer: https://oidc.local.invalid/traceguard   # no network call: keys come from the JWKS file
+    audience: traceguard-local
+    jwksFile:
+      existingSecret: traceguard-oidc-jwks
+      key: jwks.json
+    roleMap: {}
+
+kafka:
+  bootstrap: kafka.traceguard-deps.svc.cluster.local:9092
+  securityProtocol: PLAINTEXT
+  allowPlaintext: true          # explicit, local only
+
+predictor:
+  replicaCount: 1
+api:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+otelCollector:
+  replicaCount: 1
+
+agent:
+  replicaCount: 1
+  database:
+    existingSecret: traceguard-postgres
+  kube:
+    namespace: default          # the Online Boutique workload in this kind cluster
+    actionNamespaces: [default]
+  rbac:
+    allowActions: false         # security requirement: read-only agent
+  extraEnv:
+    # Local only: a brand-new consumer group replays the alert topic from the start so no alert is
+    # missed. Safe because the alert consumer is idempotent (incident id + event type).
+    - {name: TG_AGENT_OFFSET_RESET, value: earliest}
+
+migrate:
+  enabled: true
+
+ingress:
+  enabled: false                # kind has no ingress controller: use port-forward (see runbook)
+
+networkPolicy:
+  enabled: true
+
+monitoring:
+  prometheusOperator: false

@@ -38,7 +38,7 @@ spec:
             - name: TG_ROLE
               value: predictor
             - name: TG_PIPELINE_STALL_S
-              value: {{ .Values.predictor.pipelineStallSeconds | toString | quote }}
+              value: {{ include "traceguard.num" (list .Values.predictor.pipelineStallSeconds "predictor.pipelineStallSeconds") | quote }}
             {{- include "traceguard.backendEnv" . | nindent 12 }}
             {{- with .Values.predictor.extraEnv }}
             {{- toYaml . | nindent 12 }}

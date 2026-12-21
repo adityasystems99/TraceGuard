@@ -10,6 +10,8 @@
 # TG_ENV: dev | test | staging | prod. staging/prod switch on the strict checks (OIDC auth,
 # explicit CORS, encrypted Kafka unless explicitly allowed, Postgres, model required).
 environment: prod
+# true only in values-local.yaml (kind development). The chart refuses to render it for prod.
+localDevelopment: false
 
 nameOverride: ""
 fullnameOverride: ""

@@ -39,9 +39,9 @@ spec:
             - name: TG_ROLE
               value: api
             - name: TG_HISTORY_WINDOWS
-              value: {{ .Values.api.historyWindows | toString | quote }}
+              value: {{ include "traceguard.num" (list .Values.api.historyWindows "api.historyWindows") | quote }}
             - name: TG_MAX_BODY_BYTES
-              value: {{ .Values.api.maxBodyBytes | toString | quote }}
+              value: {{ include "traceguard.num" (list .Values.api.maxBodyBytes "api.maxBodyBytes") | quote }}
             {{- include "traceguard.backendEnv" . | nindent 12 }}
             {{- with .Values.api.extraEnv }}
             {{- toYaml . | nindent 12 }}

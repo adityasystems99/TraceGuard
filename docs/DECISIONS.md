@@ -384,3 +384,32 @@ one file, no extra container in Docker's 16 GB, and enough for one laptop.
 - **Tunnels still work.** A tunnel such as `cloudflared tunnel --url http://localhost:8000`
   runs on the host and connects over loopback. Only tunnel the read-only API, never the agent
   (8001), Kafka or Grafana.
+
+## 2026-12-21 — Local kind deployment of the production chart
+- **Target:** the project's own `kind-traceguard` cluster (loopback API server, node
+  `traceguard-control-plane`), release `traceguard` in namespace `traceguard`. The other kind
+  context (`private-relay`) belongs to a different project and was not touched.
+  `scripts/local-deploy.sh` refuses any other cluster.
+- **Dev dependencies instead of production ones:** plaintext single-node Kafka and PostgreSQL in
+  `traceguard-deps` (`deploy/local/deps.yaml`), Postgres password generated at deploy time. The chart
+  runs as `environment: staging`, so OIDC, the required model and PostgreSQL stay mandatory.
+- **OIDC without an identity provider:** a static JWKS Secret (the chart's own `auth.oidc.jwksFile`
+  option) with a locally generated RSA key in the Git-ignored `.local/`. Tokens are verified by the
+  production code path (signature, exp, issuer, audience, roles). Negative cases tested: wrong
+  audience, expired, garbage.
+- **No ingress/TLS locally:** kind has no ingress controller and its port mappings are fixed at
+  creation, so access is by port-forward. Ingress/TLS are covered only by render checks.
+- **Topics pre-created, local agent replays from `earliest`:** the first run lost the first alert
+  because the agent subscribed before the topic existed (`auto.offset.reset=latest`). Production
+  topics must exist beforehand; locally this is a Job plus `TG_AGENT_OFFSET_RESET=earliest`.
+  The chart default stays `latest`.
+- **Chart fixes:** numeric env values via `int64` (Helm rendered `1e+06`); web gateway config
+  mounted over the image's nginx template. Regression checks added to CI.
+- **Review fixes (independent adversarial review, 15 confirmed findings):** numeric env values go
+  through a `traceguard.num` helper (integral -> integer, fraction kept, non-number fails the
+  render; a bare `int64` silently turned "2.5" or "abc" into 0); prod refuses `localDevelopment: true`
+  and `pullPolicy: Never`; Kafka writes to its volume (`KAFKA_LOG_DIRS`); `local-deploy.sh` reads the
+  dev DB password back from its Secret and rolls pods when a `:local` image changes;
+  `prod-readiness.sh` checks the rendered RBAC and the Secret names from the values file.
+- **Production:** still BLOCKED (no cluster, registry, Kafka, PostgreSQL, OIDC, domain, TLS).
+  Nothing was pushed or deployed outside the local cluster.

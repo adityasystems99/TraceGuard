@@ -16,3 +16,6 @@ secrets/
 deploy/helm/traceguard/values-prod.yaml
 web/node_modules/
 web/dist/
+
+# local-dev generated keys and tokens
+/.local/

@@ -77,6 +77,45 @@ jobs:
             echo "Agent action RBAC must remain disabled" >&2
             exit 1
           fi
+          # Regression: Helm renders large YAML integers as floats ("1e+06"), which the services
+          # reject (TG_MAX_BODY_BYTES must be an integer).
+          if grep -E 'value: "[0-9.]+e[+-][0-9]+"' /tmp/traceguard-rendered.yaml; then
+            echo "A numeric value rendered in scientific notation" >&2
+            exit 1
+          fi
+          # Regression: the web gateway config must replace the image's nginx template, because
+          # the image only includes the config rendered from that template.
+          grep -q "mountPath: /etc/nginx/templates/default.conf.template" /tmp/traceguard-rendered.yaml
+          # The local-development values must render for staging and never for prod.
+          helm lint deploy/helm/traceguard --values deploy/helm/traceguard/values-local.yaml
+          # ...even with an ingress added: the localDevelopment marker is what must refuse it,
+          # and without the marker the locally loaded images (pullPolicy Never) still do.
+          local_prod=(--values deploy/helm/traceguard/values-local.yaml --set environment=prod
+                      --set ingress.enabled=true --set-string ingress.host=traceguard.invalid)
+          if helm template traceguard deploy/helm/traceguard "${local_prod[@]}" \
+            > /tmp/traceguard-local-prod.yaml 2>&1; then
+            echo "values-local.yaml unexpectedly rendered for prod" >&2
+            exit 1
+          fi
+          grep -q "localDevelopment values (values-local.yaml) must never be used in prod" \
+            /tmp/traceguard-local-prod.yaml
+          if helm template traceguard deploy/helm/traceguard "${local_prod[@]}" \
+            --set localDevelopment=false > /tmp/traceguard-local-prod.yaml 2>&1; then
+            echo "pullPolicy Never unexpectedly rendered for prod" >&2
+            exit 1
+          fi
+          grep -q "pullPolicy Never (locally loaded images) is not allowed in prod" \
+            /tmp/traceguard-local-prod.yaml
+          # Numbers: a fraction is kept, a non-number fails the render instead of becoming 0.
+          helm template traceguard deploy/helm/traceguard \
+            --values deploy/helm/traceguard/values-local.yaml \
+            --set predictor.pipelineStallSeconds=2.5 | grep -A1 TG_PIPELINE_STALL_S | grep -q '"2.5"'
+          if helm template traceguard deploy/helm/traceguard \
+            --values deploy/helm/traceguard/values-local.yaml \
+            --set-string agent.database.poolMax=abc >/dev/null 2>&1; then
+            echo "a non-numeric poolMax unexpectedly rendered" >&2
+            exit 1
+          fi
           kubeconform -strict -ignore-missing-schemas -kubernetes-version 1.30.0 \
             /tmp/traceguard-rendered.yaml
       - name: Validate Prometheus rules

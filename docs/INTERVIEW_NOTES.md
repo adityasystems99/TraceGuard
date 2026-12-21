@@ -350,3 +350,25 @@ results table describe different things.
 everything. Those parts of the report say "skipped" and name the command that rebuilds them.
 Root-cause numbers fall back to the committed result file, and the report says where each
 number came from.
+
+## Local Kubernetes deployment (2026-12-21)
+
+**Static JWKS as a stand-in identity provider.** OIDC means a token is a JWT signed by the
+identity provider, and a service checks the signature with the provider's public keys (its JWKS).
+Locally we generate our own key pair, hand the public half to the services as a JWKS file and sign
+test tokens with the private half. The checks (signature, expiry, issuer, audience, roles) are the
+production code; only the key source differs (a file instead of the provider's JWKS URL), so
+discovery and key fetching are not exercised locally.
+
+**Why a deployment finds bugs that `helm lint` cannot.** Lint and render checks only prove the
+YAML is well formed. Running it showed that Helm turns `1000000` into `1e+06` (YAML numbers are
+floats) and that the web image only reads its nginx config from a rendered template path, so the
+chart's proxy config was silently ignored. Both are now guarded by CI checks.
+
+**Ready is not the same as working.** `/readyz` can be green while no data flows. We also sent
+synthetic spans through collector, Kafka, predictor, risk topic, API, alert topic, agent and
+PostgreSQL, and checked each hop. Synthetic traffic proves the plumbing, never model quality.
+
+**Topics before consumers.** A Kafka consumer with `auto.offset.reset=latest` that subscribes to a
+topic before it exists starts at the end of the log once the topic appears, so the first message
+is skipped. Production topics are created in advance (the spans topic with one partition).

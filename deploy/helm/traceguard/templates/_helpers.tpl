@@ -104,6 +104,21 @@ itself carries a tag. Call with (dict "image" .Values.image "what" "image").
 {{- if has .Values.kafka.securityProtocol (list "SSL" "SASL_SSL") -}}true{{- end -}}
 {{- end -}}
 
+{{/* A numeric setting as an env value. Helm reads YAML numbers as floats, so an integral value
+     is printed as an integer (1000000, not 1e+06); a fractional one keeps its fraction. Anything
+     that is not a number fails the render instead of becoming 0. Call with (list value "name"). */}}
+{{- define "traceguard.num" -}}
+{{- $v := index . 0 -}}
+{{- $name := index . 1 -}}
+{{- if kindIs "string" $v -}}
+{{- if regexMatch "^[0-9]+(\\.[0-9]+)?$" $v -}}{{ $v }}{{- else -}}{{ fail (printf "%s must be a number (got %q)" $name $v) }}{{- end -}}
+{{- else if or (kindIs "float64" $v) (kindIs "int64" $v) (kindIs "int" $v) -}}
+{{- if eq (float64 $v) (float64 (int64 $v)) -}}{{ int64 $v }}{{- else -}}{{ $v }}{{- end -}}
+{{- else -}}
+{{- fail (printf "%s must be a number" $name) -}}
+{{- end -}}
+{{- end -}}
+
 {{/* ---------- validation (rendered once from templates/validate.yaml) ---------- */}}
 
 {{- define "traceguard.validate" -}}
@@ -146,6 +161,12 @@ itself carries a tag. Call with (dict "image" .Values.image "what" "image").
 {{- end -}}
 {{- end -}}
 {{- if eq $v.environment "prod" -}}
+{{- if $v.localDevelopment -}}
+{{- fail "localDevelopment values (values-local.yaml) must never be used in prod" -}}
+{{- end -}}
+{{- if or (eq (toString $v.image.pullPolicy) "Never") (eq (toString $v.web.image.pullPolicy) "Never") -}}
+{{- fail "image pullPolicy Never (locally loaded images) is not allowed in prod" -}}
+{{- end -}}
 {{- if $v.agent.rbac.allowActions -}}
 {{- fail "agent.rbac.allowActions must be false in prod" -}}
 {{- end -}}
@@ -314,7 +335,7 @@ strategy:
   value: {{ toJson . | quote }}
 {{- end }}
 - name: TG_OIDC_LEEWAY_S
-  value: {{ $v.auth.oidc.leewaySeconds | toString | quote }}
+  value: {{ include "traceguard.num" (list $v.auth.oidc.leewaySeconds "auth.oidc.leewaySeconds") | quote }}
 - name: TG_OIDC_SUBJECT_CLAIM
   value: {{ $v.auth.oidc.subjectClaim | quote }}
 - name: TG_OIDC_NAME_CLAIM
@@ -437,9 +458,9 @@ strategy:
   value: sqlite:////tmp/traceguard.db
 {{- end }}
 - name: TG_DB_POOL_MIN
-  value: {{ .Values.agent.database.poolMin | toString | quote }}
+  value: {{ include "traceguard.num" (list .Values.agent.database.poolMin "agent.database.poolMin") | quote }}
 - name: TG_DB_POOL_MAX
-  value: {{ .Values.agent.database.poolMax | toString | quote }}
+  value: {{ include "traceguard.num" (list .Values.agent.database.poolMax "agent.database.poolMax") | quote }}
 {{- end -}}
 
 {{- define "traceguard.dbVolumeMount" -}}
