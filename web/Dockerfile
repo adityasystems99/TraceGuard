@@ -36,6 +36,20 @@ LABEL org.opencontainers.image.title="traceguard-web" \
       org.opencontainers.image.licenses="${LICENSES}"
 
 USER root
+# nginx security fix. The pinned base ships nginx.org's nginx 1.30.6-r1, vulnerable to
+# CVE-2026-113425, -118899, -121810, -123007, -123633 and -123634 (nginx.org advisories:
+# "Not vulnerable: 1.30.7+"). No official nginx-unprivileged image with 1.30.7+ exists yet, so the
+# official Alpine 3.24 main package is installed instead: nginx 1.30.9-r0, built from the
+# unmodified, signed nginx.org 1.30.9 tarball; Alpine's security tracker lists all six as fixed
+# in 1.30.7-r0. Its four dynamic modules are 1.30.6 builds pinned in /etc/apk/world and would
+# block the upgrade; neither the base config nor TraceGuard's config loads them, so they are
+# removed. apk keeps the image's unprivileged nginx.conf (pid and temp paths in /tmp); the
+# package's own default is dropped. Check with scripts/ci/check_nginx_patch.py and return to an
+# official image once one passes. The version check makes the build fail if the pin changes.
+RUN apk del --no-cache nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-xslt \
+ && apk add --no-cache "nginx=1.30.9-r0" \
+ && rm -f /etc/nginx/nginx.conf.apk-new \
+ && nginx -v 2>&1 | grep -qx "nginx version: nginx/1.30.9"
 # Pick up fixed Alpine packages (busybox, openssl, zlib, ...) published after the pinned base image.
 RUN apk upgrade --no-cache
 # Render the server config into /tmp (writable emptyDir) instead of /etc/nginx/conf.d, so the
@@ -55,3 +69,8 @@ ENV NGINX_ENVSUBST_OUTPUT_DIR=/tmp/nginx/conf.d \
     TG_WEB_CONNECT_SRC=""
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s CMD wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1
+# Alpine's nginx build compiles in a startup error log under /var/lib/nginx (mode 0750, owned by
+# nginx), which the non-root user cannot open, so every start logged an [alert]. -e uses the path
+# the previous nginx.org build used (a symlink to stderr); the base entrypoint still runs because
+# the command starts with "nginx".
+CMD ["nginx", "-e", "/var/log/nginx/error.log", "-g", "daemon off;"]
