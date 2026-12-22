@@ -26,9 +26,10 @@
   44 skipped, helm-checks.sh 0 failures (kubeconform strict 0 invalid, 0 skipped), PowerShell
   helper tests pass on 5.1, ShellCheck clean, both images build. Not run: the CI workflow on
   GitHub, pwsh 7, the Secret helper's real apply path, anything against a production cluster.
-  Image scans FAIL the HIGH/CRITICAL gate: nginx 1.30.6 in the web image (fix 1.30.7 not yet in the
-  pinned base) and kubectl 1.33-1.35 in the API image (no patched release); details in
-  docs/DEPLOYMENT.md. gitleaks (full history) clean.
+  Image scans (update 2026-12-22): both images now pass the HIGH/CRITICAL gate. kubectl was removed
+  from the API image (main), and the web image installs Alpine's nginx 1.30.9-r0 (branch
+  fix/dashboard-nginx-alpine-security, merged into feat/vercel-production-ready); local Trivy 0.77.0
+  with the CI flags: 0 findings in both. Details in docs/DEPLOYMENT.md. gitleaks (full history) clean.
 - **Vercel front end (2026-12-22, phase 14):** the dashboard and the opening reel deploy to Vercel
   with no manual settings (Root Directory = `web`, or the repo root via `/vercel.json`). The Vercel
   build writes `dist/config.json`, builds the opening page without CDNs or inline scripts (strict
