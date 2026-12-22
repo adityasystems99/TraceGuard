@@ -1,7 +1,7 @@
 # TraceGuard operational alerts. Plain Prometheus rules file: loaded by the local Compose
 # Prometheus (deploy/prometheus/prometheus.yml) and shipped unchanged by the Helm chart as a
 # PrometheusRule (deploy/helm/traceguard/files/traceguard-alerts.yml must stay identical;
-# tests/test_helm_render.py checks it).
+# tests/test_alert_rules_sync.py and the CI rules job check it).
 #
 # Scrape jobs: traceguard-api (Compose: the single all-in-one API), traceguard-predictor and
 # traceguard-agent (Helm: the ServiceMonitor sets the job label to these names).

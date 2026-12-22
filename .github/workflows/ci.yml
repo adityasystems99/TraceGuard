@@ -109,6 +109,12 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/work" --entrypoint /bin/promtool \
             prom/prometheus:v2.53.0 check rules /work/deploy/prometheus/rules/traceguard-alerts.yml
+      - name: Unit-test Prometheus rules
+        run: |
+          docker run --rm -v "$PWD/deploy/prometheus/rules:/r" --entrypoint /bin/promtool \
+            prom/prometheus:v2.53.0 test rules /r/tests/traceguard-alerts.test.yml
+      - name: Compose and Helm copies of the alert rules are identical
+        run: cmp deploy/prometheus/rules/traceguard-alerts.yml deploy/helm/traceguard/files/traceguard-alerts.yml
 
   images:
     runs-on: ubuntu-latest
@@ -140,6 +146,7 @@ jobs:
 
   web:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: web
@@ -152,7 +159,15 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run lint --if-present
-      - run: npm run build
+      - run: npm test
+      - run: npm run check:vercel
+      # The exact Vercel build: opening page, type check, Vite build, dist/config.json.
+      - run: npm run build:vercel
+      - name: Build output is complete and has no inline scripts or third-party origins
+        run: |
+          test -s dist/index.html && test -s dist/config.json && test -s dist/404.html
+          test -s dist/opening/index.html
+          ! grep -E '<script>|cdn\.tailwindcss|cdnjs|fonts\.googleapis' dist/opening/index.html
 
   secrets:
     runs-on: ubuntu-latest

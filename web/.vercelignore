@@ -1,0 +1,7 @@
+# Used when Vercel's Root Directory is web/ (or `vercel` runs here): upload sources only.
+node_modules
+dist
+.env*
+public/config.json
+public/opening
+opening/e2e

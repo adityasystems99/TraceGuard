@@ -9,6 +9,20 @@ const strip = (prefix: string) => (path: string) => path.slice(prefix.length) ||
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  build: {
+    // Split the big, rarely-changing libraries out of the app chunk: each chunk stays under
+    // Vite's 500 kB warning and a redeploy of app code does not invalidate the cached charts.
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined
+          if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return 'react'
+          if (/[\\/]node_modules[\\/](recharts|d3-[^\\/]+|victory-vendor|decimal\.js-light|@reduxjs|redux|immer|reselect|es-toolkit|eventemitter3|use-sync-external-store|react-redux|tiny-invariant|clsx)[\\/]/.test(id)) return 'charts'
+          return 'vendor'
+        },
+      },
+    },
+  },
   server: {
     proxy: {
       '^/api/': { target: 'http://localhost:8000', changeOrigin: true, rewrite: strip('/api') },

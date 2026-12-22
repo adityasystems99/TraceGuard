@@ -103,11 +103,17 @@ cd web && npm ci && npm run dev                                       # http://l
 npm run build                                                         # static site in web/dist
 ```
 
-Deploy on Vercel: import the repo, set **Root Directory = `web`** (`web/vercel.json` sets the
-Vite build, `npm ci`, output `dist`). Optional env var **`VITE_API_URL`** = the public URL of
-your API for live mode (e.g. a `cloudflared tunnel --url http://localhost:8000` URL; the API
-sends CORS headers, and `TG_CORS_ORIGINS` can restrict them to your Vercel domain). Without it, the
-Live tab has a box to paste an API URL; the recorded tabs need no backend.
+Deploy on Vercel: import the repo. Either set **Root Directory = `web`** (recommended) or leave
+the repository root: `/vercel.json` then builds the same site with `--prefix web`. Details,
+headers and the build output are in [web/README.md](web/README.md).
+
+Optional **build-time** variables (redeploy after changing them; both must be `https://` URLs, the
+build fails otherwise): **`VITE_API_URL`** = public URL of your API for live mode (for example a
+`cloudflared tunnel --url http://localhost:8000` URL; the API sends CORS headers and
+`TG_CORS_ORIGINS` can restrict them to your Vercel domain) and **`VITE_AGENT_URL`** = public URL of
+the incident agent (Incidents tab). Without them the site opens in Recorded mode; the Live tab has
+a box to paste an API URL, and the recorded tabs need no backend. The animated intro is served at
+`/opening/` (its console is simulated and labelled so).
 
 ## Results
 8.0 h of traces, 51 injected fault episodes, 40 SLO incidents. Test = the last, held-out part of

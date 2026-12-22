@@ -9,25 +9,1488 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        colors: {
-          ivory: '#F6F4EE', sand: '#DDD5C7', stone2: '#ECE8DF', ink: '#141413', char: '#262723',
-          cobalt: '#2563EB', amber2: '#D97706', teal2: '#0D9488', verm: '#C43D2B'
-        },
-        fontFamily: {
-          sans: ['Inter', 'system-ui', 'sans-serif'],
-          display: ['"Space Grotesk"', 'Inter', 'sans-serif'],
-          mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
-        }
-      }
-    }
-  };
-</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*, ::before, ::after {
+--tw-border-spacing-x: 0;
+--tw-border-spacing-y: 0;
+--tw-translate-x: 0;
+--tw-translate-y: 0;
+--tw-rotate: 0;
+--tw-skew-x: 0;
+--tw-skew-y: 0;
+--tw-scale-x: 1;
+--tw-scale-y: 1;
+--tw-pan-x:  ;
+--tw-pan-y:  ;
+--tw-pinch-zoom:  ;
+--tw-scroll-snap-strictness: proximity;
+--tw-gradient-from-position:  ;
+--tw-gradient-via-position:  ;
+--tw-gradient-to-position:  ;
+--tw-ordinal:  ;
+--tw-slashed-zero:  ;
+--tw-numeric-figure:  ;
+--tw-numeric-spacing:  ;
+--tw-numeric-fraction:  ;
+--tw-ring-inset:  ;
+--tw-ring-offset-width: 0px;
+--tw-ring-offset-color: #fff;
+--tw-ring-color: rgb(59 130 246 / 0.5);
+--tw-ring-offset-shadow: 0 0 #0000;
+--tw-ring-shadow: 0 0 #0000;
+--tw-shadow: 0 0 #0000;
+--tw-shadow-colored: 0 0 #0000;
+--tw-blur:  ;
+--tw-brightness:  ;
+--tw-contrast:  ;
+--tw-grayscale:  ;
+--tw-hue-rotate:  ;
+--tw-invert:  ;
+--tw-saturate:  ;
+--tw-sepia:  ;
+--tw-drop-shadow:  ;
+--tw-backdrop-blur:  ;
+--tw-backdrop-brightness:  ;
+--tw-backdrop-contrast:  ;
+--tw-backdrop-grayscale:  ;
+--tw-backdrop-hue-rotate:  ;
+--tw-backdrop-invert:  ;
+--tw-backdrop-opacity:  ;
+--tw-backdrop-saturate:  ;
+--tw-backdrop-sepia:  ;
+--tw-contain-size:  ;
+--tw-contain-layout:  ;
+--tw-contain-paint:  ;
+--tw-contain-style:  ;
+}
+::backdrop {
+--tw-border-spacing-x: 0;
+--tw-border-spacing-y: 0;
+--tw-translate-x: 0;
+--tw-translate-y: 0;
+--tw-rotate: 0;
+--tw-skew-x: 0;
+--tw-skew-y: 0;
+--tw-scale-x: 1;
+--tw-scale-y: 1;
+--tw-pan-x:  ;
+--tw-pan-y:  ;
+--tw-pinch-zoom:  ;
+--tw-scroll-snap-strictness: proximity;
+--tw-gradient-from-position:  ;
+--tw-gradient-via-position:  ;
+--tw-gradient-to-position:  ;
+--tw-ordinal:  ;
+--tw-slashed-zero:  ;
+--tw-numeric-figure:  ;
+--tw-numeric-spacing:  ;
+--tw-numeric-fraction:  ;
+--tw-ring-inset:  ;
+--tw-ring-offset-width: 0px;
+--tw-ring-offset-color: #fff;
+--tw-ring-color: rgb(59 130 246 / 0.5);
+--tw-ring-offset-shadow: 0 0 #0000;
+--tw-ring-shadow: 0 0 #0000;
+--tw-shadow: 0 0 #0000;
+--tw-shadow-colored: 0 0 #0000;
+--tw-blur:  ;
+--tw-brightness:  ;
+--tw-contrast:  ;
+--tw-grayscale:  ;
+--tw-hue-rotate:  ;
+--tw-invert:  ;
+--tw-saturate:  ;
+--tw-sepia:  ;
+--tw-drop-shadow:  ;
+--tw-backdrop-blur:  ;
+--tw-backdrop-brightness:  ;
+--tw-backdrop-contrast:  ;
+--tw-backdrop-grayscale:  ;
+--tw-backdrop-hue-rotate:  ;
+--tw-backdrop-invert:  ;
+--tw-backdrop-opacity:  ;
+--tw-backdrop-saturate:  ;
+--tw-backdrop-sepia:  ;
+--tw-contain-size:  ;
+--tw-contain-layout:  ;
+--tw-contain-paint:  ;
+--tw-contain-style:  ;
+}
+*,
+::before,
+::after {
+box-sizing: border-box;
+border-width: 0;
+border-style: solid;
+border-color: #e5e7eb;
+}
+::before,
+::after {
+--tw-content: '';
+}
+html,
+:host {
+line-height: 1.5;
+-webkit-text-size-adjust: 100%;
+-moz-tab-size: 4;
+tab-size: 4;
+font-family: Inter, system-ui, sans-serif;
+font-feature-settings: normal;
+font-variation-settings: normal;
+-webkit-tap-highlight-color: transparent;
+}
+body {
+margin: 0;
+line-height: inherit;
+}
+hr {
+height: 0;
+color: inherit;
+border-top-width: 1px;
+}
+abbr:where([title]) {
+text-decoration: underline dotted;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+font-size: inherit;
+font-weight: inherit;
+}
+a {
+color: inherit;
+text-decoration: inherit;
+}
+b,
+strong {
+font-weight: bolder;
+}
+code,
+kbd,
+samp,
+pre {
+font-family: "JetBrains Mono", ui-monospace, monospace;
+font-feature-settings: normal;
+font-variation-settings: normal;
+font-size: 1em;
+}
+small {
+font-size: 80%;
+}
+sub,
+sup {
+font-size: 75%;
+line-height: 0;
+position: relative;
+vertical-align: baseline;
+}
+sub {
+bottom: -0.25em;
+}
+sup {
+top: -0.5em;
+}
+table {
+text-indent: 0;
+border-color: inherit;
+border-collapse: collapse;
+}
+button,
+input,
+optgroup,
+select,
+textarea {
+font-family: inherit;
+font-feature-settings: inherit;
+font-variation-settings: inherit;
+font-size: 100%;
+font-weight: inherit;
+line-height: inherit;
+letter-spacing: inherit;
+color: inherit;
+margin: 0;
+padding: 0;
+}
+button,
+select {
+text-transform: none;
+}
+button,
+input:where([type='button']),
+input:where([type='reset']),
+input:where([type='submit']) {
+-webkit-appearance: button;
+background-color: transparent;
+background-image: none;
+}
+:-moz-focusring {
+outline: auto;
+}
+:-moz-ui-invalid {
+box-shadow: none;
+}
+progress {
+vertical-align: baseline;
+}
+::-webkit-inner-spin-button,
+::-webkit-outer-spin-button {
+height: auto;
+}
+[type='search'] {
+-webkit-appearance: textfield;
+outline-offset: -2px;
+}
+::-webkit-search-decoration {
+-webkit-appearance: none;
+}
+::-webkit-file-upload-button {
+-webkit-appearance: button;
+font: inherit;
+}
+summary {
+display: list-item;
+}
+blockquote,
+dl,
+dd,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+hr,
+figure,
+p,
+pre {
+margin: 0;
+}
+fieldset {
+margin: 0;
+padding: 0;
+}
+legend {
+padding: 0;
+}
+ol,
+ul,
+menu {
+list-style: none;
+margin: 0;
+padding: 0;
+}
+dialog {
+padding: 0;
+}
+textarea {
+resize: vertical;
+}
+input::placeholder,
+textarea::placeholder {
+opacity: 1;
+color: #9ca3af;
+}
+button,
+[role="button"] {
+cursor: pointer;
+}
+:disabled {
+cursor: default;
+}
+img,
+svg,
+video,
+canvas,
+audio,
+iframe,
+embed,
+object {
+display: block;
+vertical-align: middle;
+}
+img,
+video {
+max-width: 100%;
+height: auto;
+}
+[hidden]:where(:not([hidden="until-found"])) {
+display: none;
+}
+.\!visible {
+visibility: visible !important;
+}
+.visible {
+visibility: visible;
+}
+.collapse {
+visibility: collapse;
+}
+.static {
+position: static;
+}
+.fixed {
+position: fixed;
+}
+.absolute {
+position: absolute;
+}
+.relative {
+position: relative;
+}
+.inset-0 {
+inset: 0px;
+}
+.inset-x-0 {
+left: 0px;
+right: 0px;
+}
+.bottom-0 {
+bottom: 0px;
+}
+.left-5 {
+left: 1.25rem;
+}
+.right-2 {
+right: 0.5rem;
+}
+.top-0 {
+top: 0px;
+}
+.top-2 {
+top: 0.5rem;
+}
+.top-\[92px\] {
+top: 92px;
+}
+.isolate {
+isolation: isolate;
+}
+.z-\[48\] {
+z-index: 48;
+}
+.mx-2 {
+margin-left: 0.5rem;
+margin-right: 0.5rem;
+}
+.mx-5 {
+margin-left: 1.25rem;
+margin-right: 1.25rem;
+}
+.mx-auto {
+margin-left: auto;
+margin-right: auto;
+}
+.mb-1 {
+margin-bottom: 0.25rem;
+}
+.mb-1\.5 {
+margin-bottom: 0.375rem;
+}
+.mb-2 {
+margin-bottom: 0.5rem;
+}
+.mb-3 {
+margin-bottom: 0.75rem;
+}
+.mb-8 {
+margin-bottom: 2rem;
+}
+.ml-auto {
+margin-left: auto;
+}
+.mr-1\.5 {
+margin-right: 0.375rem;
+}
+.mr-2 {
+margin-right: 0.5rem;
+}
+.mt-0\.5 {
+margin-top: 0.125rem;
+}
+.mt-1 {
+margin-top: 0.25rem;
+}
+.mt-10 {
+margin-top: 2.5rem;
+}
+.mt-14 {
+margin-top: 3.5rem;
+}
+.mt-2 {
+margin-top: 0.5rem;
+}
+.mt-2\.5 {
+margin-top: 0.625rem;
+}
+.mt-3 {
+margin-top: 0.75rem;
+}
+.mt-4 {
+margin-top: 1rem;
+}
+.mt-5 {
+margin-top: 1.25rem;
+}
+.mt-6 {
+margin-top: 1.5rem;
+}
+.mt-\[7px\] {
+margin-top: 7px;
+}
+.mt-auto {
+margin-top: auto;
+}
+.block {
+display: block;
+}
+.inline-block {
+display: inline-block;
+}
+.flex {
+display: flex;
+}
+.inline-flex {
+display: inline-flex;
+}
+.table {
+display: table;
+}
+.grid {
+display: grid;
+}
+.hidden {
+display: none;
+}
+.\!h-1\.5 {
+height: 0.375rem !important;
+}
+.\!h-12 {
+height: 3rem !important;
+}
+.\!h-8 {
+height: 2rem !important;
+}
+.\!h-9 {
+height: 2.25rem !important;
+}
+.h-5 {
+height: 1.25rem;
+}
+.h-8 {
+height: 2rem;
+}
+.h-\[230px\] {
+height: 230px;
+}
+.h-\[240px\] {
+height: 240px;
+}
+.h-\[2px\] {
+height: 2px;
+}
+.h-\[3px\] {
+height: 3px;
+}
+.h-\[45\%\] {
+height: 45%;
+}
+.h-\[55\%\] {
+height: 55%;
+}
+.h-full {
+height: 100%;
+}
+.h-px {
+height: 1px;
+}
+.max-h-\[190px\] {
+max-height: 190px;
+}
+.max-h-\[300px\] {
+max-height: 300px;
+}
+.max-h-\[380px\] {
+max-height: 380px;
+}
+.max-h-\[420px\] {
+max-height: 420px;
+}
+.\!w-1\.5 {
+width: 0.375rem !important;
+}
+.w-10 {
+width: 2.5rem;
+}
+.w-16 {
+width: 4rem;
+}
+.w-8 {
+width: 2rem;
+}
+.w-full {
+width: 100%;
+}
+.w-px {
+width: 1px;
+}
+.min-w-0 {
+min-width: 0px;
+}
+.min-w-\[760px\] {
+min-width: 760px;
+}
+.min-w-\[780px\] {
+min-width: 780px;
+}
+.min-w-\[860px\] {
+min-width: 860px;
+}
+.max-w-\[1320px\] {
+max-width: 1320px;
+}
+.max-w-\[1440px\] {
+max-width: 1440px;
+}
+.max-w-\[260px\] {
+max-width: 260px;
+}
+.max-w-\[300px\] {
+max-width: 300px;
+}
+.max-w-\[340px\] {
+max-width: 340px;
+}
+.max-w-\[460px\] {
+max-width: 460px;
+}
+.max-w-\[520px\] {
+max-width: 520px;
+}
+.max-w-lg {
+max-width: 32rem;
+}
+.max-w-md {
+max-width: 28rem;
+}
+.flex-1 {
+flex: 1 1 0%;
+}
+.flex-none {
+flex: none;
+}
+.shrink-0 {
+flex-shrink: 0;
+}
+.border-collapse {
+border-collapse: collapse;
+}
+.origin-left {
+transform-origin: left;
+}
+.transform {
+transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}
+.resize {
+resize: both;
+}
+.grid-cols-1 {
+grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+.grid-cols-2 {
+grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.grid-cols-3 {
+grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.flex-col {
+flex-direction: column;
+}
+.flex-wrap {
+flex-wrap: wrap;
+}
+.content-start {
+align-content: flex-start;
+}
+.items-start {
+align-items: flex-start;
+}
+.items-end {
+align-items: flex-end;
+}
+.items-center {
+align-items: center;
+}
+.items-baseline {
+align-items: baseline;
+}
+.justify-end {
+justify-content: flex-end;
+}
+.justify-center {
+justify-content: center;
+}
+.justify-between {
+justify-content: space-between;
+}
+.gap-1 {
+gap: 0.25rem;
+}
+.gap-1\.5 {
+gap: 0.375rem;
+}
+.gap-10 {
+gap: 2.5rem;
+}
+.gap-2 {
+gap: 0.5rem;
+}
+.gap-2\.5 {
+gap: 0.625rem;
+}
+.gap-3 {
+gap: 0.75rem;
+}
+.gap-4 {
+gap: 1rem;
+}
+.gap-5 {
+gap: 1.25rem;
+}
+.gap-6 {
+gap: 1.5rem;
+}
+.gap-8 {
+gap: 2rem;
+}
+.gap-px {
+gap: 1px;
+}
+.gap-x-4 {
+column-gap: 1rem;
+}
+.gap-x-6 {
+column-gap: 1.5rem;
+}
+.gap-x-8 {
+column-gap: 2rem;
+}
+.gap-y-1 {
+row-gap: 0.25rem;
+}
+.gap-y-3 {
+row-gap: 0.75rem;
+}
+.gap-y-6 {
+row-gap: 1.5rem;
+}
+.gap-y-8 {
+row-gap: 2rem;
+}
+.space-y-0\.5 > :not([hidden]) ~ :not([hidden]) {
+--tw-space-y-reverse: 0;
+margin-top: calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));
+margin-bottom: calc(0.125rem * var(--tw-space-y-reverse));
+}
+.space-y-1\.5 > :not([hidden]) ~ :not([hidden]) {
+--tw-space-y-reverse: 0;
+margin-top: calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));
+margin-bottom: calc(0.375rem * var(--tw-space-y-reverse));
+}
+.space-y-2\.5 > :not([hidden]) ~ :not([hidden]) {
+--tw-space-y-reverse: 0;
+margin-top: calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));
+margin-bottom: calc(0.625rem * var(--tw-space-y-reverse));
+}
+.space-y-4 > :not([hidden]) ~ :not([hidden]) {
+--tw-space-y-reverse: 0;
+margin-top: calc(1rem * calc(1 - var(--tw-space-y-reverse)));
+margin-bottom: calc(1rem * var(--tw-space-y-reverse));
+}
+.self-start {
+align-self: flex-start;
+}
+.overflow-hidden {
+overflow: hidden;
+}
+.overflow-x-auto {
+overflow-x: auto;
+}
+.overflow-y-auto {
+overflow-y: auto;
+}
+.truncate {
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+.whitespace-nowrap {
+white-space: nowrap;
+}
+.break-all {
+word-break: break-all;
+}
+.rounded-\[20px\] {
+border-radius: 20px;
+}
+.rounded-full {
+border-radius: 9999px;
+}
+.rounded-lg {
+border-radius: 0.5rem;
+}
+.border {
+border-width: 1px;
+}
+.border-b {
+border-bottom-width: 1px;
+}
+.border-t {
+border-top-width: 1px;
+}
+.border-ink\/10 {
+border-color: rgb(20 20 19 / 0.1);
+}
+.border-ink\/15 {
+border-color: rgb(20 20 19 / 0.15);
+}
+.border-ivory\/10 {
+border-color: rgb(246 244 238 / 0.1);
+}
+.border-ivory\/15 {
+border-color: rgb(246 244 238 / 0.15);
+}
+.bg-amber2 {
+--tw-bg-opacity: 1;
+background-color: rgb(217 119 6 / var(--tw-bg-opacity, 1));
+}
+.bg-char {
+--tw-bg-opacity: 1;
+background-color: rgb(38 39 35 / var(--tw-bg-opacity, 1));
+}
+.bg-cobalt {
+--tw-bg-opacity: 1;
+background-color: rgb(37 99 235 / var(--tw-bg-opacity, 1));
+}
+.bg-current {
+background-color: currentColor;
+}
+.bg-ink\/10 {
+background-color: rgb(20 20 19 / 0.1);
+}
+.bg-ink\/25 {
+background-color: rgb(20 20 19 / 0.25);
+}
+.bg-ivory {
+--tw-bg-opacity: 1;
+background-color: rgb(246 244 238 / var(--tw-bg-opacity, 1));
+}
+.bg-ivory\/10 {
+background-color: rgb(246 244 238 / 0.1);
+}
+.bg-ivory\/70 {
+background-color: rgb(246 244 238 / 0.7);
+}
+.bg-sand {
+--tw-bg-opacity: 1;
+background-color: rgb(221 213 199 / var(--tw-bg-opacity, 1));
+}
+.bg-stone2 {
+--tw-bg-opacity: 1;
+background-color: rgb(236 232 223 / var(--tw-bg-opacity, 1));
+}
+.bg-teal2 {
+--tw-bg-opacity: 1;
+background-color: rgb(13 148 136 / var(--tw-bg-opacity, 1));
+}
+.bg-verm {
+--tw-bg-opacity: 1;
+background-color: rgb(196 61 43 / var(--tw-bg-opacity, 1));
+}
+.bg-white\/60 {
+background-color: rgb(255 255 255 / 0.6);
+}
+.p-3 {
+padding: 0.75rem;
+}
+.p-4 {
+padding: 1rem;
+}
+.p-5 {
+padding: 1.25rem;
+}
+.p-6 {
+padding: 1.5rem;
+}
+.\!px-3 {
+padding-left: 0.75rem !important;
+padding-right: 0.75rem !important;
+}
+.\!px-3\.5 {
+padding-left: 0.875rem !important;
+padding-right: 0.875rem !important;
+}
+.\!px-5 {
+padding-left: 1.25rem !important;
+padding-right: 1.25rem !important;
+}
+.\!px-6 {
+padding-left: 1.5rem !important;
+padding-right: 1.5rem !important;
+}
+.px-2 {
+padding-left: 0.5rem;
+padding-right: 0.5rem;
+}
+.px-3 {
+padding-left: 0.75rem;
+padding-right: 0.75rem;
+}
+.px-4 {
+padding-left: 1rem;
+padding-right: 1rem;
+}
+.px-5 {
+padding-left: 1.25rem;
+padding-right: 1.25rem;
+}
+.py-2 {
+padding-top: 0.5rem;
+padding-bottom: 0.5rem;
+}
+.py-3 {
+padding-top: 0.75rem;
+padding-bottom: 0.75rem;
+}
+.py-4 {
+padding-top: 1rem;
+padding-bottom: 1rem;
+}
+.py-5 {
+padding-top: 1.25rem;
+padding-bottom: 1.25rem;
+}
+.py-8 {
+padding-top: 2rem;
+padding-bottom: 2rem;
+}
+.pb-2 {
+padding-bottom: 0.5rem;
+}
+.pb-24 {
+padding-bottom: 6rem;
+}
+.pb-32 {
+padding-bottom: 8rem;
+}
+.pb-4 {
+padding-bottom: 1rem;
+}
+.pb-5 {
+padding-bottom: 1.25rem;
+}
+.pb-\[104px\] {
+padding-bottom: 104px;
+}
+.pb-\[112px\] {
+padding-bottom: 112px;
+}
+.pt-10 {
+padding-top: 2.5rem;
+}
+.pt-16 {
+padding-top: 4rem;
+}
+.pt-3 {
+padding-top: 0.75rem;
+}
+.pt-4 {
+padding-top: 1rem;
+}
+.pt-5 {
+padding-top: 1.25rem;
+}
+.pt-6 {
+padding-top: 1.5rem;
+}
+.pt-\[84px\] {
+padding-top: 84px;
+}
+.text-center {
+text-align: center;
+}
+.text-right {
+text-align: right;
+}
+.font-display {
+font-family: "Space Grotesk", Inter, sans-serif;
+}
+.font-sans {
+font-family: Inter, system-ui, sans-serif;
+}
+.\!text-\[12px\] {
+font-size: 12px !important;
+}
+.\!text-\[14px\] {
+font-size: 14px !important;
+}
+.text-\[10\.5px\] {
+font-size: 10.5px;
+}
+.text-\[10px\] {
+font-size: 10px;
+}
+.text-\[11\.5px\] {
+font-size: 11.5px;
+}
+.text-\[11px\] {
+font-size: 11px;
+}
+.text-\[12\.5px\] {
+font-size: 12.5px;
+}
+.text-\[12px\] {
+font-size: 12px;
+}
+.text-\[13\.5px\] {
+font-size: 13.5px;
+}
+.text-\[13px\] {
+font-size: 13px;
+}
+.text-\[14px\] {
+font-size: 14px;
+}
+.text-\[15px\] {
+font-size: 15px;
+}
+.text-\[16px\] {
+font-size: 16px;
+}
+.text-\[17px\] {
+font-size: 17px;
+}
+.text-\[18px\] {
+font-size: 18px;
+}
+.text-\[20px\] {
+font-size: 20px;
+}
+.text-\[22px\] {
+font-size: 22px;
+}
+.text-\[24px\] {
+font-size: 24px;
+}
+.text-\[26px\] {
+font-size: 26px;
+}
+.text-\[30px\] {
+font-size: 30px;
+}
+.font-bold {
+font-weight: 700;
+}
+.font-extrabold {
+font-weight: 800;
+}
+.font-medium {
+font-weight: 500;
+}
+.font-normal {
+font-weight: 400;
+}
+.font-semibold {
+font-weight: 600;
+}
+.uppercase {
+text-transform: uppercase;
+}
+.normal-case {
+text-transform: none;
+}
+.leading-\[1\.05\] {
+line-height: 1.05;
+}
+.leading-\[1\.1\] {
+line-height: 1.1;
+}
+.leading-\[1\.5\] {
+line-height: 1.5;
+}
+.leading-\[1\.7\] {
+line-height: 1.7;
+}
+.leading-none {
+line-height: 1;
+}
+.leading-relaxed {
+line-height: 1.625;
+}
+.leading-snug {
+line-height: 1.375;
+}
+.leading-tight {
+line-height: 1.25;
+}
+.tracking-\[-\.01em\] {
+letter-spacing: -.01em;
+}
+.tracking-\[-\.02em\] {
+letter-spacing: -.02em;
+}
+.tracking-\[-\.03em\] {
+letter-spacing: -.03em;
+}
+.tracking-\[\.06em\] {
+letter-spacing: .06em;
+}
+.tracking-\[\.08em\] {
+letter-spacing: .08em;
+}
+.tracking-\[\.14em\] {
+letter-spacing: .14em;
+}
+.tracking-\[\.16em\] {
+letter-spacing: .16em;
+}
+.tracking-\[\.1em\] {
+letter-spacing: .1em;
+}
+.tracking-normal {
+letter-spacing: 0em;
+}
+.tracking-tight {
+letter-spacing: -0.025em;
+}
+.text-amber2 {
+--tw-text-opacity: 1;
+color: rgb(217 119 6 / var(--tw-text-opacity, 1));
+}
+.text-cobalt {
+--tw-text-opacity: 1;
+color: rgb(37 99 235 / var(--tw-text-opacity, 1));
+}
+.text-ink {
+--tw-text-opacity: 1;
+color: rgb(20 20 19 / var(--tw-text-opacity, 1));
+}
+.text-ink\/40 {
+color: rgb(20 20 19 / 0.4);
+}
+.text-ink\/45 {
+color: rgb(20 20 19 / 0.45);
+}
+.text-ink\/50 {
+color: rgb(20 20 19 / 0.5);
+}
+.text-ink\/55 {
+color: rgb(20 20 19 / 0.55);
+}
+.text-ink\/60 {
+color: rgb(20 20 19 / 0.6);
+}
+.text-ink\/65 {
+color: rgb(20 20 19 / 0.65);
+}
+.text-ink\/70 {
+color: rgb(20 20 19 / 0.7);
+}
+.text-ink\/80 {
+color: rgb(20 20 19 / 0.8);
+}
+.text-ivory {
+--tw-text-opacity: 1;
+color: rgb(246 244 238 / var(--tw-text-opacity, 1));
+}
+.text-ivory\/35 {
+color: rgb(246 244 238 / 0.35);
+}
+.text-ivory\/40 {
+color: rgb(246 244 238 / 0.4);
+}
+.text-ivory\/45 {
+color: rgb(246 244 238 / 0.45);
+}
+.text-ivory\/50 {
+color: rgb(246 244 238 / 0.5);
+}
+.text-ivory\/60 {
+color: rgb(246 244 238 / 0.6);
+}
+.text-ivory\/65 {
+color: rgb(246 244 238 / 0.65);
+}
+.text-ivory\/70 {
+color: rgb(246 244 238 / 0.7);
+}
+.text-ivory\/75 {
+color: rgb(246 244 238 / 0.75);
+}
+.text-ivory\/80 {
+color: rgb(246 244 238 / 0.8);
+}
+.text-ivory\/85 {
+color: rgb(246 244 238 / 0.85);
+}
+.text-ivory\/90 {
+color: rgb(246 244 238 / 0.9);
+}
+.text-teal2 {
+--tw-text-opacity: 1;
+color: rgb(13 148 136 / var(--tw-text-opacity, 1));
+}
+.text-verm {
+--tw-text-opacity: 1;
+color: rgb(196 61 43 / var(--tw-text-opacity, 1));
+}
+.underline {
+text-decoration-line: underline;
+}
+.opacity-20 {
+opacity: 0.2;
+}
+.opacity-40 {
+opacity: 0.4;
+}
+.opacity-60 {
+opacity: 0.6;
+}
+.shadow {
+--tw-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+--tw-shadow-colored: 0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);
+box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+.outline {
+outline-style: solid;
+}
+.blur {
+--tw-blur: blur(8px);
+filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
+}
+.filter {
+filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
+}
+.backdrop-filter {
+-webkit-backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+}
+.transition {
+transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+transition-duration: 150ms;
+}
+.transition-colors {
+transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+transition-duration: 150ms;
+}
+.transition-opacity {
+transition-property: opacity;
+transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+transition-duration: 150ms;
+}
+.transition-transform {
+transition-property: transform;
+transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+transition-duration: 150ms;
+}
+.duration-300 {
+transition-duration: 300ms;
+}
+.ease-in-out {
+transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+.ease-out {
+transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+}
+.hover\:border-ivory\/40:hover {
+border-color: rgb(246 244 238 / 0.4);
+}
+.hover\:bg-ivory\/20:hover {
+background-color: rgb(246 244 238 / 0.2);
+}
+@media (min-width: 640px) {
+.sm\:left-8 {
+left: 2rem;
+}
+.sm\:top-\[104px\] {
+top: 104px;
+}
+.sm\:mt-12 {
+margin-top: 3rem;
+}
+.sm\:mt-4 {
+margin-top: 1rem;
+}
+.sm\:mt-5 {
+margin-top: 1.25rem;
+}
+.sm\:mt-6 {
+margin-top: 1.5rem;
+}
+.sm\:mt-7 {
+margin-top: 1.75rem;
+}
+.sm\:mt-8 {
+margin-top: 2rem;
+}
+.sm\:block {
+display: block;
+}
+.sm\:inline {
+display: inline;
+}
+.sm\:flex {
+display: flex;
+}
+.sm\:h-\[280px\] {
+height: 280px;
+}
+.sm\:h-\[300px\] {
+height: 300px;
+}
+.sm\:grid-cols-2 {
+grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.sm\:grid-cols-4 {
+grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.sm\:gap-2 {
+gap: 0.5rem;
+}
+.sm\:gap-4 {
+gap: 1rem;
+}
+.sm\:gap-5 {
+gap: 1.25rem;
+}
+.sm\:gap-6 {
+gap: 1.5rem;
+}
+.sm\:space-y-6 > :not([hidden]) ~ :not([hidden]) {
+--tw-space-y-reverse: 0;
+margin-top: calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));
+margin-bottom: calc(1.5rem * var(--tw-space-y-reverse));
+}
+.sm\:p-5 {
+padding: 1.25rem;
+}
+.sm\:p-6 {
+padding: 1.5rem;
+}
+.sm\:p-7 {
+padding: 1.75rem;
+}
+.sm\:px-3 {
+padding-left: 0.75rem;
+padding-right: 0.75rem;
+}
+.sm\:px-5 {
+padding-left: 1.25rem;
+padding-right: 1.25rem;
+}
+.sm\:px-6 {
+padding-left: 1.5rem;
+padding-right: 1.5rem;
+}
+.sm\:px-8 {
+padding-left: 2rem;
+padding-right: 2rem;
+}
+.sm\:pb-28 {
+padding-bottom: 7rem;
+}
+.sm\:pb-\[96px\] {
+padding-bottom: 96px;
+}
+.sm\:pt-14 {
+padding-top: 3.5rem;
+}
+.sm\:pt-\[92px\] {
+padding-top: 92px;
+}
+.sm\:text-\[15px\] {
+font-size: 15px;
+}
+.sm\:text-\[16px\] {
+font-size: 16px;
+}
+.sm\:text-\[17px\] {
+font-size: 17px;
+}
+.sm\:text-\[19px\] {
+font-size: 19px;
+}
+.sm\:text-\[22px\] {
+font-size: 22px;
+}
+.sm\:text-\[24px\] {
+font-size: 24px;
+}
+.sm\:text-\[28px\] {
+font-size: 28px;
+}
+.sm\:text-\[34px\] {
+font-size: 34px;
+}
+.sm\:text-sm {
+font-size: 0.875rem;
+line-height: 1.25rem;
+}
+}
+@media (min-width: 768px) {
+.md\:inline {
+display: inline;
+}
+.md\:inline-flex {
+display: inline-flex;
+}
+.md\:grid-cols-2 {
+grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.md\:grid-cols-3 {
+grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.md\:grid-cols-4 {
+grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+}
+@media (min-width: 1024px) {
+.lg\:left-12 {
+left: 3rem;
+}
+.lg\:col-span-2 {
+grid-column: span 2 / span 2;
+}
+.lg\:col-span-3 {
+grid-column: span 3 / span 3;
+}
+.lg\:col-span-4 {
+grid-column: span 4 / span 4;
+}
+.lg\:col-span-5 {
+grid-column: span 5 / span 5;
+}
+.lg\:col-span-6 {
+grid-column: span 6 / span 6;
+}
+.lg\:col-span-7 {
+grid-column: span 7 / span 7;
+}
+.lg\:col-span-8 {
+grid-column: span 8 / span 8;
+}
+.lg\:col-start-6 {
+grid-column-start: 6;
+}
+.lg\:mb-12 {
+margin-bottom: 3rem;
+}
+.lg\:mt-9 {
+margin-top: 2.25rem;
+}
+.lg\:block {
+display: block;
+}
+.lg\:flex {
+display: flex;
+}
+.lg\:hidden {
+display: none;
+}
+.lg\:w-auto {
+width: auto;
+}
+.lg\:grid-cols-12 {
+grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.lg\:grid-cols-2 {
+grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lg\:grid-cols-4 {
+grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.lg\:justify-end {
+justify-content: flex-end;
+}
+.lg\:justify-center {
+justify-content: center;
+}
+.lg\:gap-10 {
+gap: 2.5rem;
+}
+.lg\:gap-5 {
+gap: 1.25rem;
+}
+.lg\:gap-8 {
+gap: 2rem;
+}
+.lg\:space-y-7 > :not([hidden]) ~ :not([hidden]) {
+--tw-space-y-reverse: 0;
+margin-top: calc(1.75rem * calc(1 - var(--tw-space-y-reverse)));
+margin-bottom: calc(1.75rem * var(--tw-space-y-reverse));
+}
+.lg\:border-l {
+border-left-width: 1px;
+}
+.lg\:border-t-0 {
+border-top-width: 0px;
+}
+.lg\:p-6 {
+padding: 1.5rem;
+}
+.lg\:px-12 {
+padding-left: 3rem;
+padding-right: 3rem;
+}
+.lg\:px-8 {
+padding-left: 2rem;
+padding-right: 2rem;
+}
+.lg\:pb-0 {
+padding-bottom: 0px;
+}
+.lg\:pl-8 {
+padding-left: 2rem;
+}
+.lg\:pt-0 {
+padding-top: 0px;
+}
+.lg\:text-\[40px\] {
+font-size: 40px;
+}
+}
+@media (min-width: 1280px) {
+.xl\:col-span-6 {
+grid-column: span 6 / span 6;
+}
+.xl\:w-\[320px\] {
+width: 320px;
+}
+.xl\:grid-cols-12 {
+grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.xl\:grid-cols-4 {
+grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.xl\:flex-row {
+flex-direction: row;
+}
+.xl\:items-center {
+align-items: center;
+}
+.xl\:gap-6 {
+gap: 1.5rem;
+}
+.xl\:gap-8 {
+gap: 2rem;
+}
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
   :root {
     --tg-ivory: #F6F4EE; --tg-sand: #DDD5C7; --tg-stone: #ECE8DF; --tg-ink: #141413; --tg-char: #262723;
@@ -302,6 +1765,7 @@
       </p>
     </div>
     <nav class="flex items-center gap-2 flex-none" aria-label="Reel">
+      
       <button type="button" class="tgo-hbtn hidden md:inline-flex" data-tgo-jump="flow">Explore the flow</button>
       <button type="button" class="tgo-hbtn hidden md:inline-flex" data-open-modal="exportModal">Export Video</button>
       <button type="button" class="tgo-hbtn inline-flex" data-tgo-play aria-pressed="false"><span class="tgo-pulse" aria-hidden="true"></span><span data-tgo-playlabel>Play Reel</span></button>
@@ -1027,9 +2491,9 @@
   <div class="tg-modal-panel tgm-panel" style="--tgm-w:1080px">
     <div class="tgm-bar"></div>
     <header class="tgm-head">
-      <p class="tg-eyebrow tgm-eyebrow"><span class="tgm-dot"></span>Backend bridge · POST /api/v1/work/start</p>
+      <p class="tg-eyebrow tgm-eyebrow"><span class="tgm-dot"></span>Backend bridge · proposed contract</p>
       <h2 id="tgmWorkTitle" class="tgm-title">Start the Work</h2>
-      <p class="tgm-lede">Send a work request to your TraceGuard backend. If it cannot be reached, you can run a labelled simulated dry run instead.</p>
+      <p class="tgm-lede">Ping checks a TraceGuard API at <span class="tgm-mono">{base}/healthz</span>. Start the Work POSTs to <span class="tgm-mono">{base}/v1/work/start</span>, a proposed contract that the API in this repository does not implement yet. Without a backend, run the labelled simulated dry run.</p>
     </header>
     <div class="tgm-body">
       <div class="tgm-work">
@@ -1038,10 +2502,10 @@
           <div class="tgm-fields">
             <div>
               <div class="tgm-between" style="margin-bottom:6px">
-                <label for="tgmWorkUrl" class="tgm-label" style="margin:0">POST endpoint</label>
+                <label for="tgmWorkUrl" class="tgm-label" style="margin:0">API base URL</label>
                 <button type="button" id="tgmWorkUrlReset" class="tgm-link">Reset to default</button>
               </div>
-              <input id="tgmWorkUrl" class="tgm-input tgm-mono" type="url" inputmode="url" spellcheck="false" autocomplete="off" aria-describedby="tgmWorkUrlMsg">
+              <input id="tgmWorkUrl" class="tgm-input tgm-mono" type="url" placeholder="https://traceguard.example.com/api" inputmode="url" spellcheck="false" autocomplete="off" aria-describedby="tgmWorkUrlMsg">
               <p id="tgmWorkUrlMsg" class="tgm-msg" aria-live="polite"></p>
             </div>
             <div>
@@ -1494,8 +2958,8 @@
             <button type="button" data-range="6h" aria-pressed="false">6h</button>
             <button type="button" data-range="24h" aria-pressed="false">24h</button>
           </div>
-          <button type="button" id="tgcLive" class="tgc-live" data-act="live" aria-pressed="true" aria-label="Telemetry stream: toggle live or paused">
-            <span class="tgc-live-dot" aria-hidden="true"></span><span id="tgcLiveLabel">Live</span>
+          <button type="button" id="tgcLive" class="tgc-live" data-act="live" aria-pressed="true" aria-label="Simulated telemetry stream: play or pause">
+            <span class="tgc-live-dot" aria-hidden="true"></span><span id="tgcLiveLabel">Streaming</span>
           </button>
           <span class="tg-pill tgc-sim" title="Every number in this console is generated in the page">Simulated</span>
         </div>
@@ -1796,12 +3260,12 @@
 
             <section class="mt-6 sm:mt-8" aria-labelledby="tgcContractH">
               <div class="flex flex-wrap items-end justify-between gap-2 mb-3">
-                <div><div class="tgc-k">REST integration contract · reference</div><h3 id="tgcContractH" class="tgc-title mt-1">Backend endpoints</h3></div>
-                <p class="text-[12px] text-ink/55 max-w-lg">This page calls only <span class="tgc-mono">/work/start</span> and <span class="tgc-mono">/health</span>; the other two are documented for integrators.</p>
+                <div><div class="tgc-k">REST integration contract · proposed</div><h3 id="tgcContractH" class="tgc-title mt-1">Backend endpoints</h3></div>
+                <p class="text-[12px] text-ink/55 max-w-lg">Paths are relative to the API base URL. Only <span class="tgc-mono">/healthz</span> exists in the TraceGuard API today; the other three are a proposed contract for integrators, and this page calls only <span class="tgc-mono">/healthz</span> and <span class="tgc-mono">/v1/work/start</span>.</p>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                 <article class="tgc-panel p-4 sm:p-5 min-w-0">
-                  <div class="flex items-center gap-2"><span class="tgc-method" style="background:#0D9488">POST</span><code class="tgc-mono text-[13px] font-semibold">/api/v1/work/start</code></div>
+                  <div class="flex items-center gap-2"><span class="tgc-method" style="background:#0D9488">POST</span><code class="tgc-mono text-[13px] font-semibold">/v1/work/start</code><span class="tg-pill tgc-p-dline">proposed</span></div>
                   <p class="text-[12.5px] text-ink/65 mt-2">Starts a work pass across the selected domains. Idempotent on the <span class="tgc-mono">Idempotency-Key</span> header: a repeat returns the same job.</p>
                   <div class="tgc-k mt-4 mb-1.5">Request</div>
 <pre class="tg-code rounded-lg p-3">{
@@ -1819,22 +3283,21 @@
 }</pre>
                 </article>
                 <article class="tgc-panel p-4 sm:p-5 min-w-0">
-                  <div class="flex items-center gap-2"><span class="tgc-method" style="background:#2563EB">GET</span><code class="tgc-mono text-[13px] font-semibold">/api/v1/health</code></div>
-                  <p class="text-[12.5px] text-ink/65 mt-2">Liveness of the API and its dependencies. The console’s Test Health Ping calls this with a 3 s timeout.</p>
+                  <div class="flex items-center gap-2"><span class="tgc-method" style="background:#2563EB">GET</span><code class="tgc-mono text-[13px] font-semibold">/healthz</code><span class="tg-pill tgc-p-iso">implemented</span></div>
+                  <p class="text-[12.5px] text-ink/65 mt-2">Liveness of the TraceGuard API process (<span class="tgc-mono">/readyz</span> reports readiness). The console’s Test Health Ping calls this with a 3 s timeout.</p>
                   <div class="tgc-k mt-4 mb-1.5">Request</div>
-<pre class="tg-code rounded-lg p-3">GET /api/v1/health
+<pre class="tg-code rounded-lg p-3">GET /healthz
 Accept: application/json</pre>
                   <div class="tgc-k mt-3 mb-1.5">Response · 200</div>
 <pre class="tg-code rounded-lg p-3">{
-  "status": "ok",
-  "checks": { "kafka": "ok", "predictor": "ok" }
+  "status": "alive"
 }</pre>
                 </article>
                 <article class="tgc-panel p-4 sm:p-5 min-w-0">
-                  <div class="flex items-center gap-2"><span class="tgc-method" style="background:#2563EB">GET</span><code class="tgc-mono text-[13px] font-semibold">/api/v1/metrics/snapshot</code></div>
+                  <div class="flex items-center gap-2"><span class="tgc-method" style="background:#2563EB">GET</span><code class="tgc-mono text-[13px] font-semibold">/v1/metrics/snapshot</code><span class="tg-pill tgc-p-dline">proposed</span></div>
                   <p class="text-[12.5px] text-ink/65 mt-2">Latest per-service window aggregates: request rate, error ratio and p99 latency.</p>
                   <div class="tgc-k mt-4 mb-1.5">Request</div>
-<pre class="tg-code rounded-lg p-3">GET /api/v1/metrics/snapshot?window_s=10
+<pre class="tg-code rounded-lg p-3">GET /v1/metrics/snapshot?window_s=10
 Accept: application/json</pre>
                   <div class="tgc-k mt-3 mb-1.5">Response · 200</div>
 <pre class="tg-code rounded-lg p-3">{
@@ -1846,7 +3309,7 @@ Accept: application/json</pre>
 }</pre>
                 </article>
                 <article class="tgc-panel p-4 sm:p-5 min-w-0">
-                  <div class="flex items-center gap-2"><span class="tgc-method" style="background:#C43D2B">POST</span><code class="tgc-mono text-[13px] font-semibold">/api/v1/mesh/breaker</code></div>
+                  <div class="flex items-center gap-2"><span class="tgc-method" style="background:#C43D2B">POST</span><code class="tgc-mono text-[13px] font-semibold">/v1/mesh/breaker</code><span class="tg-pill tgc-p-dline">proposed</span></div>
                   <p class="text-[12.5px] text-ink/65 mt-2">Sets a service’s circuit breaker. A reversible action: it needs an approving operator and is written to the audit log.</p>
                   <div class="tgc-k mt-4 mb-1.5">Request</div>
 <pre class="tg-code rounded-lg p-3">{
@@ -2026,11 +3489,17 @@ TG.domains = [
 ];
 
 // ------------------------------------------------------------------ shared state
-var DEFAULT_API = 'http://localhost:8000/api/v1/work/start';
+// The bridge works with an API *base* URL, like the dashboard's config.json "apiBaseUrl":
+// health = {base}/healthz (a real TraceGuard API route); work start = {base}/v1/work/start (a
+// proposed contract that the API in this repository does not implement). Without a configured
+// base on a hosted page, nothing is sent: the page then only runs labelled simulations.
+var PROPOSED_WORK_PATH = '/v1/work/start';
+var LOCAL_PAGE = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+var DEFAULT_BASE = LOCAL_PAGE ? 'http://localhost:8000' : '';
 TG.state = {
   nodeId: util.store.get('nodeId', null),
   userName: util.store.get('userName', null),
-  apiUrl: util.store.get('apiUrl', null),
+  apiUrl: util.store.get('apiBase', null),
   token: '',                       // never persisted
   clusterId: util.store.get('clusterId', 'tg-prod-eu-1'),
   health: 'unknown',
@@ -2042,7 +3511,7 @@ TG.setState = function (patch) {
   var keys = Object.keys(patch || {});
   for (var i = 0; i < keys.length; i++) { TG.state[keys[i]] = patch[keys[i]]; }
   ['nodeId', 'userName', 'apiUrl', 'clusterId'].forEach(function (k) {
-    if (Object.prototype.hasOwnProperty.call(patch || {}, k)) { util.store.set(k, TG.state[k]); }
+    if (Object.prototype.hasOwnProperty.call(patch || {}, k)) { util.store.set(k === 'apiUrl' ? 'apiBase' : k, TG.state[k]); }
   });
   TG.bus.emit('state:changed', TG.state);
 };
@@ -2058,21 +3527,51 @@ TG.jobs = {
 };
 
 // ------------------------------------------------------------------ backend bridge
+function trimBase(url) { return String(url || '').trim().replace(/\/+$/, ''); }
 TG.api = {
-  url: function () {
+  /** Deployment default: config.json apiBaseUrl (set by loadConfig), else localhost on a local page. */
+  configBase: null,
+  defaultBase: function () { return TG.api.configBase !== null ? TG.api.configBase : DEFAULT_BASE; },
+  base: function () {
     var override = typeof window.TRACEGUARD_API_URL === 'string' && window.TRACEGUARD_API_URL;
-    return override || TG.state.apiUrl || DEFAULT_API;
+    return trimBase(override || TG.state.apiUrl || TG.api.defaultBase());
   },
-  defaultUrl: DEFAULT_API,
-  setUrl: function (url) {
-    url = String(url || '').trim();
-    if (!/^https?:\/\/[^\s]+$/i.test(url)) { return false; }
+  configured: function () { return TG.api.base() !== ''; },
+  /** Proposed work-start endpoint (not implemented by this repository's API). */
+  url: function () { var b = TG.api.base(); return b ? b + PROPOSED_WORK_PATH : ''; },
+  displayUrl: function () { return TG.api.url() || 'https://<your-api>' + PROPOSED_WORK_PATH; },
+  /** Validate and save a base URL. Returns '' when saved, else a message. An empty value clears it. */
+  setBase: function (url) {
+    url = trimBase(url);
+    if (url === '') { TG.setState({ apiUrl: null }); return ''; }
+    var u;
+    try { u = new URL(url); } catch (e) { return 'Enter a full http:// or https:// URL without spaces.'; }
+    if (!/^https?:$/.test(u.protocol) || /\s/.test(url)) { return 'Enter a full http:// or https:// URL without spaces.'; }
+    if (u.username || u.password) { return 'Do not put credentials in the URL.'; }
+    var localTarget = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname);
+    if (location.protocol === 'https:' && u.protocol === 'http:' && !localTarget) {
+      return 'This page is served over https, so the browser blocks an http:// API (mixed content). Use https://.';
+    }
     TG.setState({ apiUrl: url });
-    return true;
+    if (TG.state.health === 'none') { TG.state.health = 'unknown'; TG.bus.emit('health:changed', TG.state.health); }
+    return '';
   },
-  healthUrl: function () {
-    try { var u = new URL(TG.api.url()); return u.origin + '/api/v1/health'; }
-    catch (e) { return 'http://localhost:8000/api/v1/health'; }
+  healthUrl: function () { var b = TG.api.base(); return b ? b + '/healthz' : ''; },
+  /** Same-origin /config.json (written by the deployment, as for the dashboard). Never throws. */
+  loadConfig: function () {
+    if (!/^https?:$/.test(location.protocol) || typeof fetch !== 'function') { return Promise.resolve(); }
+    return fetch('/config.json', { cache: 'no-store', credentials: 'same-origin' }).then(function (r) {
+      var type = r.headers.get('content-type') || '';
+      if (!r.ok || type.indexOf('json') < 0) { return; }
+      return r.json().then(function (cfg) {
+        var base = cfg && typeof cfg.apiBaseUrl === 'string' ? trimBase(cfg.apiBaseUrl) : '';
+        if (base && base.charAt(0) === '/') { base = location.origin + base; }
+        if (base === '' || /^https?:\/\/[^\s]+$/i.test(base)) {
+          TG.api.configBase = base;
+          TG.bus.emit('state:changed', TG.state);
+        }
+      });
+    }).catch(function () { /* no config: keep the defaults */ });
   },
   buildBody: function (domains, clusterId) {
     return {
@@ -2086,7 +3585,7 @@ TG.api = {
   },
   curl: function (body) {
     body = body || TG.api.buildBody();
-    var lines = ['curl -X POST \'' + TG.api.url() + '\' \\', '  -H \'Content-Type: application/json\' \\'];
+    var lines = ['curl -X POST \'' + TG.api.displayUrl() + '\' \\', '  -H \'Content-Type: application/json\' \\'];
     if (TG.state.token) { lines.push('  -H \'Authorization: Bearer ****\' \\'); }
     lines.push('  -H \'Idempotency-Key: ' + body.idempotency_key + '\' \\');
     lines.push('  -d \'' + JSON.stringify(body) + '\'');
@@ -2097,7 +3596,8 @@ TG.api = {
     return [
       'const controller = new AbortController();',
       'const timer = setTimeout(() => controller.abort(), 8000);',
-      'const res = await fetch(' + JSON.stringify(TG.api.url()) + ', {',
+      '// Proposed contract: the TraceGuard API in this repository does not implement it yet.',
+      'const res = await fetch(' + JSON.stringify(TG.api.displayUrl()) + ', {',
       '  method: "POST",',
       '  headers: {',
       '    "Content-Type": "application/json",',
@@ -2131,7 +3631,16 @@ TG.api = {
         error: aborted ? 'Timed out after ' + timeoutMs + ' ms' : 'Network error (backend unreachable or CORS blocked)' };
     });
   },
+  _noBackend: function () {
+    return Promise.resolve({ ok: false, status: null, ms: 0, json: null,
+      error: 'No backend configured for this deployment (simulated only); nothing was sent' });
+  },
   ping: function () {
+    if (!TG.api.configured()) {
+      TG.state.health = 'none';
+      TG.bus.emit('health:changed', TG.state.health);
+      return TG.api._noBackend();
+    }
     return TG.api._timed(TG.api.healthUrl(), { method: 'GET', headers: { Accept: 'application/json' } }, 3000)
       .then(function (r) {
         TG.state.health = r.ok ? 'up' : 'down';
@@ -2140,6 +3649,7 @@ TG.api = {
       });
   },
   start: function (body, opts) {
+    if (!TG.api.configured()) { return TG.api._noBackend(); }
     var headers = { 'Content-Type': 'application/json', Accept: 'application/json', 'Idempotency-Key': body.idempotency_key };
     if (TG.state.token) { headers.Authorization = 'Bearer ' + TG.state.token; }
     return TG.api._timed(TG.api.url(), { method: 'POST', headers: headers, body: JSON.stringify(body) },
@@ -2305,9 +3815,11 @@ TG.jobs.add({
   cluster: TG.state.clusterId, startedAt: Date.now(), durationMs: 0, endpoint: '(local)',
   response: { message: 'Control plane booted. No backend contacted.' }
 });
+
+// ------------------------------------------------------------------ deployment config
+TG.api.loadConfig();
 })();
-</script>
-<script>
+
 /* ===== 20-opening.js ===== */
 (function () {
 'use strict';
@@ -3054,7 +4566,8 @@ var HEALTH = {
   unknown: { pill: 'Not checked', color: '#9A968C', label: 'Backend not checked yet · ping it or start the work', foot: 'Status not checked' },
   up: { pill: 'Online', color: '#0D9488', label: 'Backend online · ready to start the work', foot: 'All Systems Operational' },
   down: { pill: 'Unreachable', color: '#C43D2B', label: 'Backend unreachable · a simulated dry run is available', foot: 'Backend unreachable' },
-  simulated: { pill: 'Simulated', color: '#D97706', label: 'Simulated backend · dry-run mode', foot: 'Simulated backend' }
+  simulated: { pill: 'Simulated', color: '#D97706', label: 'Simulated backend · dry-run mode', foot: 'Simulated backend' },
+  none: { pill: 'No backend', color: '#9A968C', label: 'No backend configured for this deployment · simulated dry runs only', foot: 'No backend configured' }
 };
 function renderStatus() {
   var h = HEALTH[TG.state.health] || HEALTH.unknown;
@@ -3235,8 +4748,7 @@ updateTimeline(0, performance.now() / 1000);
 updateAccordionBoxes(0, 0, true);
 start();
 })();
-</script>
-<script>
+
 /* ===== 35-modals.js ===== */
 (function () {
 'use strict';
@@ -3536,8 +5048,8 @@ TG.bus.on('modal:close', function (p) { if (p && onClose[p.id]) { onClose[p.id](
   }
   function syncHealth() {
     var h = TG.state.health;
-    var kinds = { up: 'ok', down: 'err', simulated: 'sim' };
-    badge(healthBadge, 'Health · ' + h, kinds[h] || null);
+    var kinds = { up: 'ok', down: 'err', simulated: 'sim', none: 'sim' };
+    badge(healthBadge, 'Health · ' + (h === 'none' ? 'no backend' : h), kinds[h] || null);
   }
   function pad(n, w) { n = String(n); while (n.length < (w || 2)) { n = '0' + n; } return n; }
   function log(level, message) {
@@ -3558,26 +5070,32 @@ TG.bus.on('modal:close', function (p) { if (p && onClose[p.id]) { onClose[p.id](
     $('tgmWorkRespMeta').textContent = json ? 'response.json · ' + meta : 'response.json';
   }
 
-  // ---- endpoint URL: saved (debounced) whenever it is a valid http(s) URL
+  // ---- API base URL: saved (debounced) whenever it is a valid http(s) URL; empty = no backend
+  function baseNote() {
+    return TG.api.configured()
+      ? 'Saved in this browser. Ping calls ' + TG.api.healthUrl() + '; Start the Work POSTs to ' + TG.api.url() + ' (proposed contract).'
+      : 'No backend set: Ping and Start the Work send nothing. Use the simulated dry run.';
+  }
   function saveUrl() {
     clearTimeout(urlTimer);
     if (overridden()) { return true; }
     var value = urlIn.value.trim();
-    if (value === TG.api.url()) { urlIn.removeAttribute('aria-invalid'); setMsg(urlMsg, 'Saved in this browser.', null); return true; }
-    if (TG.api.setUrl(value)) {
+    if (value.replace(/\/+$/, '') === TG.api.base()) { urlIn.removeAttribute('aria-invalid'); setMsg(urlMsg, baseNote(), null); return true; }
+    var err = TG.api.setBase(value);
+    if (!err) {
       urlIn.removeAttribute('aria-invalid');
-      setMsg(urlMsg, 'Saved in this browser. Start the Work will POST here.', 'ok');
+      setMsg(urlMsg, baseNote(), 'ok');
       return true;
     }
     urlIn.setAttribute('aria-invalid', 'true');
-    setMsg(urlMsg, 'Enter a full http:// or https:// URL without spaces.', 'err');
+    setMsg(urlMsg, err, 'err');
     return false;
   }
   U.on(urlIn, 'input', function () { clearTimeout(urlTimer); urlTimer = setTimeout(saveUrl, 400); });
   U.on(urlIn, 'change', saveUrl);
   U.on($('tgmWorkUrlReset'), 'click', function () {
     if (overridden()) { return; }
-    urlIn.value = TG.api.defaultUrl;
+    urlIn.value = TG.api.defaultBase();
     saveUrl();
   });
 
@@ -3621,7 +5139,7 @@ TG.bus.on('modal:close', function (p) { if (p && onClose[p.id]) { onClose[p.id](
   U.on(pingBtn, 'click', function () {
     if (!saveUrl()) { urlIn.focus(); return; }
     pingBtn.disabled = true;
-    log('info', 'GET ' + TG.api.healthUrl() + ' (timeout 3 s)');
+    log('info', TG.api.configured() ? 'GET ' + TG.api.healthUrl() + ' (timeout 3 s)' : 'No backend configured: nothing is sent.');
     TG.api.ping().then(function (r) {
       if (r.ok) {
         log('ok', 'Health check passed: HTTP ' + r.status + ' in ' + r.ms + ' ms');
@@ -3660,7 +5178,7 @@ TG.bus.on('modal:close', function (p) { if (p && onClose[p.id]) { onClose[p.id](
     if (simulated) {
       log('warn', 'Dry run: simulating the backend in this page. No request is sent.');
     } else {
-      log('info', 'POST ' + endpoint);
+      log('info', 'POST ' + (endpoint || '(no backend configured: nothing is sent)'));
       log('info', 'Idempotency-Key ' + b.idempotency_key + ' · domains ' + b.domains.join(', ') + ' · cluster ' + b.cluster_id +
         (TG.state.token ? ' · Bearer ****' : '') + ' · timeout ' + TIMEOUT_MS / 1000 + ' s');
     }
@@ -3711,10 +5229,10 @@ TG.bus.on('modal:close', function (p) { if (p && onClose[p.id]) { onClose[p.id](
 
   onOpen.workModal = function () {
     var locked = overridden();
-    urlIn.value = TG.api.url();
+    urlIn.value = TG.api.base();
     urlIn.readOnly = locked;
     urlIn.removeAttribute('aria-invalid');
-    setMsg(urlMsg, locked ? 'Set by window.TRACEGUARD_API_URL on this page; edit that value to change it.' : 'Saved in this browser.', null);
+    setMsg(urlMsg, locked ? 'Set by window.TRACEGUARD_API_URL on this page; edit that value to change it.' : baseNote(), null);
     $('tgmWorkUrlReset').hidden = locked;
     tokenIn.value = TG.state.token || '';
     clusterIn.value = TG.state.clusterId || '';
@@ -3722,7 +5240,7 @@ TG.bus.on('modal:close', function (p) { if (p && onClose[p.id]) { onClose[p.id](
     setMsg(clusterMsg, '', null);
     syncHealth();
     refreshCurl();
-    if (!logEl.children.length) { log('info', 'Ready. Endpoint ' + TG.api.url()); }
+    if (!logEl.children.length) { log('info', TG.api.configured() ? 'Ready. API base ' + TG.api.base() : 'Ready. No backend configured: simulated dry runs only.'); }
     if (!lastResponse) { showResponse(null, 'No response yet. Start the Work to see the backend reply here.'); }
     focusSoon(startBtn);
   };
@@ -4590,8 +6108,7 @@ TG.bus.on('modal:close', function (p) { if (p && onClose[p.id]) { onClose[p.id](
   };
 })();
 })();
-</script>
-<script>
+
 /* ===== 45-console.js ===== */
 (function () {
 'use strict';
@@ -5222,7 +6739,7 @@ region('bar', null, function () {
   });
   var live = $('tgcLive');
   live.setAttribute('aria-pressed', String(S.live));
-  setText($('tgcLiveLabel'), S.live ? 'Live' : 'Paused');
+  setText($('tgcLiveLabel'), S.live ? 'Streaming' : 'Paused');
 }, true);
 
 // ===================================================================== view 00: command center
@@ -5614,10 +7131,10 @@ region('packet', 'inc', function () {
 });
 
 // ===================================================================== view 05: backend jobs
-var HEALTH = { up: ['Healthy', 'tgc-p-iso'], down: ['Unreachable', 'tgc-p-bad'], simulated: ['Simulated', 'tgc-p-aline'], unknown: ['Not checked', 'tgc-p-dline'] };
+var HEALTH = { up: ['Healthy', 'tgc-p-iso'], down: ['Unreachable', 'tgc-p-bad'], simulated: ['Simulated', 'tgc-p-aline'], unknown: ['Not checked', 'tgc-p-dline'], none: ['No backend', 'tgc-p-dline'] };
 region('jobsBanner', 'jobs', function () {
   var hs = HEALTH[TG.state.health] || HEALTH.unknown, badge = $('tgcHealth');
-  setText($('tgcApiUrl'), TG.api.url());
+  setText($('tgcApiUrl'), TG.api.configured() ? TG.api.url() + '  (proposed contract)' : 'No backend configured: simulated dry runs only');
   setText(badge, hs[0]);
   badge.className = 'tg-pill ' + hs[1];
   var dry = $('tgcDryRun');
@@ -5742,7 +7259,7 @@ function dryRun() {
   var body = TG.api.buildBody(null, TG.state.clusterId), t0 = Date.now();
   TG.api.simulate(body).then(function (r) {
     var job = { id: r.json.job_id, mode: 'SIMULATED', status: 'completed', http: r.status, domains: body.domains, cluster: body.cluster_id,
-      startedAt: t0, durationMs: r.ms, endpoint: TG.api.url(), response: r.json };
+      startedAt: t0, durationMs: r.ms, endpoint: '(simulated: no request sent)', response: r.json };
     S.dryRunning = false;
     S.jobSel = job.id;
     TG.jobs.add(job);

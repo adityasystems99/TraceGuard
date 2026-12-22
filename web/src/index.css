@@ -18,6 +18,7 @@ body { margin: 0; }
 header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
 h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
 .subtitle { margin: 2px 0 0; color: var(--text2); }
+.subtitle .intro-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .badge { border: 1.5px solid var(--accent); color: var(--accent); border-radius: 8px; padding: 6px 12px; font-weight: 600; font-size: 13px; display: flex; flex-direction: column; }
 .badge small { font-weight: 400; color: var(--text2); }
 .badge.warn { border-color: #c98a00; color: #8a5f00; background: #fff8e6; }

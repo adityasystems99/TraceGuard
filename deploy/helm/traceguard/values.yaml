@@ -1,8 +1,9 @@
 # TraceGuard Helm chart: secure defaults. Environment files layer on top of this one:
-#   values-dev.yaml, values-staging.yaml, values-prod.yaml, values-kind-staging.yaml.
+#   values-local.yaml (kind), values-staging.example.yaml and values-prod.example.yaml
+#   (templates: copy one to a private, git-ignored file such as values-prod.yaml and fill it in).
 # Install (one namespace per environment, created by Helm):
 #   helm upgrade --install traceguard deploy/helm/traceguard -n traceguard-staging \
-#     --create-namespace -f deploy/helm/traceguard/values-staging.yaml --set image.tag=<version>
+#     --create-namespace -f <your copy of values-staging.example.yaml> --set image.tag=<version>
 #
 # Secrets are NEVER values: every credential is a reference to a Secret you create beforehand
 # (existingSecret). The chart itself creates no Secret objects.

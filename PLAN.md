@@ -29,6 +29,12 @@
   Image scans FAIL the HIGH/CRITICAL gate: nginx 1.30.6 in the web image (fix 1.30.7 not yet in the
   pinned base) and kubectl 1.33-1.35 in the API image (no patched release); details in
   docs/DEPLOYMENT.md. gitleaks (full history) clean.
+- **Vercel front end (2026-12-22, phase 14):** the dashboard and the opening reel deploy to Vercel
+  with no manual settings (Root Directory = `web`, or the repo root via `/vercel.json`). The Vercel
+  build writes `dist/config.json`, builds the opening page without CDNs or inline scripts (strict
+  CSP unchanged), and splits the bundle. Checked locally: lint, `npm test`, `check:vercel`, the exact
+  `build:vercel` command, and the output served with the `vercel.json` headers in headless Chrome.
+  Not done: a real Vercel deployment (no account here). The backend cannot run on Vercel.
 - **Next:** the owner supplies the inputs in docs/DEPLOYMENT.md; then the gate, approval, Secrets,
   push, install, smoke tests. Separately, the gates in PRODUCTION_READINESS.md (load/failover
   tests, backup/restore drill, predictor scaling decision) must pass before "production-ready".
@@ -67,7 +73,7 @@
 - [x] 3.1 Feature tensor `[time, service, feature]` + call-graph adjacency from spans — *done when* shapes are checked by a unit test.
 - [x] 3.2 Labels: failure = frontend SLO breach (thresholds from normal data); target = breach within horizon H and not already breaching — *done when* unit tests cover the label edge cases.
 - [x] 3.3 Time-based train/val/test splits with gaps + held-out unseen-fault-type test set — *done when* a test asserts no overlap or leakage and the gaps hold.
-- [x] 3.4 Dataset report (`results/dataset_report.md` + plots) — *done when* the report shows counts, class balance, fault breakdown, example timelines.
+- [x] 3.4 Dataset report (`results/full/dataset_report.md` + plots) — *done when* the report shows counts, class balance, fault breakdown, example timelines.
 
 ## Phase 4 — Models
 - [x] 4.1 Evaluation module: PR-AUC, ROC-AUC, F1@threshold chosen on val, false alarms/hour, lead time per fault episode — *done when* unit-tested on toy inputs.
@@ -138,3 +144,10 @@
 - [x] 13.3a Readiness gate usable from Windows PowerShell (no WSL), Secret helper hardened and tested offline, chart prod guards + values schema, CI checks runnable locally — *done when* the local checks above pass (2026-12-21).
 - [ ] 13.4 Validate production values and provision credentials — blocked on the owner's Kafka, database, OIDC, TLS, and registry choices.
 - [ ] 13.5 Push approved release images, install into verified production cluster, and pass smoke tests — blocked on production registry and cluster access.
+
+## Phase 14 — Vercel deployment of the front end
+- [x] 14.1 Vercel build writes a validated `dist/config.json` (https-only `VITE_API_URL` / `VITE_AGENT_URL`) — *done when* no page load logs a 404 and `npm test` covers the validation.
+- [x] 14.2 Opening reel built from tracked sources (`web/opening/src`) with compiled Tailwind, vendored three.js and self-hosted fonts, served at `/opening/` — *done when* it loads under the unchanged CSP with 0 violations and 0 third-party requests.
+- [x] 14.3 Opening backend bridge uses the real `/healthz` and labels the other endpoints as proposed; sends nothing without a configured API — *done when* the browser suites pass hosted and standalone.
+- [x] 14.4 Root `vercel.json` + `.vercelignore` files and `npm run check:vercel` in CI — *done when* both configs agree and CI runs the exact Vercel build.
+- [ ] 14.5 Deploy to a real Vercel project and check the live headers — blocked: needs the owner's Vercel account.

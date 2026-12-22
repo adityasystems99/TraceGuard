@@ -1,0 +1,516 @@
+<div id="tgOpening">
+<style>
+  /* ===== Opening page (scoped to #tgOpening, classes prefixed tgo-) ===== */
+  #tgOpening { --tgo-vh: 100vh; }
+  #tgOpening button:focus-visible, #tgOpening [tabindex]:focus-visible { outline: 2px solid var(--tg-obs); outline-offset: 2px; }
+
+  /* Scroll spacer drives progress; the stage is fixed and never scrolls itself. */
+  .tgo-spacer { height: 1000vh; pointer-events: none; }
+  .tgo-stage { position: fixed; inset: 0; z-index: 0; overflow: hidden; overflow: clip; background: var(--tg-ivory); }
+  #filmStrip { position: absolute; top: 0; left: 0; width: 100%; transform: translate3d(0, 0, 0); will-change: transform; }
+  .tgo-scene { position: relative; height: var(--tgo-vh); overflow: hidden; }
+  #tgoScene03 { height: auto; min-height: var(--tgo-vh); overflow: visible; }
+  #tgoScene04 { height: auto; overflow: visible; }
+  .tgo-wrap { position: relative; max-width: 1320px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+  @media (min-width: 640px) { .tgo-wrap { padding-left: 32px; padding-right: 32px; } }
+  @media (min-width: 1024px) { .tgo-wrap { padding-left: 48px; padding-right: 48px; } }
+
+  /* Visual layers (outside #filmStrip) */
+  .tgo-seeds, .tgo-gl { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .tgo-seeds { z-index: 10; }
+  .tgo-gl { z-index: 20; }
+  .tgo-glass { position: fixed; left: 0; top: 0; z-index: 20; display: none; pointer-events: none; border-radius: 22%;
+    background: linear-gradient(140deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .08) 38%, rgba(38, 39, 35, .26) 100%);
+    border: 1px solid rgba(255, 255, 255, .7);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -10px 24px rgba(20, 20, 19, .18), 0 1px 0 rgba(20, 20, 19, .25), 0 24px 48px rgba(20, 20, 19, .16);
+    -webkit-backdrop-filter: blur(6px) saturate(1.1); backdrop-filter: blur(6px) saturate(1.1); will-change: transform, opacity; }
+  .tgo-glass::after { content: ''; position: absolute; left: 50%; bottom: 17%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%;
+    background: radial-gradient(circle, #fff 0 45%, rgba(255, 250, 240, 0) 70%); box-shadow: 0 0 14px 4px rgba(255, 248, 236, .75); }
+  .tgo-glass.is-on { display: block; }
+
+  /* Header */
+  .tgo-header { position: fixed; top: 0; left: 0; right: 0; height: 64px; z-index: 40; color: var(--tg-ink); transition: color .3s ease; }
+  .tgo-header-bg, .tgo-header-dark { position: absolute; inset: 0; }
+  .tgo-header-bg { background: rgba(246, 244, 238, .96); border-bottom: 1px solid var(--tg-hair); }
+  .tgo-header-dark { background: var(--tg-char); border-bottom: 1px solid var(--tg-hair-dark); opacity: 0; transition: opacity .3s ease; }
+  .tgo-header.is-dark { color: var(--tg-ivory); }
+  .tgo-header.is-dark .tgo-header-dark { opacity: 1; }
+  .tgo-progress { position: absolute; left: 0; top: 0; z-index: 2; width: 100%; height: 3px; transform: scaleX(0); transform-origin: 0 50%;
+    background: linear-gradient(90deg, #C43D2B 0%, #2563EB 55%, #0D9488 100%); }
+  .tgo-mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+  .tgo-monogram { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; flex: none;
+    border-radius: 9999px; border: 1px solid currentColor; font-family: "Space Grotesk", Inter, sans-serif; font-weight: 700; font-size: 12px; letter-spacing: -.02em; }
+  .tgo-monogram::after { content: ''; position: absolute; top: 1px; right: 1px; width: 7px; height: 7px; border-radius: 9999px; background: var(--tg-inc); }
+  .tgo-strip { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; opacity: .62; white-space: nowrap; }
+  .tgo-strip i { display: inline-block; width: 5px; height: 5px; border-radius: 9999px; margin: 0 6px 1px 0; vertical-align: middle; }
+  .tgo-strip-full, .tgo-strip-short { display: none; }
+  @media (min-width: 1024px) and (max-width: 1359px) { .tgo-strip-short { display: block; } }
+  @media (min-width: 1360px) { .tgo-strip-full { display: block; } }
+  .tgo-hbtn { align-items: center; gap: .5rem; height: 36px; padding: 0 14px; border-radius: 9999px; font-size: 13px; font-weight: 500;
+    white-space: nowrap; border: 1px solid rgba(20, 20, 19, .16); color: inherit; background: transparent; cursor: pointer;
+    transition: border-color .2s ease, background-color .2s ease, color .2s ease, transform .2s ease; }
+  .tgo-hbtn:hover { border-color: rgba(20, 20, 19, .45); }
+  .tgo-hbtn:active { transform: scale(.98); }
+  .tgo-header.is-dark .tgo-hbtn { border-color: rgba(246, 244, 238, .22); }
+  .tgo-header.is-dark .tgo-hbtn:hover { border-color: rgba(246, 244, 238, .55); }
+  .tgo-hbtn-solid { background: var(--tg-ink); border-color: var(--tg-ink); color: var(--tg-ivory); }
+  .tgo-header.is-dark .tgo-hbtn-solid { background: var(--tg-ivory); border-color: var(--tg-ivory); color: var(--tg-ink); }
+  .tgo-pulse { position: relative; width: 7px; height: 7px; flex: none; border-radius: 9999px; background: var(--tg-inc); }
+  .is-playing .tgo-pulse::after { content: ''; position: absolute; inset: -4px; border-radius: 9999px; background: var(--tg-inc); animation: tgoPulse 1.4s ease-out infinite; }
+  @keyframes tgoPulse { from { transform: scale(.45); opacity: .55; } to { transform: scale(1.9); opacity: 0; } }
+
+  /* Transport bar */
+  .tgo-transport { position: fixed; z-index: 40; left: 50%; bottom: 16px; width: min(800px, calc(100vw - 156px)); transform: translateX(-50%);
+    display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 10px 0 8px; border-radius: 9999px; color: var(--tg-ivory);
+    background: rgba(20, 20, 19, .94); border: 1px solid rgba(246, 244, 238, .1); box-shadow: 0 10px 30px rgba(20, 20, 19, .22); }
+  .tgo-tplay { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none; border-radius: 9999px;
+    background: var(--tg-ivory); color: var(--tg-ink); cursor: pointer; transition: transform .2s ease; }
+  .tgo-tplay:active { transform: scale(.94); }
+  .tgo-tplay .tgo-i-pause, .is-playing .tgo-tplay .tgo-i-play { display: none; }
+  .is-playing .tgo-tplay .tgo-i-pause { display: block; }
+  .tgo-time { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; font-variant-numeric: tabular-nums; color: rgba(246, 244, 238, .86); white-space: nowrap; }
+  .tgo-time span { color: rgba(246, 244, 238, .45); }
+  .tgo-timeline { position: relative; flex: 1 1 auto; min-width: 60px; height: 36px; cursor: pointer; touch-action: none; }
+  .tgo-track { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: rgba(246, 244, 238, .18); overflow: hidden; border-radius: 2px; }
+  .tgo-fill { position: absolute; inset: 0; background: var(--tg-ivory); transform: scaleX(0); transform-origin: 0 50%; }
+  .tgo-mark { position: absolute; top: 50%; width: 1px; height: 10px; margin-top: -5px; background: rgba(246, 244, 238, .5); }
+  .tgo-headwrap { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform: translate3d(0, 0, 0); pointer-events: none; }
+  .tgo-head { position: absolute; left: -6px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 9999px; background: var(--tg-ivory);
+    box-shadow: 0 0 0 3px rgba(196, 61, 43, .9); }
+  .tgo-chapter { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap;
+    min-width: 92px; color: var(--tg-ivory); display: inline-flex; align-items: center; gap: 6px; }
+  .tgo-chapter i { width: 6px; height: 6px; border-radius: 9999px; background: var(--tg-inc); flex: none; }
+  .tgo-tbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; min-width: 40px; padding: 0 10px; border-radius: 9999px;
+    border: 1px solid rgba(246, 244, 238, .2); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; letter-spacing: .06em;
+    color: var(--tg-ivory); cursor: pointer; white-space: nowrap; transition: border-color .2s ease, transform .2s ease; }
+  .tgo-tbtn:hover { border-color: rgba(246, 244, 238, .55); }
+  .tgo-tbtn:active { transform: scale(.96); }
+  .tgo-top { position: fixed; z-index: 40; right: 16px; bottom: 16px; width: 52px; height: 52px; border-radius: 9999px; display: inline-flex;
+    align-items: center; justify-content: center; background: var(--tg-ink); color: var(--tg-ivory); border: 1px solid rgba(246, 244, 238, .12);
+    box-shadow: 0 10px 30px rgba(20, 20, 19, .22); opacity: 0; transform: translate3d(0, 8px, 0); pointer-events: none; cursor: pointer;
+    transition: opacity .3s ease, transform .3s ease; }
+  .tgo-top.is-on { opacity: 1; transform: none; pointer-events: auto; }
+  @media (max-width: 640px) {
+    .tgo-transport { left: 10px; right: 70px; width: auto; transform: none; bottom: 10px; height: auto; padding: 8px 10px 6px 8px; border-radius: 22px;
+      display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; grid-template-areas: "play chap chap time" "play line speed video"; column-gap: 8px; row-gap: 0; }
+    .tgo-tplay { grid-area: play; align-self: center; }
+    .tgo-chapter { grid-area: chap; min-width: 0; font-size: 10px; }
+    .tgo-time { grid-area: time; font-size: 11px; justify-self: end; }
+    .tgo-time span { display: none; }
+    .tgo-timeline { grid-area: line; height: 28px; min-width: 0; }
+    .tgo-speed { grid-area: speed; height: 26px; min-width: 34px; padding: 0 7px; }
+    .tgo-video { grid-area: video; height: 26px; min-width: 30px; padding: 0 7px; }
+    .tgo-video b { display: none; }
+    .tgo-top { right: 10px; bottom: 10px; width: 50px; height: 50px; }
+  }
+
+  /* Scene 00 hero */
+  .tgo-hero-word { position: absolute; left: 0; right: 0; top: 55%; margin-top: -.39em; text-align: center; white-space: nowrap;
+    font-family: Inter, system-ui, sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -.055em; line-height: .78;
+    color: var(--tg-inc); font-size: clamp(44px, 13.2vw, 238px); }
+  .tgo-hero-word span { display: inline-block; }
+  .tgo-cue-line { display: block; width: 1px; height: 36px; background: rgba(20, 20, 19, .18); overflow: hidden; position: relative; }
+  .tgo-cue-line::after { content: ''; position: absolute; left: 0; top: 0; width: 1px; height: 100%; background: var(--tg-ink); transform-origin: 0 0;
+    animation: tgoCue 2.2s cubic-bezier(.6, 0, .2, 1) infinite; }
+  @keyframes tgoCue { 0% { transform: translate3d(0, -100%, 0); } 60%, 100% { transform: translate3d(0, 100%, 0); } }
+
+  /* Shared scene typography */
+  .tgo-rule { display: block; height: 1px; background: rgba(20, 20, 19, .16); transform-origin: 0 50%; }
+  .tgo-line { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); align-items: baseline; }
+  @media (min-width: 640px) { .tgo-line { grid-template-columns: 4.5rem minmax(0, 1fr); } }
+  .tgo-big { font-family: "Space Grotesk", Inter, sans-serif; font-weight: 600; letter-spacing: -.035em; line-height: 1.02; font-size: clamp(27px, 4.5vw, 68px); }
+  .tgo-big .tgo-w { display: inline-block; }
+  .tgo-sig { font-family: "Space Grotesk", Inter, sans-serif; font-weight: 600; letter-spacing: -.035em; line-height: 1.04; font-size: clamp(32px, 4.6vw, 72px); }
+
+  /* Scene 03 accordion (absolute rows; zero layout animation) */
+  .tgo-boxes { position: relative; }
+  .tgo-bhead, .tgo-drawer, .tgo-bend { position: absolute; left: 0; right: 0; top: 0; }
+  .tgo-bhead { z-index: 2; background: var(--tg-ivory); border-top: 1px solid rgba(20, 20, 19, .16); }
+  .tgo-bbtn { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto 34px; align-items: center; gap: 12px; width: 100%; padding: 16px 0; text-align: left; cursor: pointer; }
+  .tgo-bnum { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; letter-spacing: .08em; color: rgba(20, 20, 19, .45); transition: color .3s ease; }
+  .tgo-bname { font-family: "Space Grotesk", Inter, sans-serif; font-weight: 600; letter-spacing: -.02em; font-size: clamp(19px, 1.9vw, 26px); line-height: 1.15; }
+  .tgo-btag { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: rgba(20, 20, 19, .45); }
+  .tgo-bplus { position: relative; width: 34px; height: 34px; border-radius: 9999px; border: 1px solid rgba(20, 20, 19, .18); }
+  .tgo-bplus i { position: absolute; inset: 0; display: block; }
+  .tgo-bplus i::before, .tgo-bplus i::after { content: ''; position: absolute; left: 50%; top: 50%; background: var(--tg-ink); }
+  .tgo-bplus i::before { width: 12px; height: 1.5px; margin: -.75px 0 0 -6px; }
+  .tgo-bplus i::after { width: 1.5px; height: 12px; margin: -6px 0 0 -.75px; }
+  .tgo-drawer { z-index: 1; padding: 0 0 22px 0; clip-path: inset(0 0 100% 0); opacity: 0; }
+  .tgo-drawer-in { position: relative; margin-left: calc(2.75rem + 12px); padding-left: 16px; }
+  .tgo-drawer-in::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; background: var(--tgo-c, var(--tg-ink)); }
+  .tgo-bend { height: 1px; background: rgba(20, 20, 19, .16); }
+  .tgo-bhead.is-active .tgo-bnum { color: var(--tgo-c); }
+  @media (max-width: 639px) {
+    .tgo-bbtn { grid-template-columns: 2.25rem minmax(0, 1fr) 34px; padding: 13px 0; }
+    .tgo-drawer-in { margin-left: calc(2.25rem + 12px); }
+  }
+  .tgo-io { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 4px 8px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; }
+  .tgo-io dt { color: rgba(20, 20, 19, .45); letter-spacing: .1em; }
+  .tgo-spec-body { transition: opacity .2s ease, transform .2s ease; }
+  .tgo-spec-body.is-swapping { opacity: 0; transform: translate3d(0, 6px, 0); }
+  .tgo-spec-code { max-height: 168px; overflow: hidden; border-radius: 12px; padding: 14px 16px; font-size: 11.5px; line-height: 1.55;
+    -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
+  .tgo-tag { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 9999px; border: 1px solid rgba(20, 20, 19, .16);
+    font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; color: rgba(20, 20, 19, .75); white-space: nowrap; }
+
+  /* Scene 04 finale */
+  .tgo-seam { height: clamp(112px, 15vh, 152px); }
+  .tgo-pillar { width: 5.5vw; max-width: 78px; min-width: 26px; flex: none; }
+  .tgo-vlabel { writing-mode: vertical-rl; transform: rotate(180deg); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10px;
+    letter-spacing: .22em; text-transform: uppercase; white-space: nowrap; color: rgba(20, 20, 19, .7); }
+  .tgo-ready { font-family: "Space Grotesk", Inter, sans-serif; font-weight: 600; letter-spacing: -.045em; line-height: .95; font-size: clamp(44px, 6.4vw, 96px); }
+  .tgo-impact { font-family: "Space Grotesk", Inter, sans-serif; font-weight: 600; letter-spacing: -.04em; line-height: 1; font-size: clamp(40px, 4.4vw, 64px); font-variant-numeric: tabular-nums; }
+  .tgo-gate { position: relative; display: flex; flex-direction: column; width: 100%; min-height: 228px; padding: 26px 24px 22px; text-align: left; color: var(--tg-ink);
+    border-radius: 18px; overflow: hidden; cursor: pointer; transition: transform .3s ease, box-shadow .3s ease; }
+  .tgo-gate:hover { transform: translate3d(0, -3px, 0); box-shadow: 0 1px 2px rgba(20, 20, 19, .08), 0 18px 40px rgba(0, 0, 0, .28); }
+  .tgo-gate > i { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--tgo-c); }
+  .tgo-gate .tgo-arrow { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 9999px;
+    border: 1px solid rgba(20, 20, 19, .16); transition: background-color .3s ease, color .3s ease, border-color .3s ease; }
+  .tgo-gate:hover .tgo-arrow { background: var(--tgo-c); border-color: var(--tgo-c); color: #fff; }
+  .tgo-work { background: #1E1F1C; border: 1px solid rgba(246, 244, 238, .12); }
+  .tgo-curl { margin: 0; border-radius: 12px; padding: 12px 74px 12px 14px; font-size: 11.5px; line-height: 1.6; max-height: 120px; overflow-x: auto; overflow-y: hidden; background: #141413; }
+  .tgo-flink { display: inline-flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 14px; color: rgba(246, 244, 238, .78); cursor: pointer; transition: color .2s ease; text-align: left; }
+  .tgo-flink:hover { color: var(--tg-ivory); }
+  .tgo-flink b { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 400; font-size: 11px; color: rgba(246, 244, 238, .42); width: 1.5rem; }
+  .tgo-dot { display: inline-block; width: 8px; height: 8px; border-radius: 9999px; flex: none; }
+  .tgo-blink { animation: tgoBlink 2.4s ease-in-out infinite; }
+  @keyframes tgoBlink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tgo-cue-line::after, .tgo-blink, .is-playing .tgo-pulse::after { animation: none !important; }
+    .tgo-header, .tgo-header-dark, .tgo-top, .tgo-gate, .tgo-spec-body, .tgo-hbtn { transition: none !important; }
+  }
+</style>
+
+<!-- Header: brand, domain strip, reel controls; inverts to charcoal in Scene 04 -->
+<header id="tgoHeader" class="tgo-header" aria-label="TraceGuard">
+  <div class="tgo-header-bg"></div>
+  <div class="tgo-header-dark"></div>
+  <div id="tgoProgress" class="tgo-progress" aria-hidden="true"></div>
+  <div class="relative h-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-5 min-w-0">
+      <button type="button" class="flex items-center gap-3 min-w-0" data-tgo-jump="top" aria-label="TraceGuard, back to the start">
+        <span class="tgo-monogram" aria-hidden="true">TG.</span>
+        <span class="font-sans font-extrabold tracking-[.14em] text-[14px] sm:text-[15px]">TRACEGUARD</span>
+      </button>
+      <span class="hidden lg:block w-px h-5 bg-current opacity-20" aria-hidden="true"></span>
+      <p class="tgo-strip tgo-strip-full" aria-label="Domains">
+        <i style="background:#2563EB"></i>Observability<span class="mx-2 opacity-40">/</span><i style="background:#D97706"></i>Predictive failure detection<span class="mx-2 opacity-40">/</span><i style="background:#0D9488"></i>Distributed systems<span class="mx-2 opacity-40">/</span><i style="background:#C43D2B"></i>Incident response
+      </p>
+      <p class="tgo-strip tgo-strip-short" aria-hidden="true">
+        <i style="background:#2563EB"></i>Obs<span class="mx-2 opacity-40">/</span><i style="background:#D97706"></i>Predict<span class="mx-2 opacity-40">/</span><i style="background:#0D9488"></i>Dist<span class="mx-2 opacity-40">/</span><i style="background:#C43D2B"></i>IR
+      </p>
+    </div>
+    <nav class="flex items-center gap-2 flex-none" aria-label="Reel">
+      <!-- TG:DASHBOARD-LINK -->
+      <button type="button" class="tgo-hbtn hidden md:inline-flex" data-tgo-jump="flow">Explore the flow</button>
+      <button type="button" class="tgo-hbtn hidden md:inline-flex" data-open-modal="exportModal">Export Video</button>
+      <button type="button" class="tgo-hbtn inline-flex" data-tgo-play aria-pressed="false"><span class="tgo-pulse" aria-hidden="true"></span><span data-tgo-playlabel>Play Reel</span></button>
+      <button type="button" class="tgo-hbtn tgo-hbtn-solid inline-flex" data-tgo-jump="start">Start</button>
+    </nav>
+  </div>
+</header>
+
+<!-- Visual layers: dandelion canvas, WebGL glass slab, CSS glass fallback -->
+<canvas id="tgoSeeds" class="tgo-seeds" aria-hidden="true"></canvas>
+<canvas id="tgoGL" class="tgo-gl" aria-hidden="true"></canvas>
+<div id="tgoGlass" class="tgo-glass" aria-hidden="true"></div>
+
+<!-- Fixed stage; #filmStrip is translated only via translate3d(0,-y,0) -->
+<div class="tgo-stage">
+  <div id="filmStrip">
+
+    <!-- Scene 00: split hero -->
+    <section id="tgoScene00" class="tgo-scene" aria-labelledby="tgoHeroTitle">
+      <div class="absolute inset-x-0 top-0 h-[55%] bg-ivory"></div>
+      <div class="absolute inset-x-0 bottom-0 h-[45%] bg-sand"></div>
+      <div class="tgo-wrap h-full">
+        <div class="absolute left-5 sm:left-8 lg:left-12 top-[92px] sm:top-[104px] max-w-[300px]" data-rv-seq="intro">
+          <p class="tg-eyebrow text-ink/55" data-rv>00 / Predict before it breaks</p>
+          <p class="mt-3 text-[13px] leading-relaxed text-ink/60 hidden sm:block" data-rv>A reliability platform built on distributed traces from a real eleven-service shop.</p>
+        </div>
+      </div>
+      <h1 id="tgoHeroTitle" class="tgo-hero-word" aria-label="TraceGuard" data-rv-seq="intro"><span data-rv aria-hidden="true">T</span><span data-rv aria-hidden="true">R</span><span data-rv aria-hidden="true">A</span><span data-rv aria-hidden="true">C</span><span data-rv aria-hidden="true">E</span><span data-rv aria-hidden="true">G</span><span data-rv aria-hidden="true">U</span><span data-rv aria-hidden="true">A</span><span data-rv aria-hidden="true">R</span><span data-rv aria-hidden="true">D</span></h1>
+      <div class="absolute inset-x-0 bottom-0 h-[45%]">
+        <div class="tgo-wrap h-full flex items-end justify-between gap-8 pb-[104px] sm:pb-[96px]">
+          <div class="hidden sm:flex items-end gap-4" data-rv-seq="intro">
+            <span class="tgo-cue-line" data-rv data-rv-out="0.015,0.05" aria-hidden="true"></span>
+            <span class="tg-eyebrow text-ink/60" data-rv data-rv-out="0.015,0.05">Scroll to trace<br><span class="text-ink/40">or play the 14 s reel</span></span>
+          </div>
+          <div class="ml-auto max-w-[460px] text-right" data-rv-seq="intro">
+            <p class="text-[15px] sm:text-[17px] leading-[1.5] text-ink/80" data-rv>
+              TraceGuard reads the traces of every microservice, forecasts SLO breaches before they land,
+              keeps a distributed pipeline steady under chaos and hands each incident to a human-approved response agent.
+            </p>
+            <p class="mt-4 flex flex-wrap justify-end gap-x-4 gap-y-1 tgo-mono text-[10.5px] tracking-[.14em] uppercase text-ink/60" data-rv>
+              <span><i class="tgo-dot mr-1.5 !w-1.5 !h-1.5" style="background:#2563EB"></i>Observe</span>
+              <span><i class="tgo-dot mr-1.5 !w-1.5 !h-1.5" style="background:#D97706"></i>Predict</span>
+              <span><i class="tgo-dot mr-1.5 !w-1.5 !h-1.5" style="background:#0D9488"></i>Distribute</span>
+              <span><i class="tgo-dot mr-1.5 !w-1.5 !h-1.5" style="background:#C43D2B"></i>Respond</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scene 01: core domains -->
+    <section id="tgoScene01" class="tgo-scene bg-ivory" aria-labelledby="tgoS1Title">
+      <div class="tgo-wrap h-full flex flex-col justify-center pt-16 pb-24">
+        <div class="flex items-center gap-4 mb-8 lg:mb-12" data-rv-seq="0.07,0.16,0.05">
+          <h2 id="tgoS1Title" class="tg-eyebrow text-ink/60 whitespace-nowrap" data-rv>01 / Core Domains</h2>
+          <span class="tgo-rule flex-1" data-rv="x" aria-hidden="true"></span>
+          <span class="tg-eyebrow text-ink/45 whitespace-nowrap hidden sm:inline" data-rv>Four disciplines · one trace</span>
+        </div>
+        <ol class="space-y-4 sm:space-y-6 lg:space-y-7" data-rv-seq="0.08,0.205,0.03">
+          <li class="tgo-line"><span class="tgo-mono text-[12px] sm:text-sm text-ink/45" data-rv>01</span>
+            <p class="tgo-big text-cobalt"><span class="tgo-w" data-rv>Microservice</span> <span class="tgo-w" data-rv>reliability</span> <span class="tgo-w" data-rv>&amp;</span> <span class="tgo-w" data-rv>observability.</span></p></li>
+          <li class="tgo-line"><span class="tgo-mono text-[12px] sm:text-sm text-ink/45" data-rv>02</span>
+            <p class="tgo-big text-amber2"><span class="tgo-w" data-rv>Predictive</span> <span class="tgo-w" data-rv>failure</span> <span class="tgo-w" data-rv>detection.</span></p></li>
+          <li class="tgo-line"><span class="tgo-mono text-[12px] sm:text-sm text-ink/45" data-rv>03</span>
+            <p class="tgo-big text-ink"><span class="tgo-w" data-rv>Distributed</span> <span class="tgo-w" data-rv>Systems.</span></p></li>
+          <li class="tgo-line"><span class="tgo-mono text-[12px] sm:text-sm text-ink/45" data-rv>04</span>
+            <p class="tgo-big text-verm"><span class="tgo-w" data-rv>Incident</span> <span class="tgo-w" data-rv>response.</span></p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Scene 02: signal topology (seeds disperse on the left) -->
+    <section id="tgoScene02" class="tgo-scene bg-stone2" aria-labelledby="tgoS2Title">
+      <div class="tgo-wrap h-full grid grid-cols-1 lg:grid-cols-12 gap-8 pt-16 pb-24">
+        <div class="hidden lg:flex lg:col-span-5 items-end">
+          <p class="tg-eyebrow text-ink/45 max-w-[260px] leading-[1.7]" data-rv-seq="0.27,0.34,0.05"><span data-rv class="inline-block">Each seed is a span.<br>Four beacons, four domains.</span></p>
+        </div>
+        <div class="lg:col-span-7 lg:col-start-6 flex flex-col justify-end lg:justify-center pb-2 lg:pb-0">
+          <div data-rv-seq="0.24,0.355,0.04">
+            <h2 id="tgoS2Title" class="tg-eyebrow text-ink/60" data-rv>02 / Signal Topology</h2>
+            <p class="tgo-sig mt-5 sm:mt-7 text-ink" data-rv>One anomaly.</p>
+            <p class="tgo-sig text-ink/55" data-rv>Every service traced.</p>
+            <p class="tgo-sig text-ink" data-rv>Failure predicted<span class="text-verm">.</span></p>
+            <p class="mt-6 max-w-[520px] text-[15px] sm:text-[16px] leading-relaxed text-ink/70" data-rv>
+              A slow dependency first shows up as a shift in span latency and errors. TraceGuard follows it along the call graph
+              and scores the risk of an SLO breach before the frontend feels it.
+            </p>
+            <div class="mt-6 flex flex-wrap gap-2" data-rv>
+              <span class="tg-pill hairline bg-ivory/70"><i class="tgo-dot" style="background:#2563EB"></i>Observability</span>
+              <span class="tg-pill hairline bg-ivory/70"><i class="tgo-dot" style="background:#D97706"></i>Predictive</span>
+              <span class="tg-pill hairline bg-ivory/70"><i class="tgo-dot" style="background:#0D9488"></i>Distributed</span>
+              <span class="tg-pill hairline bg-ivory/70"><i class="tgo-dot" style="background:#C43D2B"></i>Incident</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scene 03: pinned domain architecture with scroll-driven boxes -->
+    <section id="tgoScene03" class="relative bg-ivory" aria-labelledby="tgoS3Title">
+      <div class="tgo-wrap pt-[84px] sm:pt-[92px] pb-[112px]">
+        <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3" data-rv-seq="0.38,0.46,0.05">
+          <div data-rv>
+            <p class="tg-eyebrow text-ink/60">03 / Domain Architecture</p>
+            <h2 id="tgoS3Title" class="mt-2 font-display font-semibold tracking-[-.03em] text-[26px] sm:text-[34px] lg:text-[40px] leading-[1.05]">Four boxes. One pipeline.</h2>
+          </div>
+          <div class="flex items-center gap-2" data-rv>
+            <span id="tgoBoxCount" class="tg-pill hairline bg-white/60 h-8 !px-3" aria-live="polite">Box 01 / 04</span>
+            <button type="button" id="tgoOpenAll" class="tg-btn tg-btn-ghost !h-8 !px-3.5 !text-[12px]" aria-pressed="false">Open All</button>
+          </div>
+        </div>
+        <div class="mt-6 lg:mt-9 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10">
+          <div class="lg:col-span-7">
+            <div id="tgoBoxes" class="tgo-boxes" style="height:420px">
+              <div class="tgo-bhead" data-box="0"><button type="button" class="tgo-bbtn" aria-expanded="true" aria-controls="tgoDrawer0" data-tgo-box="0">
+                <span class="tgo-bnum">01</span><span class="tgo-bname">Observability</span><span class="tgo-btag hidden sm:inline">Collect</span><span class="tgo-bplus" aria-hidden="true"><i></i></span></button></div>
+              <div id="tgoDrawer0" class="tgo-drawer" role="region" aria-label="Observability" style="--tgo-c:#2563EB"><div class="tgo-drawer-in">
+                <p class="font-display font-medium text-[17px] sm:text-[19px] leading-snug tracking-[-.01em]">Every span, folded into 10-second windows per service.</p>
+                <dl class="tgo-io mt-3"><dt>IN</dt><dd>OTLP spans from the collector, via Kafka</dd><dt>OUT</dt><dd>rate · errors · p50/p95/p99 · call-graph edges</dd></dl></div></div>
+
+              <div class="tgo-bhead" data-box="1"><button type="button" class="tgo-bbtn" aria-expanded="false" aria-controls="tgoDrawer1" data-tgo-box="1">
+                <span class="tgo-bnum">02</span><span class="tgo-bname">Predictive Detection</span><span class="tgo-btag hidden sm:inline">Forecast</span><span class="tgo-bplus" aria-hidden="true"><i></i></span></button></div>
+              <div id="tgoDrawer1" class="tgo-drawer" role="region" aria-label="Predictive Detection" style="--tgo-c:#D97706"><div class="tgo-drawer-in">
+                <p class="font-display font-medium text-[17px] sm:text-[19px] leading-snug tracking-[-.01em]">Three minutes of history, one forecast for the next 60 seconds.</p>
+                <dl class="tgo-io mt-3"><dt>IN</dt><dd>18 windows across the call graph</dd><dt>OUT</dt><dd>breach probability · suspect services</dd></dl></div></div>
+
+              <div class="tgo-bhead" data-box="2"><button type="button" class="tgo-bbtn" aria-expanded="false" aria-controls="tgoDrawer2" data-tgo-box="2">
+                <span class="tgo-bnum">03</span><span class="tgo-bname">Distributed Systems</span><span class="tgo-btag hidden sm:inline">Stream</span><span class="tgo-bplus" aria-hidden="true"><i></i></span></button></div>
+              <div id="tgoDrawer2" class="tgo-drawer" role="region" aria-label="Distributed Systems" style="--tgo-c:#0D9488"><div class="tgo-drawer-in">
+                <p class="font-display font-medium text-[17px] sm:text-[19px] leading-snug tracking-[-.01em]">Eleven services, one ordered span stream, restart-safe consumers.</p>
+                <dl class="tgo-io mt-3"><dt>IN</dt><dd>Kafka topic otlp_spans · Chaos Mesh faults</dd><dt>OUT</dt><dd>idempotent windows · hot-standby predictor</dd></dl></div></div>
+
+              <div class="tgo-bhead" data-box="3"><button type="button" class="tgo-bbtn" aria-expanded="false" aria-controls="tgoDrawer3" data-tgo-box="3">
+                <span class="tgo-bnum">04</span><span class="tgo-bname">Incident Response</span><span class="tgo-btag hidden sm:inline">Respond</span><span class="tgo-bplus" aria-hidden="true"><i></i></span></button></div>
+              <div id="tgoDrawer3" class="tgo-drawer" role="region" aria-label="Incident Response" style="--tgo-c:#C43D2B"><div class="tgo-drawer-in">
+                <p class="font-display font-medium text-[17px] sm:text-[19px] leading-snug tracking-[-.01em]">Evidence first. A human approves every action.</p>
+                <dl class="tgo-io mt-3"><dt>IN</dt><dd>alert · traces · metrics · deploys</dd><dt>OUT</dt><dd>cited brief · reversible action · postmortem</dd></dl></div></div>
+              <div class="tgo-bend" aria-hidden="true"></div>
+            </div>
+          </div>
+          <aside class="lg:col-span-5" aria-label="Domain spec" data-rv-seq="0.40,0.47,0.05">
+            <div class="bg-sand rounded-[20px] overflow-hidden" data-rv>
+              <div class="relative h-[3px] bg-ink/10"><div id="tgoSpecBar" class="domain-gradient-bar absolute inset-0 origin-left" style="transform:scaleX(0)"></div></div>
+              <div id="tgoSpecBody" class="tgo-spec-body p-5 sm:p-7">
+                <div class="flex items-center justify-between gap-3">
+                  <span class="tg-eyebrow text-ink/70 flex items-center gap-2 min-w-0"><i id="tgoSpecDot" class="tgo-dot" style="background:#2563EB"></i><span id="tgoSpecEyebrow" class="truncate">01 · Observability</span></span>
+                  <span class="tg-eyebrow text-ink/45">Spec</span>
+                </div>
+                <h3 id="tgoSpecTitle" class="mt-3 sm:mt-4 font-display font-semibold tracking-[-.02em] text-[22px] sm:text-[28px] leading-[1.1]">Microservice reliability &amp; observability</h3>
+                <p id="tgoSpecDesc" class="mt-3 text-[14px] sm:text-[15px] leading-relaxed text-ink/70 hidden sm:block"></p>
+                <div id="tgoSpecTags" class="mt-4 sm:mt-5 flex flex-wrap gap-1.5 sm:gap-2"></div>
+                <pre id="tgoSpecCode" class="tg-code tgo-spec-code mt-5 hidden lg:block" aria-label="Sample payload"></pre>
+                <div class="mt-4 sm:mt-6 flex items-center justify-between gap-3">
+                  <button type="button" id="tgoSpecOpen" class="tg-btn tg-btn-ink !h-9" data-open-modal="exploreModal">Open Spec <span aria-hidden="true">→</span></button>
+                  <span class="tgo-mono text-[10.5px] tracking-[.08em] uppercase text-ink/45 text-right">Sample payload · illustrative</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scene 04: start & gateway finale -->
+    <section id="tgoScene04" class="relative" aria-labelledby="tgoS4Title">
+      <div id="tgoSeam" class="tgo-seam bg-ivory border-t border-ink/10">
+        <div class="tgo-wrap h-full flex items-end pb-5" data-rv-seq="0.79,0.84,0.04">
+          <div class="flex items-center gap-4 sm:gap-6 min-w-0" data-rv>
+            <h2 id="tgoS4Title" class="tg-eyebrow text-ink/70 whitespace-nowrap">04 / Start &amp; Gateway</h2>
+            <span class="hidden sm:block w-10 h-px bg-ink/25" aria-hidden="true"></span>
+            <span class="tg-eyebrow text-ink/80 flex items-center gap-2 whitespace-nowrap"><i class="tgo-dot tgo-blink" style="background:#0D9488"></i>System ready</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex">
+        <aside id="tgoPillar" class="tgo-pillar bg-sand flex flex-col items-center pt-10 gap-6" aria-hidden="true">
+          <span class="tgo-vlabel">TraceGuard / System ready — 04</span>
+          <span class="flex flex-col gap-2.5">
+            <i class="tgo-dot !w-1.5 !h-1.5" style="background:#2563EB"></i><i class="tgo-dot !w-1.5 !h-1.5" style="background:#D97706"></i>
+            <i class="tgo-dot !w-1.5 !h-1.5" style="background:#0D9488"></i><i class="tgo-dot !w-1.5 !h-1.5" style="background:#C43D2B"></i>
+          </span>
+        </aside>
+        <div class="flex-1 min-w-0 bg-char text-ivory">
+          <div class="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-12 pt-10 sm:pt-14">
+            <!-- Header row -->
+            <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-6" data-rv-seq="0.79,0.86,0.04">
+              <div data-rv>
+                <p class="tg-eyebrow text-ivory/50">Four domains · one control plane</p>
+                <p class="tgo-ready mt-3">Ready to trace<span class="text-verm">.</span></p>
+              </div>
+              <div class="flex flex-wrap gap-3" data-rv>
+                <button type="button" class="tg-btn tg-btn-verm !h-12 !px-6 !text-[14px]" data-open-modal="startModal">Start TraceGuard <span aria-hidden="true">→</span></button>
+                <button type="button" class="tg-btn tg-btn-ghost-dark !h-12 !px-5 !text-[14px]" data-open-modal="exportModal">Download Video</button>
+              </div>
+            </div>
+
+            <!-- Impact strip: measured numbers only (RESULTS.md) -->
+            <div class="mt-10 sm:mt-12 grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8" data-rv-seq="0.8,0.885,0.04">
+              <div data-rv><div class="h-[2px] bg-cobalt"></div><p class="mt-4 tg-eyebrow text-ivory/50">Observability</p>
+                <p class="tgo-impact mt-3">0.569</p><p class="mt-3 text-[13px] leading-snug text-ivory/65 max-w-[260px]">Test AUPRC — call-graph Transformer (vs 0.349 static SLO rule)</p></div>
+              <div data-rv><div class="h-[2px] bg-amber2"></div><p class="mt-4 tg-eyebrow text-ivory/50">Predictive</p>
+                <p class="tgo-impact mt-3">60 s</p><p class="mt-3 text-[13px] leading-snug text-ivory/65 max-w-[260px]">Median warning lead before an SLO incident (test, capped by the horizon)</p></div>
+              <div data-rv><div class="h-[2px] bg-teal2"></div><p class="mt-4 tg-eyebrow text-ivory/50">Distributed</p>
+                <p class="tgo-impact mt-3">51</p><p class="mt-3 text-[13px] leading-snug text-ivory/65 max-w-[260px]">Chaos Mesh fault episodes across 11 microservices, 8.0 h of traces</p></div>
+              <div data-rv><div class="h-[2px] bg-verm"></div><p class="mt-4 tg-eyebrow text-ivory/50">Incident</p>
+                <p class="tgo-impact mt-3">67%</p><p class="mt-3 text-[13px] leading-snug text-ivory/65 max-w-[260px]">Test SLO incidents warned before the breach</p></div>
+            </div>
+            <p class="mt-6 tgo-mono text-[11px] tracking-[.06em] text-ivory/45" data-rv-seq="0.82,0.9,0.04"><span data-rv class="inline-block">Measured on Online Boutique in a local kind cluster · see RESULTS.md</span></p>
+
+            <!-- Gateway cards -->
+            <div class="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5" data-rv-seq="0.83,0.91,0.04">
+              <button type="button" class="tgo-gate tg-card-white" style="--tgo-c:#2563EB" data-open-modal="signinModal" data-rv>
+                <i aria-hidden="true"></i>
+                <span class="tg-eyebrow text-ink/50">Gateway 01</span>
+                <span class="block mt-3 font-display font-semibold text-[26px] tracking-[-.02em] leading-none">Sign In</span>
+                <span class="block mt-3 text-[14px] leading-relaxed text-ink/65">Register this browser as a collector node: a copyable <span class="tgo-mono text-[12.5px]">tg-node</span> ID, saved with your name.</span>
+                <span class="mt-auto pt-6 flex items-center justify-between w-full"><span class="tgo-mono text-[11px] tracking-[.1em] uppercase text-cobalt">Generate node ID</span><span class="tgo-arrow" aria-hidden="true">→</span></span>
+              </button>
+              <button type="button" class="tgo-gate tg-card-white" style="--tgo-c:#0D9488" data-open-modal="loginModal" data-rv>
+                <i aria-hidden="true"></i>
+                <span class="tg-eyebrow text-ink/50">Gateway 02</span>
+                <span class="block mt-3 font-display font-semibold text-[26px] tracking-[-.02em] leading-none">Login</span>
+                <span class="block mt-3 text-[14px] leading-relaxed text-ink/65">Confirm a demo session (TLS 1.3 · MFA), keep your user label and open the TraceGuard Console.</span>
+                <span class="mt-auto pt-6 flex items-center justify-between w-full"><span class="tgo-mono text-[11px] tracking-[.1em] uppercase text-teal2">Open session</span><span class="tgo-arrow" aria-hidden="true">→</span></span>
+              </button>
+              <button type="button" class="tgo-gate tg-card-white" style="--tgo-c:#C43D2B" data-open-modal="exploreModal" data-rv>
+                <i aria-hidden="true"></i>
+                <span class="tg-eyebrow text-ink/50">Gateway 03</span>
+                <span class="block mt-3 font-display font-semibold text-[26px] tracking-[-.02em] leading-none">Explore System</span>
+                <span class="block mt-3 text-[14px] leading-relaxed text-ink/65">Walk the four-stage pipeline with a sample trace payload for every domain.</span>
+                <span class="mt-auto pt-6 flex items-center justify-between w-full"><span class="tgo-mono text-[11px] tracking-[.1em] uppercase text-verm">Inspect payloads</span><span class="tgo-arrow" aria-hidden="true">→</span></span>
+              </button>
+            </div>
+
+            <!-- Start the Work execution bar -->
+            <div class="tgo-work mt-5 rounded-[20px] p-5 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center" data-rv-seq="0.85,0.92,0.04">
+              <div class="lg:col-span-4 min-w-0" data-rv>
+                <p class="tg-eyebrow text-ivory/50">Start the Work · Backend bridge</p>
+                <p class="mt-2.5 flex items-start gap-2.5 text-[15px] font-medium leading-snug"><i id="tgoWorkDot" class="tgo-dot mt-[7px]" style="background:#9A968C"></i><span id="workStatusLabel" aria-live="polite">Backend not checked yet</span></p>
+                <div class="mt-3 flex flex-wrap items-center gap-2">
+                  <span id="tgoHealthPill" class="tg-pill border border-ivory/15 text-ivory/70">Not checked</span>
+                  <button type="button" id="tgoPing" class="tg-pill border border-ivory/15 text-ivory/80 hover:border-ivory/40 transition-colors duration-300">Ping health</button>
+                </div>
+              </div>
+              <div class="lg:col-span-6 min-w-0 relative" data-rv>
+                <pre id="workCurlPreview" class="tg-code tgo-curl" aria-label="cURL preview"></pre>
+                <button type="button" id="tgoCopyCurl" class="absolute top-2 right-2 tg-pill bg-ivory/10 text-ivory hover:bg-ivory/20 transition-colors duration-300">Copy</button>
+              </div>
+              <div class="lg:col-span-2 flex lg:justify-end" data-rv>
+                <button type="button" class="tg-btn tg-btn-teal !h-12 !px-6 !text-[14px] w-full lg:w-auto" data-open-modal="workModal">Start the Work <span aria-hidden="true">→</span></button>
+              </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="mt-14 pt-10 border-t border-ivory/10 grid grid-cols-1 md:grid-cols-3 gap-10 pb-32 sm:pb-28">
+              <div>
+                <p class="font-sans font-extrabold text-[22px] tracking-[.06em]">TRACEGUARD<span class="text-verm">.</span></p>
+                <p class="mt-3"><span id="tgoStatusPill" class="tg-pill border border-ivory/15 text-ivory/75"><i class="tgo-dot" style="background:#9A968C"></i><span>Status not checked</span></span></p>
+                <p class="mt-4 text-[14px] leading-relaxed text-ivory/60 max-w-[340px]">Predicts microservice failures from distributed traces, then hands each incident to a human-approved response agent. Console telemetry is simulated.</p>
+              </div>
+              <div>
+                <p class="tg-eyebrow text-ivory/45">Domain boxes</p>
+                <ul class="mt-3">
+                  <li><button type="button" class="tgo-flink" data-tgo-box="0"><b>01</b>Observability</button></li>
+                  <li><button type="button" class="tgo-flink" data-tgo-box="1"><b>02</b>Predictive AI</button></li>
+                  <li><button type="button" class="tgo-flink" data-tgo-box="2"><b>03</b>Distributed</button></li>
+                  <li><button type="button" class="tgo-flink" data-tgo-box="3"><b>04</b>Incident IR</button></li>
+                </ul>
+              </div>
+              <div>
+                <p class="tg-eyebrow text-ivory/45">Actions</p>
+                <ul class="mt-3">
+                  <li><button type="button" class="tgo-flink" data-open-console="jobs"><b>→</b>API Specs</button></li>
+                  <li><button type="button" class="tgo-flink" data-open-modal="exportModal"><b>→</b>Export Video</button></li>
+                  <li><button type="button" class="tgo-flink" data-tgo-replay><b>↺</b>Watch Again</button></li>
+                </ul>
+              </div>
+            </footer>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Scroll spacer: its height sets the reel length in scroll pixels -->
+<div id="tgoSpacer" class="tgo-spacer" aria-hidden="true"></div>
+
+<!-- Video reel transport bar -->
+<div id="tgoTransport" class="tgo-transport" role="group" aria-label="Reel transport">
+  <button type="button" class="tgo-tplay" data-tgo-play aria-pressed="false" aria-label="Play reel">
+    <svg class="tgo-i-play" width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.2v11.6c0 .5.6.9 1 .6l9.4-5.8a.7.7 0 0 0 0-1.2L2 .6c-.4-.3-1 .1-1 .6z" fill="currentColor"/></svg>
+    <svg class="tgo-i-pause" width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><rect x="1" y="1" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="7.5" y="1" width="3.5" height="12" rx="1" fill="currentColor"/></svg>
+  </button>
+  <span class="tgo-time"><b id="tgoTime" class="font-normal">00:00.0</b><span> / 00:14.0</span></span>
+  <div id="tgoTimeline" class="tgo-timeline" role="slider" tabindex="0" aria-label="Reel position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="00:00.0, 00 Hero">
+    <div class="tgo-track"><div id="tgoFill" class="tgo-fill"></div></div>
+    <span class="tgo-mark" style="left:18%" aria-hidden="true"></span><span class="tgo-mark" style="left:35%" aria-hidden="true"></span>
+    <span class="tgo-mark" style="left:48%" aria-hidden="true"></span><span class="tgo-mark" style="left:80%" aria-hidden="true"></span>
+    <div id="tgoHeadWrap" class="tgo-headwrap"><span class="tgo-head"></span></div>
+  </div>
+  <span class="tgo-chapter" aria-live="off"><i id="tgoChapterDot"></i><span id="tgoChapter">00 Hero</span></span>
+  <button type="button" id="tgoSpeed" class="tgo-tbtn tgo-speed" aria-label="Playback speed 1x">1x</button>
+  <button type="button" class="tgo-tbtn tgo-video" data-open-modal="exportModal" aria-label="Export video">
+    <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><rect x=".75" y="1.75" width="8.5" height="8.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M9.5 5l3.5-2v6L9.5 7z" fill="currentColor"/></svg><b class="font-normal">Video</b>
+  </button>
+</div>
+<button type="button" id="tgoTop" class="tgo-top" aria-label="Back to top" data-tgo-jump="top" tabindex="-1">
+  <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M7 15V1M1.5 6.5L7 1l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+</div>

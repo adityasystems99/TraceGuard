@@ -1,0 +1,11 @@
+# Only the web app is deployed to Vercel (see vercel.json). Upload nothing else: no Python
+# code, data, models, local keys (.local/), virtualenvs, kubeconfig or .env files.
+/*
+!/web
+!/vercel.json
+/web/node_modules
+/web/opening/e2e
+/web/dist
+/web/.env*
+/web/public/config.json
+/web/public/opening

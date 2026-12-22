@@ -1,0 +1,9 @@
+{
+  "name": "traceguard-opening-e2e",
+  "private": true,
+  "description": "Headless-Chrome checks for the opening reel and the Vercel build output (see README.md)",
+  "type": "commonjs",
+  "devDependencies": {
+    "puppeteer-core": "23.11.1"
+  }
+}

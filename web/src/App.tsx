@@ -169,7 +169,7 @@ export default function App() {
       <header>
         <div>
           <h1>TraceGuard</h1>
-          <p className="subtitle">Predicting microservice failures from distributed traces, before users notice</p>
+          <p className="subtitle">Predicting microservice failures from distributed traces, before users notice · <a className="intro-link" href="/opening/">Intro reel</a></p>
         </div>
         {control && (crMode === "live"
           ? <div className="badge live">LIVE MODE<small>polling the TraceGuard API</small></div>

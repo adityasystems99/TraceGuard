@@ -378,3 +378,21 @@ target is the cluster a human confirmed, that the values render with every produ
 that the named Secrets and images exist. It cannot show the release works: that takes a rollout
 and smoke tests against the real dependencies, which is why "gate passed" and "production-ready"
 are different statuses.
+
+**Content-Security-Policy (CSP).** A response header that tells the browser which sources a page
+may load scripts, styles, fonts and connections from. With `script-src 'self'` an injected
+`<script>` or a compromised CDN cannot run code, which is why the opening page moved its scripts
+into files on the same origin instead of loosening the policy.
+
+**Subresource Integrity (SRI).** An `integrity="sha384-..."` attribute on a `<script>` from another
+site: the browser hashes the downloaded file and refuses to run it if the hash differs. It turns a
+CDN from "trusted" into "verified"; the hosted build avoids the CDN entirely.
+
+**Content-hashed assets.** Putting a hash of the file's bytes in its name (`opening.8ac9dc3b29.js`)
+means a changed file gets a new URL, so the old one can be cached "forever" (`immutable`) without
+users ever seeing stale code after a deploy.
+
+**Build-time vs runtime configuration.** Vite bakes `VITE_*` variables into the bundle when it
+builds, so changing them needs a redeploy. The Docker image instead reads `config.json` at
+runtime, so one image serves every environment; on Vercel the build *is* the deployment, so the
+build writes that file.

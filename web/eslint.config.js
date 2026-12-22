@@ -5,7 +5,9 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist'] },
+  // opening/src/*.js are IIFE bodies wrapped by scripts/build-opening.mjs, not modules;
+  // public/opening is that script's generated output; opening/e2e is a separate Node package.
+  { ignores: ['dist', 'opening/src', 'opening/e2e', 'public/opening'] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ['**/*.{ts,tsx}'],

@@ -447,3 +447,34 @@ one file, no extra container in Docker's 16 GB, and enough for one laptop.
 - **Predictor scaling not changed.** One spans partition means one active predictor; replicas
   are standbys. The active-active design (partial-window builders + reducers) needs an owner
   decision and benchmarks; it is tracked in SCALABILITY_PLAN.md / PRODUCTION_READINESS.md.
+
+## 2026-12-22 — Vercel deployment of the web front end
+- **Only the static front end goes to Vercel.** Kafka, the predictor, PostgreSQL and the agent
+  need long-running processes and a cluster; Vercel runs static files and short functions. The
+  Vercel site is the recorded-run dashboard plus the opening reel; live mode points at an API that
+  runs elsewhere (`VITE_API_URL`, `VITE_AGENT_URL`, https only).
+- **`dist/config.json` is written at Vercel build time** (`scripts/write-static-config.mjs`), with
+  the same values the app would fall back to. Without it every page load logged a 404 for
+  `/config.json`. The Docker image still deletes it: there the deployment mounts its own file.
+  An invalid or plain-http endpoint fails the build instead of shipping a broken live mode.
+- **The opening reel is built, not hand-maintained.** Its sources moved from the ignored
+  `.local/` folder to `web/opening/src/`; `scripts/build-opening.mjs` (Node, so Vercel's build
+  image can run it, replacing a Python script) compiles Tailwind 3.4.17 at build time instead of
+  the Play CDN (which compiles in the browser and warns it is not for production), vendors
+  three.js r128 and the fonts from pinned npm packages, and moves the JavaScript into an external
+  file. Result: no inline scripts and no third-party origins, so the page runs under the
+  dashboard's unchanged CSP (`script-src 'self'`). Asset names carry a content hash and are cached
+  as immutable. A `--standalone` mode still writes the single-file version
+  (`opening/traceguard_opening.html`), with three.js from cdnjs pinned by Subresource Integrity.
+- **The opening page's backend bridge now matches the real API.** It used `/api/v1/health` and
+  `/api/v1/work/start`, which do not exist. It now takes an API base URL (from `config.json`, as
+  the dashboard does), pings the real `{base}/healthz`, and labels `/v1/work/start` and the two
+  other documented endpoints as a *proposed* contract. On a hosted page with no API configured it
+  sends nothing (no failing requests, no browser local-network prompt) and shows "No backend".
+- **Two Vercel configs, one checker.** `web/vercel.json` (Root Directory = web) and a root
+  `vercel.json` (repo imported as-is) must stay identical in headers and rewrites;
+  `npm run check:vercel` enforces it in CI. A root `.vercelignore` uploads only `web/`, so a CLI
+  deploy from the root never sends `.local/` (local keys), data, models or virtualenvs.
+- **Not verified:** a real Vercel deployment (no account or token here). Checked instead: the
+  exact Vercel build command, and the output served by a local emulation of the `vercel.json`
+  headers in headless Chrome.
