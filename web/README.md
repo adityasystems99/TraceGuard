@@ -24,7 +24,11 @@ Both import styles work:
 | Import | Settings |
 |---|---|
 | **Root Directory = `web`** (recommended) | Nothing else: `web/vercel.json` sets Vite, `npm ci`, `npm run build:vercel`, output `dist`. |
-| Repository root | Nothing else: `/vercel.json` runs the same build with `--prefix web`, output `web/dist`. `/.vercelignore` uploads only `web/`. |
+| Repository root | Nothing else: `/vercel.json` uses [Vercel services](https://vercel.com/docs/services) (beta): one service `web` (root `web/`, Vite, same build, output `dist`), public at `/` through the catch-all rewrite. `/.vercelignore` uploads only `web/`. |
+
+The root services config has no bindings: the dashboard calls the API and the agent from the
+browser (URLs from `config.json`), and bindings only reach server-side code. The backends stay
+on Kubernetes: their Kafka consumers, model files and kubectl approvals do not fit Vercel.
 
 Use Node 24 (`engines` in `package.json`; set it in Project Settings → Node.js Version).
 
@@ -56,7 +60,9 @@ The backend (Kafka, predictor, PostgreSQL, agent) cannot run on Vercel.
 `vercel.json` sends a strict Content-Security-Policy (`script-src 'self'`, no eval, no framing),
 `nosniff`, `Referrer-Policy`, `Permissions-Policy`, and COOP on every response; hashed files
 under `/assets/` and `/opening/assets/` are cached for a year (`immutable`); `config.json` is
-`no-cache`. The root `vercel.json` must carry identical headers: `npm run check:vercel` enforces it.
+`no-cache`. The `web` service in the root `vercel.json` must carry identical headers and rewrites:
+`npm run check:vercel` enforces it (and that no build key sits at the top level, the catch-all
+rewrite comes last, and every binding names another service).
 The one deliberately broad directive is `connect-src ... https:` so a Live-mode API on any https
 origin works; narrow it to your API's origin if you only use one.
 

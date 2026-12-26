@@ -104,7 +104,8 @@ npm run build                                                         # static s
 ```
 
 Deploy on Vercel: import the repo. Either set **Root Directory = `web`** (recommended) or leave
-the repository root: `/vercel.json` then builds the same site with `--prefix web`. Details,
+the repository root: `/vercel.json` then uses Vercel services (beta) with one public service,
+`web`, mounted at `/`, which runs the same build. Details,
 headers and the build output are in [web/README.md](web/README.md).
 
 Optional **build-time** variables (redeploy after changing them; both must be `https://` URLs, the

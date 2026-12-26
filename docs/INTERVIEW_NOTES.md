@@ -406,3 +406,9 @@ are retried with exponential backoff plus random jitter, so many open pages do n
 action. If the answer to a POST is lost, retrying could run the action twice, so the page sends a
 decision once and relies on the server: the agent answers 409 to a second decision on the same
 approval, which makes the operation idempotent from the caller's side.
+
+**Vercel services and bindings.** Services let one Vercel project build several apps from one
+repository and route paths to them on one domain; a service is private unless a top-level rewrite
+points at it. A binding gives one service the internal URL of another as an environment variable,
+but only server-side code can read it, so a browser app like this dashboard still needs public
+backend URLs (here from `config.json`).

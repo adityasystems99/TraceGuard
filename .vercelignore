@@ -1,4 +1,4 @@
-# Only the web app is deployed to Vercel (see vercel.json). Upload nothing else: no Python
+# Only the web app is deployed to Vercel (the one service in vercel.json). Upload nothing else: no Python
 # code, data, models, local keys (.local/), virtualenvs, kubeconfig or .env files.
 /*
 !/web

@@ -36,6 +36,8 @@
   CSP unchanged), and splits the bundle. Checked locally: lint, `npm test`, `check:vercel`, the exact
   `build:vercel` command, and the output served with the `vercel.json` headers in headless Chrome.
   Not done: a real Vercel deployment (no account here). The backend cannot run on Vercel.
+  Since 2026-12-26 the root `/vercel.json` uses Vercel services (beta): one public service `web` at
+  `/`, no bindings (task 14.8); `web/vercel.json` is unchanged.
 - **Next:** the owner supplies the inputs in docs/DEPLOYMENT.md; then the gate, approval, Secrets,
   push, install, smoke tests. Separately, the gates in PRODUCTION_READINESS.md (load/failover
   tests, backup/restore drill, predictor scaling decision) must pass before "production-ready".
@@ -154,3 +156,4 @@
 - [ ] 14.5 Deploy to a real Vercel project and check the live headers — blocked: needs the owner's Vercel account.
 - [x] 14.6 Standalone `frontend/` at the repo root (split build of the opening page: index.html, css/, js/, fonts/), generated from `web/opening/src` — *done when* CI rebuilds it with no diff and the browser suites pass on it.
 - [x] 14.7 Console view 06 · Live TraceGuard reads the real API (`/predict`, `/history`, `/health`) and agent (`/incidents`, `/approvals`, `/tasks`) with timeouts, retries, a circuit breaker and operator actions — *done when* the mocked live suite passes on all builds and the view shows real data from the running services.
+- [x] 14.8 Root `vercel.json` in Vercel services mode: one public service `web` at `/`, no bindings (browser-only frontends; backends stay on Kubernetes) — *done when* it validates against Vercel's schema and `check:vercel` passes, failing on broken variants.

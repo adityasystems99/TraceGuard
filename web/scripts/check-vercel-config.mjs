@@ -1,6 +1,7 @@
 // Checks the two Vercel configs (repo-root vercel.json and web/vercel.json) before deploying.
-// The root one exists so importing the repository without "Root Directory = web" still builds
-// the dashboard; both must send the same security headers and run the same build.
+// web/vercel.json is used when the project's Root Directory is web. The root one uses Vercel
+// services (beta): one public service "web" rooted at web/, mounted at / by the catch-all
+// rewrite. Both must send the same security headers and run the same build.
 // Run: npm run check:vercel (also in CI). Exits 1 with the reasons on any problem.
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -25,13 +26,44 @@ const web = load(join(WEB, "vercel.json"));
 const root = load(join(ROOT, "vercel.json"));
 const pkg = load(join(WEB, "package.json"));
 
+// Keys Vercel rejects at the top level of a services config (they belong to a service).
+const SERVICE_ONLY = ["functions", "installCommand", "buildCommand", "devCommand", "ignoreCommand", "outputDirectory", "framework"];
+const NAME = /^[a-z]([a-z0-9_-]*[a-z0-9])?$/;
+
+function checkServices(root) {
+  const services = root.services && typeof root.services === "object" ? root.services : {};
+  const names = Object.keys(services);
+  check(names.length > 0, "vercel.json must define services");
+  for (const key of SERVICE_ONLY) check(!(key in root), `vercel.json: "${key}" is not allowed at the top level with services`);
+  for (const name of names) {
+    const s = services[name];
+    check(NAME.test(name), `service name "${name}" must be lowercase letters, digits, - or _`);
+    check(typeof s.root === "string" && existsSync(join(ROOT, s.root)), `service "${name}": root must be an existing folder`);
+    for (const b of s.bindings ?? []) {
+      // A binding injects the target's internal URL into the calling service; Vercel sets env.
+      check(b.type === "service" && b.format === "url", `service "${name}": a binding needs type "service" and format "url"`);
+      check(b.service in services && b.service !== name, `service "${name}": binding target "${b.service}" must be another service`);
+      check(/^[A-Z][A-Z0-9_]*$/.test(b.env ?? ""), `service "${name}": binding env must be an UPPER_CASE variable name`);
+    }
+  }
+  const rewrites = root.rewrites ?? [];
+  for (const r of rewrites) {
+    if (typeof r.destination === "object") check(r.destination.service in services, `rewrite ${r.source} targets unknown service "${r.destination.service}"`);
+  }
+  const catchAll = rewrites.findIndex((r) => r.source === "/(.*)");
+  check(catchAll === rewrites.length - 1, "the catch-all /(.*) rewrite must exist and come last");
+  check(rewrites[catchAll]?.destination?.service === "web", "the catch-all /(.*) rewrite must go to the web service");
+  return services.web ?? {};
+}
+
 if (web && root && pkg) {
-  check(isDeepStrictEqual(web.headers, root.headers), "vercel.json and web/vercel.json must have identical headers");
-  check(isDeepStrictEqual(web.rewrites, root.rewrites), "vercel.json and web/vercel.json must have identical rewrites");
-  check(web.buildCommand === "npm run build:vercel", 'web/vercel.json buildCommand must be "npm run build:vercel"');
-  check(root.buildCommand === "npm run build:vercel --prefix web", 'vercel.json buildCommand must be "npm run build:vercel --prefix web"');
-  check(web.installCommand === "npm ci" && root.installCommand === "npm ci --prefix web", "install must use npm ci (lockfile)");
-  check(web.outputDirectory === "dist" && root.outputDirectory === "web/dist", "outputDirectory must be dist / web/dist");
+  const svc = checkServices(root);
+  check(svc.root === "web" && svc.framework === "vite", 'service "web" must have root "web" and framework "vite"');
+  check(isDeepStrictEqual(web.headers, svc.headers), 'web/vercel.json and the "web" service must have identical headers');
+  check(isDeepStrictEqual(web.rewrites, svc.rewrites), 'web/vercel.json and the "web" service must have identical rewrites');
+  check(web.buildCommand === "npm run build:vercel" && svc.buildCommand === web.buildCommand, 'buildCommand must be "npm run build:vercel" in both');
+  check(web.installCommand === "npm ci" && svc.installCommand === web.installCommand, "install must use npm ci (lockfile) in both");
+  check(web.outputDirectory === "dist" && svc.outputDirectory === web.outputDirectory, "outputDirectory must be dist in both");
   check(/write-static-config\.mjs/.test(pkg.scripts?.["build:vercel"] ?? ""), "build:vercel must write dist/config.json");
   check(/build-opening\.mjs/.test(pkg.scripts?.build ?? ""), "build must build the opening page");
 
@@ -58,4 +90,4 @@ if (problems.length) {
   console.error("Vercel config check failed:\n- " + problems.join("\n- "));
   process.exit(1);
 }
-console.log("Vercel config check passed (root and web/vercel.json agree; strict CSP; config.json and opening page built).");
+console.log("Vercel config check passed (root services config and web/vercel.json agree; strict CSP; config.json and opening page built).");

@@ -513,3 +513,23 @@ one file, no extra container in Docker's 16 GB, and enough for one laptop.
 - **Follow-ups found by those checks:** `frontend/` no longer requests a `config.json` it does not
   have (a `<meta name="traceguard-config" content="">` tag; a hosted copy can point it at a file),
   and a poll requested while one is running now runs right after it, so a saved URL shows at once.
+
+## 2026-12-26 — Root `vercel.json` uses Vercel services (one public `web` service)
+- **Owner's request:** deploy as a Vercel project with services. Vercel's suggested config named
+  five services (`relay-*`, `vexreach-*`) that do not exist in this repository, so it was not used.
+- **Chosen:** one service, `web` (root `web/`, Vite, `npm ci`, `npm run build:vercel`, output
+  `dist`, the same headers and favicon rewrite as `web/vercel.json`), made public by the
+  catch-all `/(.*)` rewrite. `web/vercel.json` stays for Root Directory = web, which does not
+  depend on a beta feature. The owner confirmed this shape before it was applied.
+- **No bindings.** Bindings inject a service's internal URL into server-side code only. The
+  dashboard and the opening page call the API and agent from the browser, using `config.json`.
+  The one server-side call (agent → API, `TG_API_URL`) stays on Kubernetes: both backends run
+  Kafka consumers (Vercel's docs send those to Daemons), the API needs model files that are never
+  committed, and agent approvals run kubectl against the cluster.
+- **`frontend/` not added as a second service:** it is the same page as `/opening/`, and Vercel
+  passes the full path (`/frontend/...`) to a service, so it would need a prefix rewrite whose
+  behaviour for a plain static folder the docs do not describe.
+- **Checked:** both configs validate against Vercel's published schema (a broken copy is
+  rejected); `npm run check:vercel` passes and fails, with the right message, on six broken
+  variants (top-level build key, header drift, catch-all not last, unknown service, bad binding,
+  missing root). **Not verified:** a real Vercel build or `vercel dev` (no CLI or account here).
