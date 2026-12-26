@@ -25,7 +25,9 @@ var VIEWS = {
   pred: { el: 'tgcViewPred', eyebrow: '02 · Predictive detection', title: 'Predictive Failure Detection', color: C.pred },
   dist: { el: 'tgcViewDist', eyebrow: '03 · Distributed systems', title: 'Distributed Systems', color: C.dist },
   inc: { el: 'tgcViewInc', eyebrow: '04 · Incident response', title: 'Incident Response', color: C.inc },
-  jobs: { el: 'tgcViewJobs', eyebrow: '05 · Backend', title: 'Backend Jobs & API', color: C.ink }
+  jobs: { el: 'tgcViewJobs', eyebrow: '05 · Backend', title: 'Backend Jobs & API', color: C.ink },
+  // Rendered by 47-live.js from the real API and agent (no simulation).
+  live: { el: 'tgcViewLive', eyebrow: '06 · Live backend', title: 'Live TraceGuard', color: C.dist }
 };
 
 // The simulated checkout path. x/y place each node in the wide 822x380 topology (left to right);
@@ -626,6 +628,13 @@ region('bar', null, function () {
   var live = $('tgcLive');
   live.setAttribute('aria-pressed', String(S.live));
   setText($('tgcLiveLabel'), S.live ? 'Streaming' : 'Paused');
+  // View 06 shows real backend data: the simulation's range and stream controls do not apply there.
+  var real = S.view === 'live', sim = $('tgcSimPill');
+  $('tgcRange').style.display = real ? 'none' : '';
+  live.style.display = real ? 'none' : '';
+  sim.classList.toggle('is-real', real);
+  setText(sim, real ? 'Live data' : 'Simulated');
+  sim.title = real ? 'This view shows data from the real TraceGuard API and incident agent' : 'Every number in this view is generated in the page';
 }, true);
 
 // ===================================================================== view 00: command center
@@ -1071,6 +1080,7 @@ function setView(v) {
   $('tgcMain').scrollTop = 0;
   setDrawer(false);
   invalidate(ALL_REGIONS);
+  TG.bus.emit('console:view', { view: v });
 }
 
 function setDrawer(open) {
@@ -1289,4 +1299,4 @@ TG.bus.on('jobs:changed', function () { invalidate(['nav', 'ovJobs', 'jobsTable'
 // ===================================================================== init + public API
 newTrace();
 ALL_REGIONS.forEach(function (n) { dirty[n] = 1; });
-TG.consoleApp = { open: open, close: close, isOpen: isOpen };
+TG.consoleApp = { open: open, close: close, isOpen: isOpen, view: function () { return openState ? S.view : null; } };

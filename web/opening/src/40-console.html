@@ -64,6 +64,7 @@
   .tgc-live[aria-pressed="true"] .tgc-live-dot { background: #3ED3C4; animation: tgc-pulse 1.4s ease-in-out infinite; }
   @keyframes tgc-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
   .tgc-sim { flex: none; background: rgba(217, 119, 6, .12); color: #8a4b04; border: 1px solid rgba(217, 119, 6, .35); }
+  .tgc-sim.is-real { background: rgba(13, 148, 136, .12); color: #0b6b62; border-color: rgba(13, 148, 136, .4); }
 
   /* Segmented controls */
   .tgc-seg { display: inline-flex; flex: none; padding: 2px; gap: 2px; border-radius: 9999px; background: var(--tg-stone); border: 1px solid var(--tg-hair); }
@@ -245,6 +246,27 @@
   .tgc-banner .tg-code { background: rgba(20, 20, 19, .55); border: 1px solid var(--tg-hair-dark); border-radius: 10px; padding: .8rem .9rem; font-size: 11.5px; }
   .tgc-method { display: inline-flex; align-items: center; height: 20px; padding: 0 .45rem; border-radius: 5px; font: 600 10.5px "JetBrains Mono", monospace; letter-spacing: .06em; color: #fff; }
 
+  /* 06 · Live TraceGuard (real backend data, rendered by 47-live.js) */
+  .tgc-badge.is-live { background: var(--tg-dist); color: #fff; }
+  .tgc-lv-input { width: 100%; min-width: 0; height: 36px; padding: 0 .75rem; border-radius: 10px; border: 1px solid var(--tg-hair-dark);
+    background: rgba(20, 20, 19, .45); color: var(--tg-ivory); font: 400 12.5px "JetBrains Mono", monospace; }
+  .tgc-lv-input:focus-visible { outline: 2px solid var(--tg-dist); outline-offset: 2px; }
+  .tgc-lv-row { display: grid; grid-template-columns: 1fr; gap: .45rem; }
+  @media (min-width: 768px) { .tgc-lv-row { grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: .75rem; } }
+  .tgc-lv-err { font-size: 12px; color: #F3B4A8; overflow-wrap: anywhere; }
+  .tgc-lv-empty { padding: 1.1rem; font-size: 12.5px; color: rgba(20, 20, 19, .6); }
+  .tgc-lv-spark { display: block; width: 100%; height: 120px; }
+  .tgc-lv-btn { display: inline-flex; align-items: center; height: 28px; padding: 0 .7rem; border-radius: 9999px; font: 500 11.5px Inter, sans-serif;
+    border: 1px solid rgba(20, 20, 19, .2); background: #fff; color: var(--tg-ink); transition: background-color .2s ease, opacity .2s ease; }
+  .tgc-lv-btn:hover { background: var(--tg-stone); }
+  .tgc-lv-btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .tgc-lv-btn.is-ok { background: var(--tg-dist); border-color: var(--tg-dist); color: #fff; }
+  .tgc-lv-btn.is-bad { border-color: rgba(196, 61, 43, .6); color: var(--tg-inc); }
+  .tgc-lv-btn:focus-visible { outline: 2px solid var(--tg-obs); outline-offset: 2px; }
+  .tgc-lv-claim { font-size: 12.5px; line-height: 1.55; color: rgba(20, 20, 19, .8); }
+  .tgc-lv-ev { font: 400 10.5px "JetBrains Mono", monospace; color: rgba(20, 20, 19, .5); overflow-wrap: anywhere; }
+  #tgcLiveIncidents tr { cursor: pointer; }
+
   @media (prefers-reduced-motion: reduce) {
     #tgSystemApp, #tgcNav, .tgc-scrim, .tgc-fill, .tgc-kpi { transition: none !important; }
     .tgc-live-dot, .tgc-chaos-s i { animation: none !important; }
@@ -277,6 +299,7 @@
           <li><button type="button" class="tgc-nav-btn" data-view="dist" style="--acc:#0D9488"><span class="tgc-nav-num">03</span><span>Distributed Systems</span></button></li>
           <li><button type="button" class="tgc-nav-btn" data-view="inc" style="--acc:#C43D2B"><span class="tgc-nav-num">04</span><span>Incident Response</span><span id="tgcIncBadge" class="tgc-badge" title="Open and mitigated incidents">0</span></button></li>
           <li><button type="button" class="tgc-nav-btn" data-view="jobs" style="--acc:#F6F4EE"><span class="tgc-nav-num">05</span><span>Backend Jobs &amp; API</span><span id="tgcJobBadge" class="tgc-badge" title="Jobs in history">0</span></button></li>
+          <li><button type="button" class="tgc-nav-btn" data-view="live" style="--acc:#0D9488"><span class="tgc-nav-num">06</span><span>Live TraceGuard</span><span id="tgcLiveBadge" class="tgc-badge" title="Real backend connection">off</span></button></li>
         </ul>
       </nav>
       <div class="px-4 pt-4 pb-5 border-t border-ivory/10">
@@ -314,7 +337,7 @@
           <button type="button" id="tgcLive" class="tgc-live" data-act="live" aria-pressed="true" aria-label="Simulated telemetry stream: play or pause">
             <span class="tgc-live-dot" aria-hidden="true"></span><span id="tgcLiveLabel">Streaming</span>
           </button>
-          <span class="tg-pill tgc-sim" title="Every number in this console is generated in the page">Simulated</span>
+          <span id="tgcSimPill" class="tg-pill tgc-sim" title="Every number in this view is generated in the page">Simulated</span>
         </div>
         <div class="tgc-a-act">
           <button type="button" class="tg-btn tg-btn-ghost tgc-act-btn" data-open-modal="workModal" aria-label="Backend Bridge">
@@ -614,7 +637,7 @@
             <section class="mt-6 sm:mt-8" aria-labelledby="tgcContractH">
               <div class="flex flex-wrap items-end justify-between gap-2 mb-3">
                 <div><div class="tgc-k">REST integration contract · proposed</div><h3 id="tgcContractH" class="tgc-title mt-1">Backend endpoints</h3></div>
-                <p class="text-[12px] text-ink/55 max-w-lg">Paths are relative to the API base URL. Only <span class="tgc-mono">/healthz</span> exists in the TraceGuard API today; the other three are a proposed contract for integrators, and this page calls only <span class="tgc-mono">/healthz</span> and <span class="tgc-mono">/v1/work/start</span>.</p>
+                <p class="text-[12px] text-ink/55 max-w-lg">Paths are relative to the API base URL. Of the four below, only <span class="tgc-mono">/healthz</span> exists in the TraceGuard API today; the other three are a proposed contract for integrators. The endpoints that do exist (<span class="tgc-mono">/predict</span>, <span class="tgc-mono">/history</span>, <span class="tgc-mono">/health</span> on the API; <span class="tgc-mono">/incidents</span>, <span class="tgc-mono">/approvals</span>, <span class="tgc-mono">/tasks</span> on the agent) are used by <button type="button" class="tgc-link" data-view="live">06 · Live TraceGuard</button>.</p>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                 <article class="tgc-panel p-4 sm:p-5 min-w-0">
@@ -681,6 +704,88 @@ Accept: application/json</pre>
                 </article>
               </div>
             </section>
+          </div>
+
+          <!-- ============================================ 06 · Live TraceGuard (real data only) -->
+          <div id="tgcViewLive" class="tgc-view" hidden>
+            <section class="tgc-banner" aria-labelledby="tgcLiveH">
+              <div class="domain-gradient-bar h-[2px]" aria-hidden="true"></div>
+              <div class="p-4 sm:p-6">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="tgc-k">Real backend · nothing on this view is simulated</div>
+                    <h3 id="tgcLiveH" class="font-display font-semibold text-[20px] sm:text-[24px] tracking-tight mt-1">Live TraceGuard</h3>
+                    <p class="text-[12.5px] text-ivory/65 mt-1.5 max-w-2xl leading-relaxed">Predictions come from the TraceGuard API, and incidents, approvals and tasks from the incident agent. Data refreshes every 5 s while this view is open. If a service is unreachable, its panels stay empty; they never show made-up numbers.</p>
+                  </div>
+                  <button type="button" class="tg-btn tg-btn-ghost-dark h-8 text-[12px]" data-lv="refresh">Refresh now</button>
+                </div>
+                <div class="mt-5 space-y-3">
+                  <div class="tgc-lv-row">
+                    <span class="tgc-k">API</span>
+                    <code id="tgcLvApiBase" class="tgc-mono text-[12.5px] text-ivory/85 break-all min-w-0"></code>
+                    <span id="tgcLvApiState"></span>
+                  </div>
+                  <form id="tgcLvAgentForm" class="tgc-lv-row" novalidate>
+                    <label for="tgcLvAgentInput" class="tgc-k">Agent</label>
+                    <input id="tgcLvAgentInput" class="tgc-lv-input" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="http://localhost:8001" aria-describedby="tgcLvAgentErr">
+                    <span class="flex items-center gap-2"><button type="submit" class="tg-btn tg-btn-teal h-8 text-[12px]">Save</button><span id="tgcLvAgentState"></span></span>
+                  </form>
+                  <p id="tgcLvAgentErr" class="tgc-lv-err" aria-live="polite"></p>
+                  <p class="text-[11.5px] text-ivory/45">The API base URL is set in <button type="button" class="tgc-link" data-open-modal="workModal">Backend bridge</button>. A browser can only reach a service that allows this page's origin (CORS: <span class="tgc-mono">TG_CORS_ORIGINS</span>).</p>
+                </div>
+              </div>
+            </section>
+
+            <div id="tgcLvKpis" class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mt-5 sm:mt-6"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 mt-5 sm:mt-6">
+              <section class="tgc-panel lg:col-span-7" aria-labelledby="tgcLvRiskH">
+                <header class="tgc-ph">
+                  <div><div class="tgc-k">API · /history + /predict</div><h3 id="tgcLvRiskH" class="tgc-title mt-1">Risk ratio over recent windows</h3></div>
+                  <span id="tgcLvRiskMeta" class="tgc-mono text-[11px] text-ink/55"></span>
+                </header>
+                <div id="tgcLvSpark" class="px-4 sm:px-5 py-4"></div>
+                <div class="tgc-cap"><span><i style="border-color:#0D9488"></i>risk ratio (score ÷ alert threshold)</span><span><i class="is-dash" style="border-color:#C43D2B"></i>1.0 = alert threshold</span></div>
+              </section>
+              <section class="tgc-panel tgc-sand lg:col-span-5" aria-labelledby="tgcLvSuspH" aria-live="polite">
+                <header class="tgc-ph"><div><div class="tgc-k">API · ranked suspects</div><h3 id="tgcLvSuspH" class="tgc-title mt-1">Where the risk is</h3></div></header>
+                <div id="tgcLvSuspects" class="px-4 sm:px-5 py-4"></div>
+              </section>
+            </div>
+
+            <section class="tgc-panel mt-5 sm:mt-6" aria-labelledby="tgcLvSvcH">
+              <header class="tgc-ph"><div><div class="tgc-k">API · per service, latest window</div><h3 id="tgcLvSvcH" class="tgc-title mt-1">Services</h3></div></header>
+              <div class="tgc-xscroll">
+                <table class="tgc-table">
+                  <thead><tr><th scope="col">Service</th><th scope="col">Abnormality (robust z)</th><th scope="col">p95 inside</th><th scope="col">Suspect</th></tr></thead>
+                  <tbody id="tgcLvServices"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 mt-5 sm:mt-6">
+              <section class="tgc-panel lg:col-span-7" aria-labelledby="tgcLvIncH">
+                <header class="tgc-ph"><div><div class="tgc-k">Agent · /incidents</div><h3 id="tgcLvIncH" class="tgc-title mt-1">Incidents</h3></div><span id="tgcLvIncMeta" class="tgc-mono text-[11px] text-ink/55"></span></header>
+                <div class="tgc-xscroll">
+                  <table class="tgc-table">
+                    <thead><tr><th scope="col">Incident</th><th scope="col">Status</th><th scope="col">Severity</th><th scope="col">Root cause</th><th scope="col">Planner</th><th scope="col">Opened</th></tr></thead>
+                    <tbody id="tgcLiveIncidents"></tbody>
+                  </table>
+                </div>
+              </section>
+              <section id="tgcLvBrief" class="tgc-panel tgc-sand lg:col-span-5" aria-live="polite" aria-label="Incident brief"></section>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 mt-5 sm:mt-6">
+              <section class="tgc-panel" aria-labelledby="tgcLvApprH">
+                <header class="tgc-ph"><div><div class="tgc-k">Agent · /approvals · human in the loop</div><h3 id="tgcLvApprH" class="tgc-title mt-1">Pending approvals</h3></div></header>
+                <div id="tgcLvApprovals"></div>
+              </section>
+              <section class="tgc-panel" aria-labelledby="tgcLvTaskH">
+                <header class="tgc-ph"><div><div class="tgc-k">Agent · /tasks</div><h3 id="tgcLvTaskH" class="tgc-title mt-1">Open follow-up tasks</h3></div></header>
+                <div id="tgcLvTasks"></div>
+              </section>
+            </div>
           </div>
 
         </div>

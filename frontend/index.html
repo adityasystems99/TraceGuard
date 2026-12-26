@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F4EE">
+<title>TraceGuard — Predict microservice failures before they happen</title>
+<meta name="description" content="TraceGuard: microservice reliability and observability, predictive failure detection, distributed systems and incident response.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/tailwind.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/opening.css">
+<link rel="stylesheet" href="css/modals.css">
+<link rel="stylesheet" href="css/console.css">
+</head>
+<body>
+<!-- ===== 10-opening.html ===== -->
+<div id="tgOpening">
+<!-- Header: brand, domain strip, reel controls; inverts to charcoal in Scene 04 -->
+<header id="tgoHeader" class="tgo-header" aria-label="TraceGuard">
+  <div class="tgo-header-bg"></div>
+  <div class="tgo-header-dark"></div>
+  <div id="tgoProgress" class="tgo-progress" aria-hidden="true"></div>
+  <div class="relative h-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-5 min-w-0">
+      <button type="button" class="flex items-center gap-3 min-w-0" data-tgo-jump="top" aria-label="TraceGuard, back to the start">
+        <span class="tgo-monogram" aria-hidden="true">TG.</span>
+        <span class="font-sans font-extrabold tracking-[.14em] text-[14px] sm:text-[15px]">TRACEGUARD</span>
+      </button>
+      <span class="hidden lg:block w-px h-5 bg-current opacity-20" aria-hidden="true"></span>
+      <p class="tgo-strip tgo-strip-full" aria-label="Domains">
+        <i style="background:#2563EB"></i>Observability<span class="mx-2 opacity-40">/</span><i style="background:#D97706"></i>Predictive failure detection<span class="mx-2 opacity-40">/</span><i style="background:#0D9488"></i>Distributed systems<span class="mx-2 opacity-40">/</span><i style="background:#C43D2B"></i>Incident response
+      </p>
+      <p class="tgo-strip tgo-strip-short" aria-hidden="true">
+        <i style="background:#2563EB"></i>Obs<span class="mx-2 opacity-40">/</span><i style="background:#D97706"></i>Predict<span class="mx-2 opacity-40">/</span><i style="background:#0D9488"></i>Dist<span class="mx-2 opacity-40">/</span><i style="background:#C43D2B"></i>IR
+      </p>
+    </div>
+    <nav class="flex items-center gap-2 flex-none" aria-label="Reel">
+      
+      <button type="button" class="tgo-hbtn hidden md:inline-flex" data-tgo-jump="flow">Explore the flow</button>
+      <button type="button" class="tgo-hbtn hidden md:inline-flex" data-open-modal="exportModal">Export Video</button>
+      <button type="button" class="tgo-hbtn inline-flex" data-tgo-play aria-pressed="false"><span class="tgo-pulse" aria-hidden="true"></span><span data-tgo-playlabel>Play Reel</span></button>
+      <button type="button" class="tgo-hbtn tgo-hbtn-solid inline-flex" data-tgo-jump="start">Start</button>
+    </nav>
+  </div>
+</header>
+
+<!-- Visual layers: dandelion canvas, WebGL glass slab, CSS glass fallback -->
+<canvas id="tgoSeeds" class="tgo-seeds" aria-hidden="true"></canvas>
+<canvas id="tgoGL" class="tgo-gl" aria-hidden="true"></canvas>
+<div id="tgoGlass" class="tgo-glass" aria-hidden="true"></div>
+
+<!-- Fixed stage; #filmStrip is translated only via translate3d(0,-y,0) -->
+<div class="tgo-stage">
+  <div id="filmStrip">
+
+    <!-- Scene 00: split hero -->
+    <section id="tgoScene00" class="tgo-scene" aria-labelledby="tgoHeroTitle">
+      <div class="absolute inset-x-0 top-0 h-[55%] bg-ivory"></div>
+      <div class="absolute inset-x-0 bottom-0 h-[45%] bg-sand"></div>
+      <div class="tgo-wrap h-full">
+        <div class="absolute left-5 sm:left-8 lg:left-12 top-[92px] sm:top-[104px] max-w-[300px]" data-rv-seq="intro">
+          <p class="tg-eyebrow text-ink/55" data-rv>00 / Predict before it breaks</p>
+          <p class="mt-3 text-[13px] leading-relaxed text-ink/60 hidden sm:block" data-rv>A reliability platform built on distributed traces from a real eleven-service shop.</p>
+        </div>
+      </div>
+      <h1 id="tgoHeroTitle" class="tgo-hero-word" aria-label="TraceGuard" data-rv-seq="intro"><span data-rv aria-hidden="true">T</span><span data-rv aria-hidden="true">R</span><span data-rv aria-hidden="true">A</span><span data-rv aria-hidden="true">C</span><span data-rv aria-hidden="true">E</span><span data-rv aria-hidden="true">G</span><span data-rv aria-hidden="true">U</span><span data-rv aria-hidden="true">A</span><span data-rv aria-hidden="true">R</span><span data-rv aria-hidden="true">D</span></h1>
+      <div class="absolute inset-x-0 bottom-0 h-[45%]">
+        <div class="tgo-wrap h-full flex items-end justify-between gap-8 pb-[104px] sm:pb-[96px]">
+          <div class="hidden sm:flex items-end gap-4" data-rv-seq="intro">
+            <span class="tgo-cue-line" data-rv data-rv-out="0.015,0.05" aria-hidden="true"></span>
+            <span class="tg-eyebrow text-ink/60" data-rv data-rv-out="0.015,0.05">Scroll to trace<br><span class="text-ink/40">or play the 14 s reel</span></span>
+          </div>
+          <div class="ml-auto max-w-[460px] text-right" data-rv-seq="intro">
+            <p class="text-[15px] sm:text-[17px] leading-[1.5] text-ink/80" data-rv>
+              TraceGuard reads the traces of every microservice, forecasts SLO breaches before they land,
+              keeps a distributed pipeline steady under chaos and hands each incident to a human-approved response agent.
+            </p>
+            <p class="mt-4 flex flex-wrap justify-end gap-x-4 gap-y-1 tgo-mono text-[10.5px] tracking-[.14em] uppercase text-ink/60" data-rv>
+              <span><i class="tgo-dot mr-1.5 !w-1.5 !h-1.5" style="background:#2563EB"></i>Observe</span>
+              <span><i class="tgo-dot mr-1.5 !w-1.5 !h-1.5" style="background:#D97706"></i>Predict</span>
+              <span><i class="tgo-dot mr-1.5 !w-1.5 !h-1.5" style="background:#0D9488"></i>Distribute</span>
+              <span><i class="tgo-dot mr-1.5 !w-1.5 !h-1.5" style="background:#C43D2B"></i>Respond</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scene 01: core domains -->
+    <section id="tgoScene01" class="tgo-scene bg-ivory" aria-labelledby="tgoS1Title">
+      <div class="tgo-wrap h-full flex flex-col justify-center pt-16 pb-24">
+        <div class="flex items-center gap-4 mb-8 lg:mb-12" data-rv-seq="0.07,0.16,0.05">
+          <h2 id="tgoS1Title" class="tg-eyebrow text-ink/60 whitespace-nowrap" data-rv>01 / Core Domains</h2>
+          <span class="tgo-rule flex-1" data-rv="x" aria-hidden="true"></span>
+          <span class="tg-eyebrow text-ink/45 whitespace-nowrap hidden sm:inline" data-rv>Four disciplines · one trace</span>
+        </div>
+        <ol class="space-y-4 sm:space-y-6 lg:space-y-7" data-rv-seq="0.08,0.205,0.03">
+          <li class="tgo-line"><span class="tgo-mono text-[12px] sm:text-sm text-ink/45" data-rv>01</span>
+            <p class="tgo-big text-cobalt"><span class="tgo-w" data-rv>Microservice</span> <span class="tgo-w" data-rv>reliability</span> <span class="tgo-w" data-rv>&amp;</span> <span class="tgo-w" data-rv>observability.</span></p></li>
+          <li class="tgo-line"><span class="tgo-mono text-[12px] sm:text-sm text-ink/45" data-rv>02</span>
+            <p class="tgo-big text-amber2"><span class="tgo-w" data-rv>Predictive</span> <span class="tgo-w" data-rv>failure</span> <span class="tgo-w" data-rv>detection.</span></p></li>
+          <li class="tgo-line"><span class="tgo-mono text-[12px] sm:text-sm text-ink/45" data-rv>03</span>
+            <p class="tgo-big text-ink"><span class="tgo-w" data-rv>Distributed</span> <span class="tgo-w" data-rv>Systems.</span></p></li>
+          <li class="tgo-line"><span class="tgo-mono text-[12px] sm:text-sm text-ink/45" data-rv>04</span>
+            <p class="tgo-big text-verm"><span class="tgo-w" data-rv>Incident</span> <span class="tgo-w" data-rv>response.</span></p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Scene 02: signal topology (seeds disperse on the left) -->
+    <section id="tgoScene02" class="tgo-scene bg-stone2" aria-labelledby="tgoS2Title">
+      <div class="tgo-wrap h-full grid grid-cols-1 lg:grid-cols-12 gap-8 pt-16 pb-24">
+        <div class="hidden lg:flex lg:col-span-5 items-end">
+          <p class="tg-eyebrow text-ink/45 max-w-[260px] leading-[1.7]" data-rv-seq="0.27,0.34,0.05"><span data-rv class="inline-block">Each seed is a span.<br>Four beacons, four domains.</span></p>
+        </div>
+        <div class="lg:col-span-7 lg:col-start-6 flex flex-col justify-end lg:justify-center pb-2 lg:pb-0">
+          <div data-rv-seq="0.24,0.355,0.04">
+            <h2 id="tgoS2Title" class="tg-eyebrow text-ink/60" data-rv>02 / Signal Topology</h2>
+            <p class="tgo-sig mt-5 sm:mt-7 text-ink" data-rv>One anomaly.</p>
+            <p class="tgo-sig text-ink/55" data-rv>Every service traced.</p>
+            <p class="tgo-sig text-ink" data-rv>Failure predicted<span class="text-verm">.</span></p>
+            <p class="mt-6 max-w-[520px] text-[15px] sm:text-[16px] leading-relaxed text-ink/70" data-rv>
+              A slow dependency first shows up as a shift in span latency and errors. TraceGuard follows it along the call graph
+              and scores the risk of an SLO breach before the frontend feels it.
+            </p>
+            <div class="mt-6 flex flex-wrap gap-2" data-rv>
+              <span class="tg-pill hairline bg-ivory/70"><i class="tgo-dot" style="background:#2563EB"></i>Observability</span>
+              <span class="tg-pill hairline bg-ivory/70"><i class="tgo-dot" style="background:#D97706"></i>Predictive</span>
+              <span class="tg-pill hairline bg-ivory/70"><i class="tgo-dot" style="background:#0D9488"></i>Distributed</span>
+              <span class="tg-pill hairline bg-ivory/70"><i class="tgo-dot" style="background:#C43D2B"></i>Incident</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scene 03: pinned domain architecture with scroll-driven boxes -->
+    <section id="tgoScene03" class="relative bg-ivory" aria-labelledby="tgoS3Title">
+      <div class="tgo-wrap pt-[84px] sm:pt-[92px] pb-[112px]">
+        <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3" data-rv-seq="0.38,0.46,0.05">
+          <div data-rv>
+            <p class="tg-eyebrow text-ink/60">03 / Domain Architecture</p>
+            <h2 id="tgoS3Title" class="mt-2 font-display font-semibold tracking-[-.03em] text-[26px] sm:text-[34px] lg:text-[40px] leading-[1.05]">Four boxes. One pipeline.</h2>
+          </div>
+          <div class="flex items-center gap-2" data-rv>
+            <span id="tgoBoxCount" class="tg-pill hairline bg-white/60 h-8 !px-3" aria-live="polite">Box 01 / 04</span>
+            <button type="button" id="tgoOpenAll" class="tg-btn tg-btn-ghost !h-8 !px-3.5 !text-[12px]" aria-pressed="false">Open All</button>
+          </div>
+        </div>
+        <div class="mt-6 lg:mt-9 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10">
+          <div class="lg:col-span-7">
+            <div id="tgoBoxes" class="tgo-boxes" style="height:420px">
+              <div class="tgo-bhead" data-box="0"><button type="button" class="tgo-bbtn" aria-expanded="true" aria-controls="tgoDrawer0" data-tgo-box="0">
+                <span class="tgo-bnum">01</span><span class="tgo-bname">Observability</span><span class="tgo-btag hidden sm:inline">Collect</span><span class="tgo-bplus" aria-hidden="true"><i></i></span></button></div>
+              <div id="tgoDrawer0" class="tgo-drawer" role="region" aria-label="Observability" style="--tgo-c:#2563EB"><div class="tgo-drawer-in">
+                <p class="font-display font-medium text-[17px] sm:text-[19px] leading-snug tracking-[-.01em]">Every span, folded into 10-second windows per service.</p>
+                <dl class="tgo-io mt-3"><dt>IN</dt><dd>OTLP spans from the collector, via Kafka</dd><dt>OUT</dt><dd>rate · errors · p50/p95/p99 · call-graph edges</dd></dl></div></div>
+
+              <div class="tgo-bhead" data-box="1"><button type="button" class="tgo-bbtn" aria-expanded="false" aria-controls="tgoDrawer1" data-tgo-box="1">
+                <span class="tgo-bnum">02</span><span class="tgo-bname">Predictive Detection</span><span class="tgo-btag hidden sm:inline">Forecast</span><span class="tgo-bplus" aria-hidden="true"><i></i></span></button></div>
+              <div id="tgoDrawer1" class="tgo-drawer" role="region" aria-label="Predictive Detection" style="--tgo-c:#D97706"><div class="tgo-drawer-in">
+                <p class="font-display font-medium text-[17px] sm:text-[19px] leading-snug tracking-[-.01em]">Three minutes of history, one forecast for the next 60 seconds.</p>
+                <dl class="tgo-io mt-3"><dt>IN</dt><dd>18 windows across the call graph</dd><dt>OUT</dt><dd>breach probability · suspect services</dd></dl></div></div>
+
+              <div class="tgo-bhead" data-box="2"><button type="button" class="tgo-bbtn" aria-expanded="false" aria-controls="tgoDrawer2" data-tgo-box="2">
+                <span class="tgo-bnum">03</span><span class="tgo-bname">Distributed Systems</span><span class="tgo-btag hidden sm:inline">Stream</span><span class="tgo-bplus" aria-hidden="true"><i></i></span></button></div>
+              <div id="tgoDrawer2" class="tgo-drawer" role="region" aria-label="Distributed Systems" style="--tgo-c:#0D9488"><div class="tgo-drawer-in">
+                <p class="font-display font-medium text-[17px] sm:text-[19px] leading-snug tracking-[-.01em]">Eleven services, one ordered span stream, restart-safe consumers.</p>
+                <dl class="tgo-io mt-3"><dt>IN</dt><dd>Kafka topic otlp_spans · Chaos Mesh faults</dd><dt>OUT</dt><dd>idempotent windows · hot-standby predictor</dd></dl></div></div>
+
+              <div class="tgo-bhead" data-box="3"><button type="button" class="tgo-bbtn" aria-expanded="false" aria-controls="tgoDrawer3" data-tgo-box="3">
+                <span class="tgo-bnum">04</span><span class="tgo-bname">Incident Response</span><span class="tgo-btag hidden sm:inline">Respond</span><span class="tgo-bplus" aria-hidden="true"><i></i></span></button></div>
+              <div id="tgoDrawer3" class="tgo-drawer" role="region" aria-label="Incident Response" style="--tgo-c:#C43D2B"><div class="tgo-drawer-in">
+                <p class="font-display font-medium text-[17px] sm:text-[19px] leading-snug tracking-[-.01em]">Evidence first. A human approves every action.</p>
+                <dl class="tgo-io mt-3"><dt>IN</dt><dd>alert · traces · metrics · deploys</dd><dt>OUT</dt><dd>cited brief · reversible action · postmortem</dd></dl></div></div>
+              <div class="tgo-bend" aria-hidden="true"></div>
+            </div>
+          </div>
+          <aside class="lg:col-span-5" aria-label="Domain spec" data-rv-seq="0.40,0.47,0.05">
+            <div class="bg-sand rounded-[20px] overflow-hidden" data-rv>
+              <div class="relative h-[3px] bg-ink/10"><div id="tgoSpecBar" class="domain-gradient-bar absolute inset-0 origin-left" style="transform:scaleX(0)"></div></div>
+              <div id="tgoSpecBody" class="tgo-spec-body p-5 sm:p-7">
+                <div class="flex items-center justify-between gap-3">
+                  <span class="tg-eyebrow text-ink/70 flex items-center gap-2 min-w-0"><i id="tgoSpecDot" class="tgo-dot" style="background:#2563EB"></i><span id="tgoSpecEyebrow" class="truncate">01 · Observability</span></span>
+                  <span class="tg-eyebrow text-ink/45">Spec</span>
+                </div>
+                <h3 id="tgoSpecTitle" class="mt-3 sm:mt-4 font-display font-semibold tracking-[-.02em] text-[22px] sm:text-[28px] leading-[1.1]">Microservice reliability &amp; observability</h3>
+                <p id="tgoSpecDesc" class="mt-3 text-[14px] sm:text-[15px] leading-relaxed text-ink/70 hidden sm:block"></p>
+                <div id="tgoSpecTags" class="mt-4 sm:mt-5 flex flex-wrap gap-1.5 sm:gap-2"></div>
+                <pre id="tgoSpecCode" class="tg-code tgo-spec-code mt-5 hidden lg:block" aria-label="Sample payload"></pre>
+                <div class="mt-4 sm:mt-6 flex items-center justify-between gap-3">
+                  <button type="button" id="tgoSpecOpen" class="tg-btn tg-btn-ink !h-9" data-open-modal="exploreModal">Open Spec <span aria-hidden="true">→</span></button>
+                  <span class="tgo-mono text-[10.5px] tracking-[.08em] uppercase text-ink/45 text-right">Sample payload · illustrative</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scene 04: start & gateway finale -->
+    <section id="tgoScene04" class="relative" aria-labelledby="tgoS4Title">
+      <div id="tgoSeam" class="tgo-seam bg-ivory border-t border-ink/10">
+        <div class="tgo-wrap h-full flex items-end pb-5" data-rv-seq="0.79,0.84,0.04">
+          <div class="flex items-center gap-4 sm:gap-6 min-w-0" data-rv>
+            <h2 id="tgoS4Title" class="tg-eyebrow text-ink/70 whitespace-nowrap">04 / Start &amp; Gateway</h2>
+            <span class="hidden sm:block w-10 h-px bg-ink/25" aria-hidden="true"></span>
+            <span class="tg-eyebrow text-ink/80 flex items-center gap-2 whitespace-nowrap"><i class="tgo-dot tgo-blink" style="background:#0D9488"></i>System ready</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex">
+        <aside id="tgoPillar" class="tgo-pillar bg-sand flex flex-col items-center pt-10 gap-6" aria-hidden="true">
+          <span class="tgo-vlabel">TraceGuard / System ready — 04</span>
+          <span class="flex flex-col gap-2.5">
+            <i class="tgo-dot !w-1.5 !h-1.5" style="background:#2563EB"></i><i class="tgo-dot !w-1.5 !h-1.5" style="background:#D97706"></i>
+            <i class="tgo-dot !w-1.5 !h-1.5" style="background:#0D9488"></i><i class="tgo-dot !w-1.5 !h-1.5" style="background:#C43D2B"></i>
+          </span>
+        </aside>
+        <div class="flex-1 min-w-0 bg-char text-ivory">
+          <div class="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-12 pt-10 sm:pt-14">
+            <!-- Header row -->
+            <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-6" data-rv-seq="0.79,0.86,0.04">
+              <div data-rv>
+                <p class="tg-eyebrow text-ivory/50">Four domains · one control plane</p>
+                <p class="tgo-ready mt-3">Ready to trace<span class="text-verm">.</span></p>
+              </div>
+              <div class="flex flex-wrap gap-3" data-rv>
+                <button type="button" class="tg-btn tg-btn-verm !h-12 !px-6 !text-[14px]" data-open-modal="startModal">Start TraceGuard <span aria-hidden="true">→</span></button>
+                <button type="button" class="tg-btn tg-btn-ghost-dark !h-12 !px-5 !text-[14px]" data-open-modal="exportModal">Download Video</button>
+              </div>
+            </div>
+
+            <!-- Impact strip: measured numbers only (RESULTS.md) -->
+            <div class="mt-10 sm:mt-12 grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8" data-rv-seq="0.8,0.885,0.04">
+              <div data-rv><div class="h-[2px] bg-cobalt"></div><p class="mt-4 tg-eyebrow text-ivory/50">Observability</p>
+                <p class="tgo-impact mt-3">0.569</p><p class="mt-3 text-[13px] leading-snug text-ivory/65 max-w-[260px]">Test AUPRC — call-graph Transformer (vs 0.349 static SLO rule)</p></div>
+              <div data-rv><div class="h-[2px] bg-amber2"></div><p class="mt-4 tg-eyebrow text-ivory/50">Predictive</p>
+                <p class="tgo-impact mt-3">60 s</p><p class="mt-3 text-[13px] leading-snug text-ivory/65 max-w-[260px]">Median warning lead before an SLO incident (test, capped by the horizon)</p></div>
+              <div data-rv><div class="h-[2px] bg-teal2"></div><p class="mt-4 tg-eyebrow text-ivory/50">Distributed</p>
+                <p class="tgo-impact mt-3">51</p><p class="mt-3 text-[13px] leading-snug text-ivory/65 max-w-[260px]">Chaos Mesh fault episodes across 11 microservices, 8.0 h of traces</p></div>
+              <div data-rv><div class="h-[2px] bg-verm"></div><p class="mt-4 tg-eyebrow text-ivory/50">Incident</p>
+                <p class="tgo-impact mt-3">67%</p><p class="mt-3 text-[13px] leading-snug text-ivory/65 max-w-[260px]">Test SLO incidents warned before the breach</p></div>
+            </div>
+            <p class="mt-6 tgo-mono text-[11px] tracking-[.06em] text-ivory/45" data-rv-seq="0.82,0.9,0.04"><span data-rv class="inline-block">Measured on Online Boutique in a local kind cluster · see RESULTS.md</span></p>
+
+            <!-- Gateway cards -->
+            <div class="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5" data-rv-seq="0.83,0.91,0.04">
+              <button type="button" class="tgo-gate tg-card-white" style="--tgo-c:#2563EB" data-open-modal="signinModal" data-rv>
+                <i aria-hidden="true"></i>
+                <span class="tg-eyebrow text-ink/50">Gateway 01</span>
+                <span class="block mt-3 font-display font-semibold text-[26px] tracking-[-.02em] leading-none">Sign In</span>
+                <span class="block mt-3 text-[14px] leading-relaxed text-ink/65">Register this browser as a collector node: a copyable <span class="tgo-mono text-[12.5px]">tg-node</span> ID, saved with your name.</span>
+                <span class="mt-auto pt-6 flex items-center justify-between w-full"><span class="tgo-mono text-[11px] tracking-[.1em] uppercase text-cobalt">Generate node ID</span><span class="tgo-arrow" aria-hidden="true">→</span></span>
+              </button>
+              <button type="button" class="tgo-gate tg-card-white" style="--tgo-c:#0D9488" data-open-modal="loginModal" data-rv>
+                <i aria-hidden="true"></i>
+                <span class="tg-eyebrow text-ink/50">Gateway 02</span>
+                <span class="block mt-3 font-display font-semibold text-[26px] tracking-[-.02em] leading-none">Login</span>
+                <span class="block mt-3 text-[14px] leading-relaxed text-ink/65">Confirm a demo session (TLS 1.3 · MFA), keep your user label and open the TraceGuard Console.</span>
+                <span class="mt-auto pt-6 flex items-center justify-between w-full"><span class="tgo-mono text-[11px] tracking-[.1em] uppercase text-teal2">Open session</span><span class="tgo-arrow" aria-hidden="true">→</span></span>
+              </button>
+              <button type="button" class="tgo-gate tg-card-white" style="--tgo-c:#C43D2B" data-open-modal="exploreModal" data-rv>
+                <i aria-hidden="true"></i>
+                <span class="tg-eyebrow text-ink/50">Gateway 03</span>
+                <span class="block mt-3 font-display font-semibold text-[26px] tracking-[-.02em] leading-none">Explore System</span>
+                <span class="block mt-3 text-[14px] leading-relaxed text-ink/65">Walk the four-stage pipeline with a sample trace payload for every domain.</span>
+                <span class="mt-auto pt-6 flex items-center justify-between w-full"><span class="tgo-mono text-[11px] tracking-[.1em] uppercase text-verm">Inspect payloads</span><span class="tgo-arrow" aria-hidden="true">→</span></span>
+              </button>
+            </div>
+
+            <!-- Start the Work execution bar -->
+            <div class="tgo-work mt-5 rounded-[20px] p-5 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center" data-rv-seq="0.85,0.92,0.04">
+              <div class="lg:col-span-4 min-w-0" data-rv>
+                <p class="tg-eyebrow text-ivory/50">Start the Work · Backend bridge</p>
+                <p class="mt-2.5 flex items-start gap-2.5 text-[15px] font-medium leading-snug"><i id="tgoWorkDot" class="tgo-dot mt-[7px]" style="background:#9A968C"></i><span id="workStatusLabel" aria-live="polite">Backend not checked yet</span></p>
+                <div class="mt-3 flex flex-wrap items-center gap-2">
+                  <span id="tgoHealthPill" class="tg-pill border border-ivory/15 text-ivory/70">Not checked</span>
+                  <button type="button" id="tgoPing" class="tg-pill border border-ivory/15 text-ivory/80 hover:border-ivory/40 transition-colors duration-300">Ping health</button>
+                </div>
+              </div>
+              <div class="lg:col-span-6 min-w-0 relative" data-rv>
+                <pre id="workCurlPreview" class="tg-code tgo-curl" aria-label="cURL preview"></pre>
+                <button type="button" id="tgoCopyCurl" class="absolute top-2 right-2 tg-pill bg-ivory/10 text-ivory hover:bg-ivory/20 transition-colors duration-300">Copy</button>
+              </div>
+              <div class="lg:col-span-2 flex lg:justify-end" data-rv>
+                <button type="button" class="tg-btn tg-btn-teal !h-12 !px-6 !text-[14px] w-full lg:w-auto" data-open-modal="workModal">Start the Work <span aria-hidden="true">→</span></button>
+              </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="mt-14 pt-10 border-t border-ivory/10 grid grid-cols-1 md:grid-cols-3 gap-10 pb-32 sm:pb-28">
+              <div>
+                <p class="font-sans font-extrabold text-[22px] tracking-[.06em]">TRACEGUARD<span class="text-verm">.</span></p>
+                <p class="mt-3"><span id="tgoStatusPill" class="tg-pill border border-ivory/15 text-ivory/75"><i class="tgo-dot" style="background:#9A968C"></i><span>Status not checked</span></span></p>
+                <p class="mt-4 text-[14px] leading-relaxed text-ivory/60 max-w-[340px]">Predicts microservice failures from distributed traces, then hands each incident to a human-approved response agent. Console telemetry is simulated.</p>
+              </div>
+              <div>
+                <p class="tg-eyebrow text-ivory/45">Domain boxes</p>
+                <ul class="mt-3">
+                  <li><button type="button" class="tgo-flink" data-tgo-box="0"><b>01</b>Observability</button></li>
+                  <li><button type="button" class="tgo-flink" data-tgo-box="1"><b>02</b>Predictive AI</button></li>
+                  <li><button type="button" class="tgo-flink" data-tgo-box="2"><b>03</b>Distributed</button></li>
+                  <li><button type="button" class="tgo-flink" data-tgo-box="3"><b>04</b>Incident IR</button></li>
+                </ul>
+              </div>
+              <div>
+                <p class="tg-eyebrow text-ivory/45">Actions</p>
+                <ul class="mt-3">
+                  <li><button type="button" class="tgo-flink" data-open-console="jobs"><b>→</b>API Specs</button></li>
+                  <li><button type="button" class="tgo-flink" data-open-modal="exportModal"><b>→</b>Export Video</button></li>
+                  <li><button type="button" class="tgo-flink" data-tgo-replay><b>↺</b>Watch Again</button></li>
+                </ul>
+              </div>
+            </footer>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Scroll spacer: its height sets the reel length in scroll pixels -->
+<div id="tgoSpacer" class="tgo-spacer" aria-hidden="true"></div>
+
+<!-- Video reel transport bar -->
+<div id="tgoTransport" class="tgo-transport" role="group" aria-label="Reel transport">
+  <button type="button" class="tgo-tplay" data-tgo-play aria-pressed="false" aria-label="Play reel">
+    <svg class="tgo-i-play" width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.2v11.6c0 .5.6.9 1 .6l9.4-5.8a.7.7 0 0 0 0-1.2L2 .6c-.4-.3-1 .1-1 .6z" fill="currentColor"/></svg>
+    <svg class="tgo-i-pause" width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><rect x="1" y="1" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="7.5" y="1" width="3.5" height="12" rx="1" fill="currentColor"/></svg>
+  </button>
+  <span class="tgo-time"><b id="tgoTime" class="font-normal">00:00.0</b><span> / 00:14.0</span></span>
+  <div id="tgoTimeline" class="tgo-timeline" role="slider" tabindex="0" aria-label="Reel position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="00:00.0, 00 Hero">
+    <div class="tgo-track"><div id="tgoFill" class="tgo-fill"></div></div>
+    <span class="tgo-mark" style="left:18%" aria-hidden="true"></span><span class="tgo-mark" style="left:35%" aria-hidden="true"></span>
+    <span class="tgo-mark" style="left:48%" aria-hidden="true"></span><span class="tgo-mark" style="left:80%" aria-hidden="true"></span>
+    <div id="tgoHeadWrap" class="tgo-headwrap"><span class="tgo-head"></span></div>
+  </div>
+  <span class="tgo-chapter" aria-live="off"><i id="tgoChapterDot"></i><span id="tgoChapter">00 Hero</span></span>
+  <button type="button" id="tgoSpeed" class="tgo-tbtn tgo-speed" aria-label="Playback speed 1x">1x</button>
+  <button type="button" class="tgo-tbtn tgo-video" data-open-modal="exportModal" aria-label="Export video">
+    <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><rect x=".75" y="1.75" width="8.5" height="8.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M9.5 5l3.5-2v6L9.5 7z" fill="currentColor"/></svg><b class="font-normal">Video</b>
+  </button>
+</div>
+<button type="button" id="tgoTop" class="tgo-top" aria-label="Back to top" data-tgo-jump="top" tabindex="-1">
+  <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M7 15V1M1.5 6.5L7 1l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+</div>
+<!-- ===== 30-modals.html ===== -->
+<!-- ============================== Sign in (cobalt) ============================== -->
+<div id="signinModal" class="tg-modal tgm" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="tgmSigninTitle" aria-describedby="tgmSigninDesc" style="--tgm-accent:#2563EB">
+  <div class="tg-modal-backdrop" data-modal-close></div>
+  <div class="tg-modal-panel tgm-panel" style="--tgm-w:540px">
+    <div class="tgm-bar"></div>
+    <header class="tgm-head">
+      <p class="tg-eyebrow tgm-eyebrow"><span class="tgm-dot"></span>Gateway · Sign in</p>
+      <h2 id="tgmSigninTitle" class="tgm-title">Register a collector node</h2>
+      <p id="tgmSigninDesc" class="tgm-lede">Name this browser session and get a collector ID that the console uses to label your work.</p>
+    </header>
+    <div class="tgm-body">
+      <form id="tgmSigninForm" class="tgm-stack" novalidate>
+        <div>
+          <label for="tgmSigninName" class="tgm-label">Name or team label</label>
+          <input id="tgmSigninName" class="tgm-input" type="text" maxlength="40" autocomplete="nickname" spellcheck="false" placeholder="e.g. Payments SRE" aria-describedby="tgmSigninErr">
+          <p id="tgmSigninErr" class="tgm-msg" data-kind="err" aria-live="polite"></p>
+        </div>
+        <p id="tgmSigninCurrent" class="tgm-small tgm-muted" hidden></p>
+        <div class="tgm-note">
+          <span class="tg-pill tgm-pill-hair">Local demo</span>
+          <p>No account is created and nothing is sent to a server. The label and a random collector ID stay in this browser's localStorage.</p>
+        </div>
+        <div class="tgm-actions">
+          <button type="submit" class="tg-btn tgm-btn-accent">Generate collector ID</button>
+          <button type="button" class="tg-btn tg-btn-ghost" data-modal-close>Cancel</button>
+        </div>
+      </form>
+      <div id="tgmSigninDone" class="tgm-stack" hidden>
+        <p class="tgm-ok"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 9.2l2.3 2.3 4.7-4.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Collector registered · local demo session</p>
+        <div class="tgm-idbox">
+          <div class="min-w-0">
+            <p class="tgm-label">Collector ID</p>
+            <code id="tgmSigninId" class="tgm-id">tg-node-00000000</code>
+          </div>
+          <button type="button" id="tgmSigninCopy" class="tg-btn tg-btn-ghost tgm-btn-sm">Copy</button>
+        </div>
+        <dl class="tgm-kv">
+          <div><dt>Label</dt><dd id="tgmSigninWho"></dd></div>
+          <div><dt>Stored in</dt><dd>This browser only (localStorage)</dd></div>
+          <div><dt>Account</dt><dd>None created: this is a local demo session</dd></div>
+        </dl>
+        <div class="tgm-actions">
+          <button type="button" class="tg-btn tgm-btn-accent" data-open-console="overview">Launch TraceGuard Console <span aria-hidden="true">→</span></button>
+          <button type="button" id="tgmSigninAgain" class="tg-btn tg-btn-ghost">Use another label</button>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="tgm-x" data-modal-close aria-label="Close sign in"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+  </div>
+</div>
+
+<!-- ============================== Login (teal) ============================== -->
+<div id="loginModal" class="tg-modal tgm" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="tgmLoginTitle" aria-describedby="tgmLoginDesc" style="--tgm-accent:#0D9488">
+  <div class="tg-modal-backdrop" data-modal-close></div>
+  <div class="tg-modal-panel tgm-panel" style="--tgm-w:540px">
+    <div class="tgm-bar"></div>
+    <header class="tgm-head">
+      <p class="tg-eyebrow tgm-eyebrow"><span class="tgm-dot"></span>Gateway · Login</p>
+      <h2 id="tgmLoginTitle" class="tgm-title">Open an operator session</h2>
+      <p id="tgmLoginDesc" class="tgm-lede">A simulated two-step login. Nothing is authenticated and no credentials leave this page.</p>
+    </header>
+    <div class="tgm-body tgm-stack">
+      <ol class="tgm-steps" aria-label="Login progress">
+        <li class="tgm-step">01 Identity</li>
+        <li class="tgm-step">02 MFA code</li>
+        <li class="tgm-step">03 Session</li>
+      </ol>
+      <form id="tgmLoginStep1" class="tgm-stack" novalidate>
+        <div>
+          <label for="tgmLoginUser" class="tgm-label">Operator label</label>
+          <input id="tgmLoginUser" class="tgm-input" type="text" maxlength="40" autocomplete="nickname" spellcheck="false" placeholder="e.g. On-call SRE" aria-describedby="tgmLoginUserErr">
+          <p id="tgmLoginUserErr" class="tgm-msg" data-kind="err" aria-live="polite"></p>
+        </div>
+        <div class="tgm-actions">
+          <button type="submit" class="tg-btn tgm-btn-accent">Continue <span aria-hidden="true">→</span></button>
+          <button type="button" class="tg-btn tg-btn-ghost" data-modal-close>Cancel</button>
+        </div>
+      </form>
+      <form id="tgmLoginStep2" class="tgm-stack" novalidate hidden>
+        <div class="tgm-otp">
+          <div>
+            <p class="tg-eyebrow" style="color:rgba(246,244,238,.55)">Simulated authenticator</p>
+            <p id="tgmLoginCodeShow" class="tgm-otp-code" aria-live="polite">000 000</p>
+          </div>
+          <span class="tg-pill" style="border:1px solid rgba(246,244,238,.25);color:rgba(246,244,238,.75)">Demo only</span>
+        </div>
+        <div>
+          <label for="tgmLoginCode" class="tgm-label">6-digit code for <span id="tgmLoginFor"></span></label>
+          <input id="tgmLoginCode" class="tgm-input tgm-otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······" aria-describedby="tgmLoginCodeErr">
+          <p id="tgmLoginCodeErr" class="tgm-msg" data-kind="err" aria-live="polite"></p>
+        </div>
+        <div class="tgm-actions">
+          <button type="submit" class="tg-btn tgm-btn-accent">Verify code</button>
+          <button type="button" id="tgmLoginBack" class="tg-btn tg-btn-ghost">Back</button>
+        </div>
+      </form>
+      <div id="tgmLoginStep3" class="tgm-stack" hidden>
+        <p class="tgm-ok"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 9.2l2.3 2.3 4.7-4.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>TLS 1.3 / MFA verified (simulated session)</p>
+        <dl class="tgm-kv">
+          <div><dt>Operator</dt><dd id="tgmLoginWho"></dd></div>
+          <div><dt>Session</dt><dd id="tgmLoginSess" class="tgm-mono"></dd></div>
+          <div><dt>Factors</dt><dd>Label + one-time code (simulated)</dd></div>
+          <div><dt>Started</dt><dd id="tgmLoginAt"></dd></div>
+        </dl>
+        <p class="tgm-small tgm-muted">This is a demo session in your browser. No server verified a password, certificate or code.</p>
+        <div class="tgm-actions">
+          <button type="button" id="tgmLoginOpen" class="tg-btn tgm-btn-accent" data-open-console="overview">Open TraceGuard Console <span aria-hidden="true">→</span></button>
+          <button type="button" id="tgmLoginRestart" class="tg-btn tg-btn-ghost">Start over</button>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="tgm-x" data-modal-close aria-label="Close login"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+  </div>
+</div>
+
+<!-- ============================== Explore (vermilion) ============================== -->
+<div id="exploreModal" class="tg-modal tgm" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="tgmExploreTitle" style="--tgm-accent:#C43D2B">
+  <div class="tg-modal-backdrop" data-modal-close></div>
+  <div class="tg-modal-panel tgm-panel" style="--tgm-w:980px">
+    <div class="tgm-bar"></div>
+    <header class="tgm-head">
+      <p class="tg-eyebrow tgm-eyebrow"><span class="tgm-dot"></span>Explore · Pipeline</p>
+      <h2 id="tgmExploreTitle" class="tgm-title">One trace, four stages</h2>
+      <p class="tgm-lede">Follow a request from span to incident. Each stage shows what it adds and an example payload. Use the arrow keys to move between stages.</p>
+    </header>
+    <div class="tgm-body">
+      <div id="tgmExploreTabs" class="tgm-ptabs" role="tablist" aria-label="Pipeline stages"></div>
+      <div id="tgmExplorePanel" class="tgm-xgrid" role="tabpanel" tabindex="0">
+        <div class="tgm-stack" style="gap:14px">
+          <p id="tgmExEyebrow" class="tg-eyebrow" style="color:var(--tgm-c)"></p>
+          <h3 id="tgmExName" class="tgm-h3"></h3>
+          <p id="tgmExDesc" class="tgm-small" style="font-size:14px;line-height:1.6;color:rgba(20,20,19,.72)"></p>
+          <div>
+            <p class="tgm-label">Stack</p>
+            <ul id="tgmExStack" class="tgm-tags"></ul>
+          </div>
+          <div class="tgm-actions">
+            <button type="button" id="tgmExConsole" class="tg-btn tg-btn-ghost" data-open-console="obs">Open in console <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+        <div class="tgm-codecard">
+          <div class="tgm-codehead">
+            <span id="tgmExFile">trace.json</span>
+            <button type="button" id="tgmExCopy" class="tgm-codebtn">Copy JSON</button>
+          </div>
+          <pre id="tgmExCode" class="tg-code tgm-code" tabindex="0" aria-label="Example trace payload"></pre>
+        </div>
+      </div>
+      <p class="tgm-small tgm-muted" style="margin-top:18px">Payloads are illustrative examples of each stage's shape, not live data.</p>
+    </div>
+    <button type="button" class="tgm-x" data-modal-close aria-label="Close explore"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+  </div>
+</div>
+
+<!-- ============================== Start launchpad ============================== -->
+<div id="startModal" class="tg-modal tgm" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="tgmStartTitle" style="--tgm-accent:#141413">
+  <div class="tg-modal-backdrop" data-modal-close></div>
+  <div class="tg-modal-panel tgm-panel" style="--tgm-w:820px">
+    <div class="tgm-bar domain-gradient-bar"></div>
+    <header class="tgm-head">
+      <p class="tg-eyebrow tgm-eyebrow">04 · Start TraceGuard</p>
+      <h2 id="tgmStartTitle" class="tgm-title">Launchpad</h2>
+      <p class="tgm-lede">Four domains, one control plane. Enter the full console or pick one entry point.</p>
+    </header>
+    <div class="tgm-body tgm-stack" style="gap:22px">
+      <div id="tgmStartDomains" class="tgm-dgrid"></div>
+      <button type="button" class="tg-btn tg-btn-ink tgm-btn-xl" data-open-console="overview">Enter Full TraceGuard System Console <span aria-hidden="true">→</span></button>
+      <div id="tgmStartEntries" class="tgm-entries">
+        <button type="button" class="tgm-entry" data-tgm-goto="signinModal" style="--tgm-c:#2563EB"><span class="tgm-entry-dot"></span><span><span class="tgm-entry-k">Sign In</span><span class="tgm-entry-d">Generate a local collector ID</span></span><span class="tgm-entry-arrow" aria-hidden="true">→</span></button>
+        <button type="button" class="tgm-entry" data-tgm-goto="loginModal" style="--tgm-c:#0D9488"><span class="tgm-entry-dot"></span><span><span class="tgm-entry-k">Login</span><span class="tgm-entry-d">Simulated MFA operator session</span></span><span class="tgm-entry-arrow" aria-hidden="true">→</span></button>
+        <button type="button" class="tgm-entry" data-tgm-goto="exploreModal" style="--tgm-c:#C43D2B"><span class="tgm-entry-dot"></span><span><span class="tgm-entry-k">Explore</span><span class="tgm-entry-d">Trace payloads for each pipeline stage</span></span><span class="tgm-entry-arrow" aria-hidden="true">→</span></button>
+        <button type="button" class="tgm-entry" data-tgm-goto="workModal" style="--tgm-c:#0D9488"><span class="tgm-entry-dot"></span><span><span class="tgm-entry-k">Start the Work</span><span class="tgm-entry-d">Call the backend, or run a dry run</span></span><span class="tgm-entry-arrow" aria-hidden="true">→</span></button>
+        <button type="button" class="tgm-entry" data-tgm-goto="exportModal" style="--tgm-c:#D97706"><span class="tgm-entry-dot"></span><span><span class="tgm-entry-k">Export Video</span><span class="tgm-entry-d">Record the 14 s reel as a video file</span></span><span class="tgm-entry-arrow" aria-hidden="true">→</span></button>
+      </div>
+    </div>
+    <button type="button" class="tgm-x" data-modal-close aria-label="Close launchpad"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+  </div>
+</div>
+
+<!-- ============================== Start the Work (backend bridge, teal) ============================== -->
+<div id="workModal" class="tg-modal tgm" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="tgmWorkTitle" style="--tgm-accent:#0D9488">
+  <div class="tg-modal-backdrop" data-modal-close></div>
+  <div class="tg-modal-panel tgm-panel" style="--tgm-w:1080px">
+    <div class="tgm-bar"></div>
+    <header class="tgm-head">
+      <p class="tg-eyebrow tgm-eyebrow"><span class="tgm-dot"></span>Backend bridge · proposed contract</p>
+      <h2 id="tgmWorkTitle" class="tgm-title">Start the Work</h2>
+      <p class="tgm-lede">Ping checks a TraceGuard API at <span class="tgm-mono">{base}/healthz</span>. Start the Work POSTs to <span class="tgm-mono">{base}/v1/work/start</span>, a proposed contract that the API in this repository does not implement yet. Without a backend, run the labelled simulated dry run.</p>
+    </header>
+    <div class="tgm-body">
+      <div class="tgm-work">
+        <!-- configuration -->
+        <div class="tgm-stack" style="gap:16px">
+          <div class="tgm-fields">
+            <div>
+              <div class="tgm-between" style="margin-bottom:6px">
+                <label for="tgmWorkUrl" class="tgm-label" style="margin:0">API base URL</label>
+                <button type="button" id="tgmWorkUrlReset" class="tgm-link">Reset to default</button>
+              </div>
+              <input id="tgmWorkUrl" class="tgm-input tgm-mono" type="url" placeholder="https://traceguard.example.com/api" inputmode="url" spellcheck="false" autocomplete="off" aria-describedby="tgmWorkUrlMsg">
+              <p id="tgmWorkUrlMsg" class="tgm-msg" aria-live="polite"></p>
+            </div>
+            <div>
+              <label for="tgmWorkToken" class="tgm-label">Bearer token (optional)</label>
+              <div class="tgm-inline">
+                <input id="tgmWorkToken" class="tgm-input tgm-mono" type="password" spellcheck="false" autocomplete="off" placeholder="kept in memory only" aria-describedby="tgmWorkTokenNote">
+                <button type="button" id="tgmWorkTokenShow" class="tg-btn tg-btn-ghost" aria-pressed="false" aria-controls="tgmWorkToken" style="height:44px">Show</button>
+              </div>
+              <p id="tgmWorkTokenNote" class="tgm-msg">Never saved. Previews show it as <span class="tgm-mono">Bearer ****</span>.</p>
+            </div>
+            <div>
+              <label for="tgmWorkCluster" class="tgm-label">Cluster ID</label>
+              <input id="tgmWorkCluster" class="tgm-input tgm-mono" type="text" maxlength="63" spellcheck="false" autocomplete="off" aria-describedby="tgmWorkClusterMsg">
+              <p id="tgmWorkClusterMsg" class="tgm-msg" aria-live="polite"></p>
+            </div>
+            <fieldset>
+              <legend class="tgm-label">Domains</legend>
+              <div id="tgmWorkDomains" class="tgm-checks"></div>
+              <p id="tgmWorkDomainsMsg" class="tgm-msg" data-kind="err" aria-live="polite"></p>
+            </fieldset>
+          </div>
+          <div class="tgm-actions" style="padding-top:0">
+            <button type="button" id="tgmWorkStart" class="tg-btn tg-btn-teal" style="height:44px;padding:0 1.3rem">Start the Work <span aria-hidden="true">→</span></button>
+            <button type="button" id="tgmWorkPing" class="tg-btn tg-btn-ghost" style="height:44px">Test Ping</button>
+            <button type="button" id="tgmWorkFetch" class="tg-btn tg-btn-ghost" style="height:44px">Copy fetch() Spec</button>
+          </div>
+          <div class="tgm-codecard">
+            <div class="tgm-codehead">
+              <span>cURL preview</span>
+              <button type="button" id="tgmWorkCurlCopy" class="tgm-codebtn">Copy</button>
+            </div>
+            <pre id="tgmWorkCurl" class="tg-code tgm-code tgm-curl" tabindex="0" aria-label="cURL preview"></pre>
+          </div>
+        </div>
+        <!-- execution -->
+        <div class="tgm-stack" style="gap:14px">
+          <div class="tgm-between">
+            <p class="tgm-label" style="margin:0">Execution</p>
+            <div class="tgm-status" aria-live="polite">
+              <span id="tgmWorkHealth" class="tgm-badge" title="Last health check">Health · unknown</span>
+              <span id="tgmWorkMode" class="tgm-badge">Mode · idle</span>
+              <span id="tgmWorkHttp" class="tgm-badge">HTTP · —</span>
+            </div>
+          </div>
+          <div id="tgmWorkFallback" class="tgm-banner" role="alert" hidden>
+            <div>
+              <p class="tgm-banner-t">Live backend call failed</p>
+              <p id="tgmWorkFallbackMsg" class="tgm-banner-d"></p>
+            </div>
+            <button type="button" id="tgmWorkSim" class="tg-btn tg-btn-ink">Run Simulated Backend</button>
+          </div>
+          <div class="tgm-codecard">
+            <div class="tgm-codehead">
+              <span>Terminal</span>
+              <button type="button" id="tgmWorkLogClear" class="tgm-codebtn">Clear</button>
+            </div>
+            <div id="tgmWorkLog" class="tg-code tgm-code tgm-log" role="log" aria-live="polite" aria-label="Execution log" tabindex="0"></div>
+          </div>
+          <div class="tgm-codecard">
+            <div class="tgm-codehead">
+              <span id="tgmWorkRespMeta">response.json</span>
+              <span class="tgm-row" style="gap:6px">
+                <button type="button" id="tgmWorkRespCopy" class="tgm-codebtn" disabled>Copy</button>
+                <button type="button" class="tgm-codebtn" data-open-console="jobs">View in Console <span aria-hidden="true">→</span></button>
+              </span>
+            </div>
+            <pre id="tgmWorkResp" class="tg-code tgm-code tgm-resp" tabindex="0" aria-label="Response JSON"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="tgm-x" data-modal-close aria-label="Close Start the Work"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+  </div>
+</div>
+
+<!-- ============================== Export video studio ============================== -->
+<div id="exportModal" class="tg-modal tgm" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="tgmExportTitle" style="--tgm-accent:#D97706">
+  <div class="tg-modal-backdrop" data-modal-close></div>
+  <div class="tg-modal-panel tgm-panel" style="--tgm-w:1140px">
+    <div class="tgm-bar domain-gradient-bar"></div>
+    <header class="tgm-head">
+      <p class="tg-eyebrow tgm-eyebrow"><span class="tgm-dot"></span>Video studio · 16:9</p>
+      <h2 id="tgmExportTitle" class="tgm-title">Export the 14-second reel</h2>
+      <p class="tgm-lede">All five scenes are drawn live on a canvas. Scrub to preview any moment, then record a real video file in your browser.</p>
+    </header>
+    <div class="tgm-body">
+      <div class="tgm-studio">
+        <div>
+          <div id="tgmExpScreen" class="tgm-screen">
+            <canvas id="tgmExpCanvas" width="1280" height="720" role="img" aria-label="Preview of the TraceGuard reel"></canvas>
+            <span id="tgmExpRec" class="tgm-rec" hidden>REC</span>
+          </div>
+          <div class="tgm-transport">
+            <button type="button" id="tgmExpPlay" class="tgm-play" aria-label="Play preview">
+              <svg id="tgmExpIcoPlay" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6L10.6 6z" fill="currentColor"/></svg>
+              <svg id="tgmExpIcoPause" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" hidden><path d="M2.5 1.5h2.4v9H2.5zM7.1 1.5h2.4v9H7.1z" fill="currentColor"/></svg>
+            </button>
+            <span id="tgmExpTime" class="tgm-time">00:00.0 / 00:14.0</span>
+            <div class="tgm-scrub">
+              <input type="range" id="tgmExpScrub" min="0" max="14" step="0.01" value="0" aria-label="Preview time in seconds" aria-valuetext="00:00.0">
+              <span class="tgm-tick" style="left:18%"></span><span class="tgm-tick" style="left:35%"></span>
+              <span class="tgm-tick" style="left:48%"></span><span class="tgm-tick" style="left:80%"></span>
+            </div>
+            <span id="tgmExpChapter" class="tg-pill tgm-chapter">00 Hero</span>
+          </div>
+        </div>
+        <aside class="tgm-stack" style="gap:16px" aria-label="Recording settings">
+          <div>
+            <p class="tgm-label" id="tgmExpResLabel">Resolution</p>
+            <div id="tgmExpRes" class="tgm-seg" role="radiogroup" aria-labelledby="tgmExpResLabel">
+              <button type="button" role="radio" aria-checked="true" data-res="720">720p HD</button>
+              <button type="button" role="radio" aria-checked="false" data-res="1080">1080p Full HD</button>
+            </div>
+          </div>
+          <dl>
+            <div class="tgm-side-k"><dt>Output</dt><dd id="tgmExpSize">1280 × 720</dd></div>
+            <div class="tgm-side-k"><dt>Format</dt><dd id="tgmExpFormat">detecting…</dd></div>
+            <div class="tgm-side-k"><dt>Length</dt><dd>14.0 s · 30 fps</dd></div>
+          </dl>
+          <div class="tgm-row">
+            <button type="button" id="tgmExpRecord" class="tg-btn tg-btn-verm">Record video</button>
+            <button type="button" id="tgmExpCancel" class="tg-btn tg-btn-ghost" hidden>Cancel</button>
+          </div>
+          <div>
+            <div class="tgm-between" style="margin-bottom:6px">
+              <span class="tgm-label" style="margin:0">Progress</span>
+              <span id="tgmExpPct" class="tgm-time">0%</span>
+            </div>
+            <div class="tgm-meter" role="progressbar" aria-label="Recording progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="tgmExpMeter"><span class="domain-gradient-bar" id="tgmExpFill"></span></div>
+          </div>
+          <p id="tgmExpMsg" class="tgm-msg" aria-live="polite" style="margin:0">Recording runs in real time (14 s). Keep this tab in front while it records.</p>
+          <a id="tgmExpLink" class="tgm-dl" href="#" hidden>Download file</a>
+        </aside>
+      </div>
+    </div>
+    <button type="button" class="tgm-x" data-modal-close aria-label="Close video studio"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+  </div>
+</div>
+<!-- ===== 40-console.html ===== -->
+<section id="tgSystemApp" class="fixed inset-0 z-[48] hidden" aria-label="TraceGuard System Console" aria-hidden="true" tabindex="-1">
+  <div class="tgc-shell">
+    <div class="tgc-scrim transition-opacity duration-300" data-act="drawer-close" aria-hidden="true"></div>
+
+    <!-- Charcoal navigation rail (drawer below 1024px) -->
+    <aside id="tgcNav" class="transition-transform duration-300" aria-label="Console navigation">
+      <div class="flex items-center gap-3 px-5 pt-5 pb-4">
+        <span class="tgc-monogram" aria-hidden="true">TG.<i></i></span>
+        <div class="min-w-0">
+          <div class="font-display font-bold text-[14px] tracking-[.16em]">TRACEGUARD</div>
+          <div class="tgc-mono text-[10.5px] tracking-[.1em] uppercase text-ivory/50 mt-0.5 whitespace-nowrap">Control Plane v2.4</div>
+        </div>
+        <button type="button" class="ml-auto lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-full border border-ivory/15 text-ivory/80" data-act="drawer-close" aria-label="Close navigation">
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+      </div>
+      <div class="domain-gradient-bar h-[2px] mx-5" aria-hidden="true"></div>
+      <nav class="flex-1 overflow-y-auto px-3 py-5 no-scrollbar">
+        <div class="tgc-mono text-[10px] tracking-[.16em] uppercase text-ivory/35 px-3 pb-2">Views</div>
+        <ul id="tgcNavList" class="space-y-0.5">
+          <li><button type="button" class="tgc-nav-btn" data-view="overview" style="--acc:#F6F4EE"><span class="tgc-nav-num">00</span><span>Command Center</span></button></li>
+          <li><button type="button" class="tgc-nav-btn" data-view="obs" style="--acc:#2563EB"><span class="tgc-nav-num">01</span><span>Observability</span></button></li>
+          <li><button type="button" class="tgc-nav-btn" data-view="pred" style="--acc:#D97706"><span class="tgc-nav-num">02</span><span>Predictive Detection</span></button></li>
+          <li><button type="button" class="tgc-nav-btn" data-view="dist" style="--acc:#0D9488"><span class="tgc-nav-num">03</span><span>Distributed Systems</span></button></li>
+          <li><button type="button" class="tgc-nav-btn" data-view="inc" style="--acc:#C43D2B"><span class="tgc-nav-num">04</span><span>Incident Response</span><span id="tgcIncBadge" class="tgc-badge" title="Open and mitigated incidents">0</span></button></li>
+          <li><button type="button" class="tgc-nav-btn" data-view="jobs" style="--acc:#F6F4EE"><span class="tgc-nav-num">05</span><span>Backend Jobs &amp; API</span><span id="tgcJobBadge" class="tgc-badge" title="Jobs in history">0</span></button></li>
+          <li><button type="button" class="tgc-nav-btn" data-view="live" style="--acc:#0D9488"><span class="tgc-nav-num">06</span><span>Live TraceGuard</span><span id="tgcLiveBadge" class="tgc-badge" title="Real backend connection">off</span></button></li>
+        </ul>
+      </nav>
+      <div class="px-4 pt-4 pb-5 border-t border-ivory/10">
+        <button type="button" class="tg-btn tg-btn-verm w-full" data-act="fault-random">
+          <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M7 0L0 8h5l-1 6 7-8H6l1-6z" fill="currentColor"/></svg>
+          Simulate Fault Event
+        </button>
+        <dl class="mt-4 space-y-1.5 text-[11.5px]">
+          <div class="flex items-center justify-between gap-3"><dt class="tgc-mono text-[10px] tracking-[.14em] uppercase text-ivory/40">Node</dt><dd id="tgcNodeId" class="tgc-mono text-ivory/80 truncate">not registered</dd></div>
+          <div class="flex items-center justify-between gap-3"><dt class="tgc-mono text-[10px] tracking-[.14em] uppercase text-ivory/40">Operator</dt><dd id="tgcUserLabel" class="text-ivory/80 truncate">guest operator</dd></div>
+        </dl>
+      </div>
+    </aside>
+
+    <div class="tgc-work">
+      <!-- Ivory command bar -->
+      <header id="tgcBar">
+        <button type="button" id="tgcToggle" class="tgc-a-tog tgc-icon-btn lg:hidden" data-act="drawer" aria-controls="tgcNav" aria-expanded="false" aria-label="Open navigation">
+          <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M0 1h16M0 6h16M0 11h10" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+        <div class="tgc-a-title">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="tgcEyebrow" class="tgc-k truncate">00 · Command Center</span>
+            <span id="tgcCluster" class="tgc-cluster" title="Cluster">tg-prod-eu-1</span>
+          </div>
+          <h2 id="tgcTitle" class="font-display font-semibold text-[16px] sm:text-[19px] leading-tight tracking-tight truncate mt-0.5">Command Center</h2>
+        </div>
+        <div class="tgc-a-ctl">
+          <div id="tgcRange" class="tgc-seg" role="group" aria-label="Time range">
+            <button type="button" data-range="15m" aria-pressed="false">15m</button>
+            <button type="button" data-range="1h" aria-pressed="true">1h</button>
+            <button type="button" data-range="6h" aria-pressed="false">6h</button>
+            <button type="button" data-range="24h" aria-pressed="false">24h</button>
+          </div>
+          <button type="button" id="tgcLive" class="tgc-live" data-act="live" aria-pressed="true" aria-label="Simulated telemetry stream: play or pause">
+            <span class="tgc-live-dot" aria-hidden="true"></span><span id="tgcLiveLabel">Streaming</span>
+          </button>
+          <span id="tgcSimPill" class="tg-pill tgc-sim" title="Every number in this view is generated in the page">Simulated</span>
+        </div>
+        <div class="tgc-a-act">
+          <button type="button" class="tg-btn tg-btn-ghost tgc-act-btn" data-open-modal="workModal" aria-label="Backend Bridge">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 1v3M10 1v3M2.5 4h9v3a4.5 4.5 0 01-9 0V4zM7 11.5V13" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+            <span class="hidden md:inline">Backend Bridge</span>
+          </button>
+          <button type="button" class="tg-btn tg-btn-ghost tgc-act-btn" data-open-modal="exportModal" aria-label="Video">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="3" width="9" height="8" rx="1.5" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M10 6l3-2v6l-3-2" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+            <span class="hidden md:inline">Video</span>
+          </button>
+          <button type="button" class="tg-btn tg-btn-ink tgc-act-btn" data-act="close" aria-label="Opening Reel: close the console">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M6 3L2 7l4 4M2.5 7H12" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+            <span class="hidden md:inline">Opening Reel</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="tgcMain">
+        <div class="tgc-wrap">
+
+          <!-- ============ 00 Command Center ============ -->
+          <div id="tgcViewOverview" class="tgc-view">
+            <div id="tgcKpis" class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4"></div>
+
+            <section class="tgc-panel tgc-sand mt-4 sm:mt-5 p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center gap-4 xl:gap-6" aria-labelledby="tgcChaosH">
+              <div class="xl:w-[320px] shrink-0">
+                <div class="tgc-k">Live chaos lab · simulated</div>
+                <h3 id="tgcChaosH" class="tgc-title mt-1">Inject a fault into the shared model</h3>
+                <p id="tgcChaosNote" class="text-[12.5px] text-ink/65 mt-1 leading-relaxed" aria-live="polite"></p>
+              </div>
+              <div id="tgcChaos" class="grid grid-cols-2 md:grid-cols-4 gap-2 flex-1 min-w-0">
+                <button type="button" class="tgc-chaos" data-fault="db" aria-pressed="false"><span class="tgc-chaos-k">payment-db-primary</span><span class="tgc-chaos-t">DB Pool Surge</span><span class="tgc-chaos-s"><i></i><span>Inject</span></span></button>
+                <button type="button" class="tgc-chaos" data-fault="retry" aria-pressed="false"><span class="tgc-chaos-k">checkout-svc</span><span class="tgc-chaos-t">Retry Storm</span><span class="tgc-chaos-s"><i></i><span>Inject</span></span></button>
+                <button type="button" class="tgc-chaos" data-fault="az" aria-pressed="false"><span class="tgc-chaos-k">us-east-1</span><span class="tgc-chaos-t">AZ Latency Spike</span><span class="tgc-chaos-s"><i></i><span>Inject</span></span></button>
+                <button type="button" class="tgc-chaos tgc-chaos-restore" data-fault="restore"><span class="tgc-chaos-k">all services</span><span class="tgc-chaos-t">Restore Nominal</span><span class="tgc-chaos-s"><i></i><span>Reset</span></span></button>
+              </div>
+            </section>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 mt-4 sm:mt-5">
+              <section class="tgc-panel lg:col-span-8" aria-labelledby="tgcLatH">
+                <header class="tgc-ph">
+                  <div><div class="tgc-k">Observability × Predictive · checkout path</div><h3 id="tgcLatH" class="tgc-title mt-1">P99 Latency &amp; Predictive Risk Trajectory</h3></div>
+                  <div id="tgcLatLegend" class="flex items-baseline gap-4 text-[13px]"></div>
+                </header>
+                <div class="px-2 sm:px-3 pt-3">
+                  <div id="tgcLatHost" class="tgc-chart h-[230px] sm:h-[280px]"><canvas id="tgcLatCanvas" role="img" aria-label="Simulated end-to-end p99 latency with forecast and SLO ceiling"></canvas></div>
+                </div>
+                <footer class="tgc-cap">
+                  <span><i style="color:#2563EB"></i>Observed p99</span>
+                  <span><i class="is-dash" style="color:#D97706"></i>ML forecast</span>
+                  <span><i class="is-dash" style="color:#C43D2B"></i>SLO ceiling</span>
+                  <span class="ml-auto">Simulated telemetry · time-compressed</span>
+                </footer>
+              </section>
+              <section class="tgc-panel lg:col-span-4 flex flex-col" aria-labelledby="tgcReadyH">
+                <header class="tgc-ph"><div><div class="tgc-k">Four domains</div><h3 id="tgcReadyH" class="tgc-title mt-1">Domain readiness</h3></div></header>
+                <ul id="tgcReadiness" class="px-4 sm:px-5 py-4 space-y-4 flex-1"></ul>
+                <footer class="tgc-cap">Scores react to the simulated system health</footer>
+              </section>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 mt-4 sm:mt-5">
+              <section class="tgc-panel" aria-labelledby="tgcOvIncH">
+                <header class="tgc-ph items-center">
+                  <div><div class="tgc-k">04 · Incident response</div><h3 id="tgcOvIncH" class="tgc-title mt-1">Active &amp; recent incidents</h3></div>
+                  <button type="button" class="tgc-link text-[12.5px]" data-view="inc">All incidents →</button>
+                </header>
+                <ul id="tgcOvInc"></ul>
+              </section>
+              <section class="tgc-panel" aria-labelledby="tgcOvJobsH">
+                <header class="tgc-ph items-center">
+                  <div><div class="tgc-k">05 · Backend</div><h3 id="tgcOvJobsH" class="tgc-title mt-1">Backend workflow history</h3></div>
+                  <button type="button" class="tgc-link text-[12.5px]" data-view="jobs">Jobs &amp; API →</button>
+                </header>
+                <ul id="tgcOvJobs"></ul>
+              </section>
+            </div>
+          </div>
+
+          <!-- ============ 01 Observability ============ -->
+          <div id="tgcViewObs" class="tgc-view" hidden>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+              <section class="tgc-panel lg:col-span-8 overflow-hidden" aria-labelledby="tgcTopoH">
+                <header class="tgc-ph">
+                  <div><div class="tgc-k">Service dependency graph · 7 nodes</div><h3 id="tgcTopoH" class="tgc-title mt-1">Microservice topology</h3></div>
+                  <div class="flex flex-wrap gap-x-4 gap-y-1 tgc-mono text-[10.5px] text-ink/60">
+                    <span><i class="tgc-legend-line" style="color:rgba(20,20,19,.6)"></i>Nominal</span>
+                    <span><i class="tgc-legend-line" style="color:#0D9488;border-top-style:dashed"></i>Breaker open</span>
+                    <span><i class="tgc-legend-line" style="color:#C43D2B;border-top-style:dashed"></i>Degraded</span>
+                  </div>
+                </header>
+                <div class="py-2">
+                  <svg id="tgcTopo" class="tgc-topo" viewBox="0 0 822 380" role="group" aria-label="Simulated service topology. Select a node to inspect it.">
+                    <defs>
+                      <pattern id="tgcDots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="rgba(20,20,19,.12)"/></pattern>
+                      <marker id="tgcArr-nom" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="rgba(20,20,19,.55)"/></marker>
+                      <marker id="tgcArr-open" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#0D9488"/></marker>
+                      <marker id="tgcArr-half" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#0D9488"/></marker>
+                      <marker id="tgcArr-deg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#C43D2B"/></marker>
+                    </defs>
+                    <rect x="-20" y="-20" width="880" height="460" fill="url(#tgcDots)"/>
+                    <g id="tgcTopoG"></g>
+                  </svg>
+                </div>
+                <footer class="tgc-cap"><span>Select a node to inspect it · edges follow breaker and health state</span><span class="ml-auto">Simulated telemetry</span></footer>
+              </section>
+              <section id="tgcSvcCard" class="tgc-panel tgc-sand lg:col-span-4 p-4 sm:p-5" aria-live="polite" aria-label="Selected service"></section>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 mt-4 sm:mt-5">
+              <section class="tgc-panel lg:col-span-7" aria-labelledby="tgcWfH">
+                <header class="tgc-ph items-center">
+                  <div class="min-w-0"><div class="tgc-k">OpenTelemetry · exemplar trace</div><h3 id="tgcWfH" class="tgc-title mt-1">Trace waterfall</h3>
+                    <p id="tgcTraceMeta" class="tgc-mono text-[10.5px] text-ink/50 mt-1 truncate"></p></div>
+                  <button type="button" class="tg-btn tg-btn-ghost h-8 text-[12px]" data-act="resample">Sample new trace</button>
+                </header>
+                <div id="tgcWaterfall" class="pb-2"></div>
+                <footer class="tgc-cap"><span>5 spans · select a span to inspect its attributes</span><span class="ml-auto">Simulated telemetry</span></footer>
+              </section>
+              <section class="tgc-code-panel lg:col-span-5" aria-labelledby="tgcSpanH">
+                <div class="tgc-code-head">
+                  <div class="min-w-0"><div id="tgcSpanH" class="tgc-mono text-[12px] text-ivory/90">span-attributes.json</div>
+                    <div id="tgcSpanName" class="tgc-mono text-[10.5px] text-ivory/45 mt-0.5 truncate"></div></div>
+                  <span class="tg-pill tgc-p-dline">OTLP v1.2</span>
+                </div>
+                <pre id="tgcSpanJson" class="tg-code max-h-[420px]"></pre>
+              </section>
+            </div>
+          </div>
+
+          <!-- ============ 02 Predictive ============ -->
+          <div id="tgcViewPred" class="tgc-view" hidden>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+              <section class="tgc-panel lg:col-span-8" aria-labelledby="tgcSatH">
+                <header class="tgc-ph">
+                  <div class="min-w-0"><div class="tgc-k">Saturation forecast · <span id="tgcSatMeta" class="normal-case tracking-normal"></span></div>
+                    <h3 id="tgcSatH" class="tgc-title mt-1">Actual vs. Predicted Saturation Corridor</h3></div>
+                  <div id="tgcHorizon" class="tgc-seg" role="group" aria-label="Forecast horizon">
+                    <button type="button" data-h="15" aria-pressed="false">+15m</button>
+                    <button type="button" data-h="30" aria-pressed="true">+30m</button>
+                    <button type="button" data-h="60" aria-pressed="false">+60m</button>
+                  </div>
+                </header>
+                <div class="px-2 sm:px-3 pt-3">
+                  <div id="tgcSatHost" class="tgc-chart h-[240px] sm:h-[300px]"><canvas id="tgcSatCanvas" role="img" aria-label="Simulated saturation with forecast corridor and 85 percent breach threshold"></canvas></div>
+                </div>
+                <footer class="tgc-cap">
+                  <span><i style="color:#141413"></i>Observed</span>
+                  <span><i class="is-dash" style="color:#D97706"></i>Forecast midpoint</span>
+                  <span><i style="color:rgba(217,119,6,.35);border-top-width:6px"></i>Confidence band</span>
+                  <span><i class="is-dash" style="color:#C43D2B"></i>85% threshold</span>
+                  <span class="ml-auto">Simulated telemetry · time-compressed</span>
+                </footer>
+              </section>
+              <section id="tgcVerdict" class="tgc-panel tgc-sand lg:col-span-4 p-4 sm:p-5" aria-live="polite" aria-label="Forecast verdict"></section>
+            </div>
+
+            <section class="tgc-panel mt-4 sm:mt-5" aria-labelledby="tgcRiskH">
+              <header class="tgc-ph items-center">
+                <div><div class="tgc-k">Ranked by breach risk over the horizon</div><h3 id="tgcRiskH" class="tgc-title mt-1">Early-warning risk queue</h3></div>
+                <span class="text-[12px] text-ink/55 max-w-md">Pre-emptive isolate trips the service’s breaker OPEN across the mesh and the topology. Select a service to pin it in the chart.</span>
+              </header>
+              <div class="tgc-xscroll">
+                <table class="tgc-table min-w-[760px]">
+                  <thead><tr><th>#</th><th>Service</th><th>Risk</th><th>Breach ETA</th><th>Top signal</th><th>Breaker</th><th class="text-right">Action</th></tr></thead>
+                  <tbody id="tgcRiskQueue"></tbody>
+                </table>
+              </div>
+              <footer class="tgc-cap"><span>Simulated forecasts · not model output</span></footer>
+            </section>
+          </div>
+
+          <!-- ============ 03 Distributed ============ -->
+          <div id="tgcViewDist" class="tgc-view" hidden>
+            <div id="tgcRegions" class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5"></div>
+            <section class="tgc-panel mt-4 sm:mt-5" aria-labelledby="tgcBrH">
+              <header class="tgc-ph items-center">
+                <div><div class="tgc-k">Mesh control · synced with topology and risk queue</div><h3 id="tgcBrH" class="tgc-title mt-1">Circuit breakers</h3></div>
+                <div id="tgcDistStats" class="flex items-baseline gap-5"></div>
+              </header>
+              <div class="tgc-xscroll">
+                <table class="tgc-table min-w-[780px]">
+                  <thead><tr><th>Service</th><th>Region</th><th>Health</th><th>Errors</th><th>Failures</th><th>Breaker state</th><th>Since</th></tr></thead>
+                  <tbody id="tgcBreakers"></tbody>
+                </table>
+              </div>
+              <footer class="tgc-cap"><span>Breaker changes are simulated · OPEN isolates the service everywhere in the console</span></footer>
+            </section>
+
+            <section class="tgc-panel tgc-sand mt-4 sm:mt-5 p-4 sm:p-6" aria-labelledby="tgcBpH">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8">
+                <div class="lg:col-span-3">
+                  <div class="tgc-k">Backpressure &amp; retry damping</div>
+                  <h3 id="tgcBpH" class="tgc-title mt-1">Storm guard</h3>
+                  <p class="text-[12.5px] text-ink/65 mt-2 leading-relaxed">Cap client retries and shorten deadlines to keep a retry storm from multiplying load. The model reacts on the next simulation step.</p>
+                </div>
+                <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-5 content-start">
+                  <div>
+                    <div class="flex items-baseline justify-between"><label for="tgcRetryCap" class="text-[13px] font-medium">Retry budget cap</label><output id="tgcRetryCapVal" for="tgcRetryCap" class="tgc-mono text-[12px]">10%</output></div>
+                    <input id="tgcRetryCap" class="tgc-range mt-1" type="range" min="2" max="40" step="1" value="10">
+                    <div class="flex justify-between tgc-mono text-[10px] text-ink/45"><span>2%</span><span>40%</span></div>
+                  </div>
+                  <div>
+                    <div class="flex items-baseline justify-between"><label for="tgcDeadline" class="text-[13px] font-medium">gRPC deadline timeout</label><output id="tgcDeadlineVal" for="tgcDeadline" class="tgc-mono text-[12px]">300 ms</output></div>
+                    <input id="tgcDeadline" class="tgc-range mt-1" type="range" min="80" max="1000" step="10" value="300">
+                    <div class="flex justify-between tgc-mono text-[10px] text-ink/45"><span>80 ms</span><span>1000 ms</span></div>
+                  </div>
+                </div>
+                <div id="tgcBpOut" class="lg:col-span-4 pt-4 border-t lg:pt-0 lg:border-t-0 lg:border-l lg:pl-8 border-ink/15" aria-live="polite"></div>
+              </div>
+            </section>
+          </div>
+
+          <!-- ============ 04 Incident Response ============ -->
+          <div id="tgcViewInc" class="tgc-view" hidden>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+              <section class="tgc-panel lg:col-span-5 self-start" aria-labelledby="tgcIncH">
+                <header class="tgc-ph items-center">
+                  <div><div class="tgc-k">Queue</div><h3 id="tgcIncH" class="tgc-title mt-1">Incidents</h3></div>
+                </header>
+                <div class="px-4 py-3 border-b border-ink/10 overflow-x-auto no-scrollbar">
+                  <div id="tgcIncFilter" class="tgc-seg" role="group" aria-label="Filter incidents"></div>
+                </div>
+                <ul id="tgcIncList"></ul>
+              </section>
+              <div class="lg:col-span-7 flex flex-col gap-4 sm:gap-5 min-w-0">
+                <section id="tgcIncDetail" class="tgc-panel p-4 sm:p-6" aria-live="polite" aria-label="Selected incident"></section>
+                <section class="tgc-code-panel" aria-labelledby="tgcPacketH">
+                  <div class="tgc-code-head">
+                    <div class="min-w-0"><div id="tgcPacketH" class="tgc-mono text-[12px] text-ivory/90">Postmortem evidence packet</div>
+                      <div id="tgcPacketName" class="tgc-mono text-[10.5px] text-ivory/45 mt-0.5 truncate"></div></div>
+                    <div class="flex items-center gap-2">
+                      <div id="tgcPacketFmt" class="tgc-seg tgc-seg-dark" role="group" aria-label="Report format">
+                        <button type="button" data-fmt="md" aria-pressed="true">Markdown</button>
+                        <button type="button" data-fmt="json" aria-pressed="false">JSON</button>
+                      </div>
+                      <button type="button" class="tg-btn tg-btn-ghost-dark h-8 text-[12px]" data-act="copy-report">Copy Report</button>
+                    </div>
+                  </div>
+                  <pre id="tgcPacket" class="tg-code max-h-[380px]"></pre>
+                </section>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============ 05 Backend Jobs & API ============ -->
+          <div id="tgcViewJobs" class="tgc-view" hidden>
+            <section class="tgc-banner" aria-labelledby="tgcBannerH">
+              <div class="domain-gradient-bar h-[2px]" aria-hidden="true"></div>
+              <div class="p-4 sm:p-6 grid grid-cols-1 xl:grid-cols-12 gap-5 xl:gap-8">
+                <div class="xl:col-span-6 min-w-0">
+                  <div class="tgc-k">Backend connection</div>
+                  <h3 id="tgcBannerH" class="font-display text-[20px] sm:text-[24px] font-semibold tracking-tight mt-1">TraceGuard work API</h3>
+                  <div class="mt-4 flex flex-wrap items-center gap-2 min-w-0">
+                    <span class="tgc-method" style="background:#0D9488">POST</span>
+                    <code id="tgcApiUrl" class="tgc-mono text-[12.5px] text-ivory/85 break-all min-w-0"></code>
+                  </div>
+                  <div class="mt-3 flex items-center gap-2"><span class="tgc-k">Health</span><span id="tgcHealth" class="tg-pill tgc-p-dline">Not checked</span></div>
+                  <div class="mt-5 flex flex-wrap gap-2">
+                    <button type="button" id="tgcPing" class="tg-btn tg-btn-ghost-dark" data-act="ping">Test Health Ping</button>
+                    <button type="button" id="tgcDryRun" class="tg-btn tg-btn-ghost-dark" data-act="dryrun"><span>Run Dry-Run Pass</span></button>
+                    <button type="button" class="tg-btn tg-btn-teal" data-open-modal="workModal">Configure &amp; Dispatch</button>
+                  </div>
+                  <p class="text-[12px] text-ivory/50 mt-3">Dry-run passes are simulated in the page; no backend is contacted.</p>
+                </div>
+                <div class="xl:col-span-6 min-w-0">
+                  <div class="flex items-center justify-between gap-3 mb-2"><span class="tgc-k">cURL preview</span>
+                    <button type="button" class="tg-btn tg-btn-ghost-dark h-8 text-[12px]" data-act="copy-curl">Copy cURL</button></div>
+                  <pre id="tgcCurl" class="tg-code max-h-[190px]"></pre>
+                </div>
+              </div>
+            </section>
+
+            <div class="grid grid-cols-1 gap-4 sm:gap-5 mt-4 sm:mt-5">
+              <section class="tgc-panel" aria-labelledby="tgcJobsH">
+                <header class="tgc-ph items-center">
+                  <div><div class="tgc-k">Synced with the opening page’s “Start the Work”</div><h3 id="tgcJobsH" class="tgc-title mt-1">Job execution history</h3></div>
+                  <span id="tgcJobCount" class="tgc-mono text-[12px] text-ink/55"></span>
+                </header>
+                <div class="tgc-xscroll">
+                  <table class="tgc-table min-w-[860px]">
+                    <thead><tr><th>Job</th><th>Mode</th><th>Status</th><th>HTTP</th><th>Domains</th><th>Cluster</th><th>Started</th><th>Duration</th><th>Endpoint</th></tr></thead>
+                    <tbody id="tgcJobsTable"></tbody>
+                  </table>
+                </div>
+              </section>
+              <section class="tgc-code-panel" aria-labelledby="tgcJobJsonH">
+                <div class="tgc-code-head">
+                  <div class="min-w-0"><div id="tgcJobJsonH" class="tgc-mono text-[12px] text-ivory/90">Job response</div>
+                    <div id="tgcJobJsonName" class="tgc-mono text-[10.5px] text-ivory/45 mt-0.5 truncate"></div></div>
+                  <span class="tgc-code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                </div>
+                <pre id="tgcJobJson" class="tg-code max-h-[300px]"></pre>
+              </section>
+            </div>
+
+            <section class="mt-6 sm:mt-8" aria-labelledby="tgcContractH">
+              <div class="flex flex-wrap items-end justify-between gap-2 mb-3">
+                <div><div class="tgc-k">REST integration contract · proposed</div><h3 id="tgcContractH" class="tgc-title mt-1">Backend endpoints</h3></div>
+                <p class="text-[12px] text-ink/55 max-w-lg">Paths are relative to the API base URL. Of the four below, only <span class="tgc-mono">/healthz</span> exists in the TraceGuard API today; the other three are a proposed contract for integrators. The endpoints that do exist (<span class="tgc-mono">/predict</span>, <span class="tgc-mono">/history</span>, <span class="tgc-mono">/health</span> on the API; <span class="tgc-mono">/incidents</span>, <span class="tgc-mono">/approvals</span>, <span class="tgc-mono">/tasks</span> on the agent) are used by <button type="button" class="tgc-link" data-view="live">06 · Live TraceGuard</button>.</p>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                <article class="tgc-panel p-4 sm:p-5 min-w-0">
+                  <div class="flex items-center gap-2"><span class="tgc-method" style="background:#0D9488">POST</span><code class="tgc-mono text-[13px] font-semibold">/v1/work/start</code><span class="tg-pill tgc-p-dline">proposed</span></div>
+                  <p class="text-[12.5px] text-ink/65 mt-2">Starts a work pass across the selected domains. Idempotent on the <span class="tgc-mono">Idempotency-Key</span> header: a repeat returns the same job.</p>
+                  <div class="tgc-k mt-4 mb-1.5">Request</div>
+<pre class="tg-code rounded-lg p-3">{
+  "cluster_id": "tg-prod-eu-1",
+  "node_id": "tg-node-1a2b3c4d",
+  "requested_by": "operator",
+  "domains": ["obs", "pred", "dist", "inc"],
+  "idempotency_key": "idem_example_0001"
+}</pre>
+                  <div class="tgc-k mt-3 mb-1.5">Response · 202</div>
+<pre class="tg-code rounded-lg p-3">{
+  "job_id": "job_5e0d8a1f",
+  "status": "accepted",
+  "domains": ["obs", "pred", "dist", "inc"]
+}</pre>
+                </article>
+                <article class="tgc-panel p-4 sm:p-5 min-w-0">
+                  <div class="flex items-center gap-2"><span class="tgc-method" style="background:#2563EB">GET</span><code class="tgc-mono text-[13px] font-semibold">/healthz</code><span class="tg-pill tgc-p-iso">implemented</span></div>
+                  <p class="text-[12.5px] text-ink/65 mt-2">Liveness of the TraceGuard API process (<span class="tgc-mono">/readyz</span> reports readiness). The console’s Test Health Ping calls this with a 3 s timeout.</p>
+                  <div class="tgc-k mt-4 mb-1.5">Request</div>
+<pre class="tg-code rounded-lg p-3">GET /healthz
+Accept: application/json</pre>
+                  <div class="tgc-k mt-3 mb-1.5">Response · 200</div>
+<pre class="tg-code rounded-lg p-3">{
+  "status": "alive"
+}</pre>
+                </article>
+                <article class="tgc-panel p-4 sm:p-5 min-w-0">
+                  <div class="flex items-center gap-2"><span class="tgc-method" style="background:#2563EB">GET</span><code class="tgc-mono text-[13px] font-semibold">/v1/metrics/snapshot</code><span class="tg-pill tgc-p-dline">proposed</span></div>
+                  <p class="text-[12.5px] text-ink/65 mt-2">Latest per-service window aggregates: request rate, error ratio and p99 latency.</p>
+                  <div class="tgc-k mt-4 mb-1.5">Request</div>
+<pre class="tg-code rounded-lg p-3">GET /v1/metrics/snapshot?window_s=10
+Accept: application/json</pre>
+                  <div class="tgc-k mt-3 mb-1.5">Response · 200</div>
+<pre class="tg-code rounded-lg p-3">{
+  "window_s": 10,
+  "services": [
+    { "service": "checkout-svc", "rps": 0.0,
+      "error_ratio": 0.0, "p99_ms": 0.0 }
+  ]
+}</pre>
+                </article>
+                <article class="tgc-panel p-4 sm:p-5 min-w-0">
+                  <div class="flex items-center gap-2"><span class="tgc-method" style="background:#C43D2B">POST</span><code class="tgc-mono text-[13px] font-semibold">/v1/mesh/breaker</code><span class="tg-pill tgc-p-dline">proposed</span></div>
+                  <p class="text-[12.5px] text-ink/65 mt-2">Sets a service’s circuit breaker. A reversible action: it needs an approving operator and is written to the audit log.</p>
+                  <div class="tgc-k mt-4 mb-1.5">Request</div>
+<pre class="tg-code rounded-lg p-3">{
+  "service": "payment-db-primary",
+  "state": "OPEN",
+  "reason": "pre-emptive isolate",
+  "approved_by": "operator"
+}</pre>
+                  <div class="tgc-k mt-3 mb-1.5">Response · 200</div>
+<pre class="tg-code rounded-lg p-3">{
+  "service": "payment-db-primary",
+  "previous": "CLOSED",
+  "state": "OPEN",
+  "audit_id": "aud_7c1e2b90"
+}</pre>
+                </article>
+              </div>
+            </section>
+          </div>
+
+          <!-- ============================================ 06 · Live TraceGuard (real data only) -->
+          <div id="tgcViewLive" class="tgc-view" hidden>
+            <section class="tgc-banner" aria-labelledby="tgcLiveH">
+              <div class="domain-gradient-bar h-[2px]" aria-hidden="true"></div>
+              <div class="p-4 sm:p-6">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="tgc-k">Real backend · nothing on this view is simulated</div>
+                    <h3 id="tgcLiveH" class="font-display font-semibold text-[20px] sm:text-[24px] tracking-tight mt-1">Live TraceGuard</h3>
+                    <p class="text-[12.5px] text-ivory/65 mt-1.5 max-w-2xl leading-relaxed">Predictions come from the TraceGuard API, and incidents, approvals and tasks from the incident agent. Data refreshes every 5 s while this view is open. If a service is unreachable, its panels stay empty; they never show made-up numbers.</p>
+                  </div>
+                  <button type="button" class="tg-btn tg-btn-ghost-dark h-8 text-[12px]" data-lv="refresh">Refresh now</button>
+                </div>
+                <div class="mt-5 space-y-3">
+                  <div class="tgc-lv-row">
+                    <span class="tgc-k">API</span>
+                    <code id="tgcLvApiBase" class="tgc-mono text-[12.5px] text-ivory/85 break-all min-w-0"></code>
+                    <span id="tgcLvApiState"></span>
+                  </div>
+                  <form id="tgcLvAgentForm" class="tgc-lv-row" novalidate>
+                    <label for="tgcLvAgentInput" class="tgc-k">Agent</label>
+                    <input id="tgcLvAgentInput" class="tgc-lv-input" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="http://localhost:8001" aria-describedby="tgcLvAgentErr">
+                    <span class="flex items-center gap-2"><button type="submit" class="tg-btn tg-btn-teal h-8 text-[12px]">Save</button><span id="tgcLvAgentState"></span></span>
+                  </form>
+                  <p id="tgcLvAgentErr" class="tgc-lv-err" aria-live="polite"></p>
+                  <p class="text-[11.5px] text-ivory/45">The API base URL is set in <button type="button" class="tgc-link" data-open-modal="workModal">Backend bridge</button>. A browser can only reach a service that allows this page's origin (CORS: <span class="tgc-mono">TG_CORS_ORIGINS</span>).</p>
+                </div>
+              </div>
+            </section>
+
+            <div id="tgcLvKpis" class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mt-5 sm:mt-6"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 mt-5 sm:mt-6">
+              <section class="tgc-panel lg:col-span-7" aria-labelledby="tgcLvRiskH">
+                <header class="tgc-ph">
+                  <div><div class="tgc-k">API · /history + /predict</div><h3 id="tgcLvRiskH" class="tgc-title mt-1">Risk ratio over recent windows</h3></div>
+                  <span id="tgcLvRiskMeta" class="tgc-mono text-[11px] text-ink/55"></span>
+                </header>
+                <div id="tgcLvSpark" class="px-4 sm:px-5 py-4"></div>
+                <div class="tgc-cap"><span><i style="border-color:#0D9488"></i>risk ratio (score ÷ alert threshold)</span><span><i class="is-dash" style="border-color:#C43D2B"></i>1.0 = alert threshold</span></div>
+              </section>
+              <section class="tgc-panel tgc-sand lg:col-span-5" aria-labelledby="tgcLvSuspH" aria-live="polite">
+                <header class="tgc-ph"><div><div class="tgc-k">API · ranked suspects</div><h3 id="tgcLvSuspH" class="tgc-title mt-1">Where the risk is</h3></div></header>
+                <div id="tgcLvSuspects" class="px-4 sm:px-5 py-4"></div>
+              </section>
+            </div>
+
+            <section class="tgc-panel mt-5 sm:mt-6" aria-labelledby="tgcLvSvcH">
+              <header class="tgc-ph"><div><div class="tgc-k">API · per service, latest window</div><h3 id="tgcLvSvcH" class="tgc-title mt-1">Services</h3></div></header>
+              <div class="tgc-xscroll">
+                <table class="tgc-table">
+                  <thead><tr><th scope="col">Service</th><th scope="col">Abnormality (robust z)</th><th scope="col">p95 inside</th><th scope="col">Suspect</th></tr></thead>
+                  <tbody id="tgcLvServices"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 mt-5 sm:mt-6">
+              <section class="tgc-panel lg:col-span-7" aria-labelledby="tgcLvIncH">
+                <header class="tgc-ph"><div><div class="tgc-k">Agent · /incidents</div><h3 id="tgcLvIncH" class="tgc-title mt-1">Incidents</h3></div><span id="tgcLvIncMeta" class="tgc-mono text-[11px] text-ink/55"></span></header>
+                <div class="tgc-xscroll">
+                  <table class="tgc-table">
+                    <thead><tr><th scope="col">Incident</th><th scope="col">Status</th><th scope="col">Severity</th><th scope="col">Root cause</th><th scope="col">Planner</th><th scope="col">Opened</th></tr></thead>
+                    <tbody id="tgcLiveIncidents"></tbody>
+                  </table>
+                </div>
+              </section>
+              <section id="tgcLvBrief" class="tgc-panel tgc-sand lg:col-span-5" aria-live="polite" aria-label="Incident brief"></section>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 mt-5 sm:mt-6">
+              <section class="tgc-panel" aria-labelledby="tgcLvApprH">
+                <header class="tgc-ph"><div><div class="tgc-k">Agent · /approvals · human in the loop</div><h3 id="tgcLvApprH" class="tgc-title mt-1">Pending approvals</h3></div></header>
+                <div id="tgcLvApprovals"></div>
+              </section>
+              <section class="tgc-panel" aria-labelledby="tgcLvTaskH">
+                <header class="tgc-ph"><div><div class="tgc-k">Agent · /tasks</div><h3 id="tgcLvTaskH" class="tgc-title mt-1">Open follow-up tasks</h3></div></header>
+                <div id="tgcLvTasks"></div>
+              </section>
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+</section>
+<script src="js/vendor/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/opening.js"></script>
+<script src="js/modals.js"></script>
+<script src="js/console.js"></script>
+<script src="js/live.js"></script>
+</body>
+</html>

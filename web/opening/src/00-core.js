@@ -199,18 +199,25 @@ TG.api = {
   /** Proposed work-start endpoint (not implemented by this repository's API). */
   url: function () { var b = TG.api.base(); return b ? b + PROPOSED_WORK_PATH : ''; },
   displayUrl: function () { return TG.api.url() || 'https://<your-api>' + PROPOSED_WORK_PATH; },
-  /** Validate and save a base URL. Returns '' when saved, else a message. An empty value clears it. */
-  setBase: function (url) {
+  /** Check a base URL (API or agent). Returns '' when it is usable, else a message for the user. */
+  checkBase: function (url) {
     url = trimBase(url);
-    if (url === '') { TG.setState({ apiUrl: null }); return ''; }
     var u;
     try { u = new URL(url); } catch (e) { return 'Enter a full http:// or https:// URL without spaces.'; }
     if (!/^https?:$/.test(u.protocol) || /\s/.test(url)) { return 'Enter a full http:// or https:// URL without spaces.'; }
     if (u.username || u.password) { return 'Do not put credentials in the URL.'; }
     var localTarget = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname);
     if (location.protocol === 'https:' && u.protocol === 'http:' && !localTarget) {
-      return 'This page is served over https, so the browser blocks an http:// API (mixed content). Use https://.';
+      return 'This page is served over https, so the browser blocks an http:// URL (mixed content). Use https://.';
     }
+    return '';
+  },
+  /** Validate and save a base URL. Returns '' when saved, else a message. An empty value clears it. */
+  setBase: function (url) {
+    url = trimBase(url);
+    if (url === '') { TG.setState({ apiUrl: null }); return ''; }
+    var problem = TG.api.checkBase(url);
+    if (problem) { return problem; }
     TG.setState({ apiUrl: url });
     if (TG.state.health === 'none') { TG.state.health = 'unknown'; TG.bus.emit('health:changed', TG.state.health); }
     return '';
@@ -223,12 +230,15 @@ TG.api = {
       var type = r.headers.get('content-type') || '';
       if (!r.ok || type.indexOf('json') < 0) { return; }
       return r.json().then(function (cfg) {
-        var base = cfg && typeof cfg.apiBaseUrl === 'string' ? trimBase(cfg.apiBaseUrl) : '';
-        if (base && base.charAt(0) === '/') { base = location.origin + base; }
-        if (base === '' || /^https?:\/\/[^\s]+$/i.test(base)) {
-          TG.api.configBase = base;
-          TG.bus.emit('state:changed', TG.state);
+        function pick(key) {
+          var base = cfg && typeof cfg[key] === 'string' ? trimBase(cfg[key]) : '';
+          if (base && base.charAt(0) === '/') { base = location.origin + base; }
+          return base === '' || /^https?:\/\/[^\s]+$/i.test(base) ? base : null;
         }
+        var api = pick('apiBaseUrl'), agent = pick('agentBaseUrl');
+        if (api !== null) { TG.api.configBase = api; }
+        if (agent !== null) { TG.agent.configBase = agent; }
+        TG.bus.emit('state:changed', TG.state);
       });
     }).catch(function () { /* no config: keep the defaults */ });
   },
@@ -332,6 +342,31 @@ TG.api = {
         });
       }, ms);
     });
+  }
+};
+
+// The incident agent (traceguard/agent/service.py) has its own base URL, like the dashboard's
+// config.json "agentBaseUrl". Resolution: window.TRACEGUARD_AGENT_URL, the value saved on this
+// page, config.json, then http://localhost:8001 on a local page ('' = no agent on a hosted page).
+var DEFAULT_AGENT_BASE = LOCAL_PAGE ? 'http://localhost:8001' : '';
+TG.agent = {
+  configBase: null,
+  defaultBase: function () { return TG.agent.configBase !== null ? TG.agent.configBase : DEFAULT_AGENT_BASE; },
+  base: function () {
+    var override = typeof window.TRACEGUARD_AGENT_URL === 'string' && window.TRACEGUARD_AGENT_URL;
+    return trimBase(override || util.store.get('agentBase', null) || TG.agent.defaultBase());
+  },
+  configured: function () { return TG.agent.base() !== ''; },
+  /** Validate and save. Returns '' when saved, else a message. An empty value goes back to the default. */
+  setBase: function (url) {
+    url = trimBase(url);
+    if (url !== '') {
+      var problem = TG.api.checkBase(url);
+      if (problem) { return problem; }
+    }
+    util.store.set('agentBase', url || null);
+    TG.bus.emit('state:changed', TG.state);
+    return '';
   }
 };
 

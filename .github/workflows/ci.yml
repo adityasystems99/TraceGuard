@@ -168,6 +168,15 @@ jobs:
           test -s dist/index.html && test -s dist/config.json && test -s dist/404.html
           test -s dist/opening/index.html
           ! grep -E '<script>|cdn\.tailwindcss|cdnjs|fonts\.googleapis' dist/opening/index.html
+      # frontend/ and opening/traceguard_opening.html are generated from web/opening/src and committed:
+      # rebuilding them must change nothing, so they never drift from the source.
+      - name: Committed frontend/ and single-file page match their source
+        run: |
+          npm run build:opening:split
+          npm run build:opening:standalone
+          git status --porcelain -- ../frontend ../opening/traceguard_opening.html
+          test -z "$(git status --porcelain -- ../frontend ../opening/traceguard_opening.html)"
+          ! grep -E '<script>|<style|cdnjs|fonts\.googleapis' ../frontend/index.html
 
   secrets:
     runs-on: ubuntu-latest

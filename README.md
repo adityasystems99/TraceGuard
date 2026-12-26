@@ -113,7 +113,23 @@ build fails otherwise): **`VITE_API_URL`** = public URL of your API for live mod
 `TG_CORS_ORIGINS` can restrict them to your Vercel domain) and **`VITE_AGENT_URL`** = public URL of
 the incident agent (Incidents tab). Without them the site opens in Recorded mode; the Live tab has
 a box to paste an API URL, and the recorded tabs need no backend. The animated intro is served at
-`/opening/` (its console is simulated and labelled so).
+`/opening/` (its console is simulated and labelled so, except view 06, below).
+
+### Standalone frontend (`frontend/`)
+`frontend/` is the opening reel and System Console as plain static files (`index.html`, `css/`,
+`js/`, `fonts/`), with no build step and no CDN. Console view **06 · Live TraceGuard** talks to the real
+backend over HTTP: predictions, history and per-service risk from the API (`/predict`, `/history`,
+`/health`), and incidents, briefs, pending approvals and follow-up tasks from the incident agent
+(`/incidents`, `/approvals`, `/tasks`), where an operator can approve or reject an action and close a
+task. The other console views stay a labelled simulation.
+
+```bash
+make up && make agent                       # API on :8000, agent on :8001
+cd frontend && python -m http.server 5173   # open http://localhost:5173 -> System Console -> 06
+```
+
+It is generated from `web/opening/src/` by `npm run build:opening:split` (in `web/`); CI fails if the
+committed copy differs from a fresh build. More in [frontend/README.md](frontend/README.md).
 
 ## Results
 8.0 h of traces, 51 injected fault episodes, 40 SLO incidents. Test = the last, held-out part of
@@ -165,6 +181,7 @@ the before/after of the training fix are in [RESULTS.md](RESULTS.md).
 | `traceguard/refundguard/` | refund-claim triage, synthetic data and evaluation |
 | `traceguard/eval_report.py` | `make eval` |
 | `web/` | dashboard (recorded run, Results, Incidents, Refund queue, Live) |
+| `frontend/` | standalone static frontend: opening reel + System Console, live view of the API and agent (generated from `web/opening/src`) |
 | `deploy/` | kind config, Kubernetes manifests, Compose, Prometheus, Grafana |
 | `docs/` | brief, decisions log, interview notes, figures |
 

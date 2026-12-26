@@ -1,0 +1,65 @@
+  :root {
+    --tg-ivory: #F6F4EE; --tg-sand: #DDD5C7; --tg-stone: #ECE8DF; --tg-ink: #141413; --tg-char: #262723;
+    --tg-obs: #2563EB; --tg-pred: #D97706; --tg-dist: #0D9488; --tg-inc: #C43D2B;
+    --tg-hair: rgba(20, 20, 19, .12); --tg-hair-dark: rgba(246, 244, 238, .14);
+  }
+  html, body { background: var(--tg-ivory); color: var(--tg-ink); }
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-family: Inter, system-ui, sans-serif; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--tg-ink); color: var(--tg-ivory); }
+
+  .domain-gradient-bar { background: linear-gradient(90deg, #2563EB 0%, #D97706 33%, #0D9488 66%, #C43D2B 100%); }
+  .hairline { border: 1px solid var(--tg-hair); }
+  .tg-eyebrow { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; }
+  .tg-pill { display: inline-flex; align-items: center; gap: .4rem; border-radius: 9999px; padding: .2rem .6rem;
+    font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; line-height: 1.2; }
+
+  .tg-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; height: 2.5rem; padding: 0 1rem;
+    font-size: 13px; font-weight: 500; border-radius: 9999px; white-space: nowrap; cursor: pointer; user-select: none;
+    transition: transform .2s ease, opacity .2s ease, background-color .2s ease, color .2s ease, border-color .2s ease; }
+  .tg-btn:active { transform: scale(.98); }
+  .tg-btn:focus-visible, .tg-focus:focus-visible { outline: 2px solid var(--tg-obs); outline-offset: 2px; }
+  .tg-btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .tg-btn-ink { background: var(--tg-ink); color: var(--tg-ivory); }
+  .tg-btn-ink:hover { background: #2b2b29; }
+  .tg-btn-verm { background: var(--tg-inc); color: #fff; }
+  .tg-btn-verm:hover { background: #ad3524; }
+  .tg-btn-teal { background: var(--tg-dist); color: #fff; }
+  .tg-btn-teal:hover { background: #0b7f76; }
+  .tg-btn-ghost { border: 1px solid var(--tg-hair); color: var(--tg-ink); background: transparent; }
+  .tg-btn-ghost:hover { border-color: rgba(20, 20, 19, .35); }
+  .tg-btn-ghost-dark { border: 1px solid var(--tg-hair-dark); color: var(--tg-ivory); background: transparent; }
+  .tg-btn-ghost-dark:hover { border-color: rgba(246, 244, 238, .4); }
+
+  .tg-card-white { background: #FFFFFF; box-shadow: 0 1px 2px rgba(20, 20, 19, .06), 0 8px 24px rgba(20, 20, 19, .06); }
+  .tg-code { background: var(--tg-ink); color: rgba(246, 244, 238, .86); font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 12px; line-height: 1.6; overflow: auto; white-space: pre; tab-size: 2; }
+  .no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  /* Modal shell (behaviour in TG.modal) */
+  .tg-modal { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; padding: 1rem; }
+  .tg-modal.is-open { display: flex; }
+  .tg-modal-backdrop { position: absolute; inset: 0; background: rgba(20, 20, 19, .55); opacity: 0; transition: opacity .3s ease; }
+  .tg-modal.is-visible .tg-modal-backdrop { opacity: 1; }
+  .tg-modal-panel { position: relative; width: 100%; max-height: calc(100dvh - 2rem); overflow: auto; background: var(--tg-ivory);
+    border-radius: 18px; box-shadow: 0 30px 80px rgba(20, 20, 19, .35); opacity: 0; transform: translate3d(0, 16px, 0) scale(.985);
+    transition: opacity .3s ease, transform .3s cubic-bezier(.2, .7, .2, 1); }
+  .tg-modal.is-visible .tg-modal-panel { opacity: 1; transform: none; }
+  html.tg-modal-open, html.tg-modal-open body { overflow: hidden; }
+
+  /* Console open: hide the opening page and lock body scroll */
+  html.tg-console-open, html.tg-console-open body { overflow: hidden; }
+  html.tg-console-open #tgOpening { visibility: hidden; }
+
+  /* Toast */
+  #tgToast { position: fixed; right: 1rem; bottom: 1rem; z-index: 60; display: flex; flex-direction: column; gap: .5rem;
+    pointer-events: none; max-width: min(420px, calc(100vw - 2rem)); }
+  .tg-toast-item { pointer-events: auto; display: flex; align-items: flex-start; gap: .6rem; padding: .7rem .9rem; border-radius: 12px;
+    background: var(--tg-ink); color: var(--tg-ivory); font-size: 13px; line-height: 1.4; box-shadow: 0 10px 30px rgba(20, 20, 19, .3);
+    opacity: 0; transform: translate3d(0, 10px, 0); transition: opacity .3s ease, transform .3s ease; }
+  .tg-toast-item.is-in { opacity: 1; transform: none; }
+  .tg-toast-dot { width: 8px; height: 8px; border-radius: 9999px; margin-top: .35rem; flex: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tg-modal-panel, .tg-modal-backdrop, .tg-toast-item, .tg-btn { transition: none !important; }
+  }

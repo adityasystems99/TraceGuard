@@ -25,6 +25,21 @@ for s in opening modals console integration xss; do
 done
 ```
 
+```bash
+# 5. The split build in frontend/ (rebuild with `npm run build:opening:split` in web/)
+(cd ../../../frontend && python -m http.server 5173) &
+for s in opening modals console integration xss live; do
+  node smoke.js --url http://localhost:5173/ --fractions 0 --steps steps-$s.js
+done
+
+# 6. Console view 06 against the services really running (make up, make agent)
+LIVE_MODE=real node smoke.js --url http://localhost:5173/ --fractions 0 --steps steps-live.js
+```
+
+`steps-live.js` answers the API and agent with known payloads by default (`LIVE_MODE=mock`): it
+checks rendering, HTML escaping, the approve and task-done calls, retries, the circuit breaker and
+the no-backend state. `LIVE_MODE=real` only checks that real data arrives and renders.
+
 `--expect-offline` ignores the refused requests to `http://localhost:8000`, which the suites make
 on purpose to test the "backend unreachable" path. Headless Chrome renders WebGL in software
 (SwiftShader), so it can log GPU "ReadPixels" performance warnings; those are not page errors.

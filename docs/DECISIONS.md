@@ -478,3 +478,33 @@ one file, no extra container in Docker's 16 GB, and enough for one laptop.
 - **Not verified:** a real Vercel deployment (no account or token here). Checked instead: the
   exact Vercel build command, and the output served by a local emulation of the `vercel.json`
   headers in headless Chrome.
+
+## 2026-12-26 — Standalone `frontend/` folder and a live console view
+- **Owner's request:** a separate frontend directory at the repository root that talks to the
+  backend. `frontend/` is the opening reel and System Console as plain static files (`index.html`,
+  `css/`, `js/` one file per part, `fonts/`, `js/vendor/three.min.js`), runnable from any static
+  server with no build step and no CDN.
+- **Generated, not a fork.** `frontend/` is written by `npm run build:opening:split` from the same
+  `web/opening/src/` parts as the hosted `/opening/` page and the single-file copy, so the three
+  cannot drift; CI rebuilds it and fails on any difference. Moving the whole `web/` app instead was
+  rejected: the Dockerfile, Helm chart, CI and both Vercel configs point at `web/`.
+- **New console view 06 · Live TraceGuard (`47-live.js`) uses only real endpoints:** API `/predict`,
+  `/history`, `/health`; agent `/incidents`, `/incidents/{id}`, `/approvals`, `/tasks`, plus the two
+  operator actions (approve/reject, task done). Views 00-05 stay a labelled simulation; on view 06
+  the command-bar pill reads "Live data" and the simulation's controls are hidden. An unreachable
+  service leaves its panels empty with the reason; no number is filled in.
+- **Browser-side resilience, as the engineering rules ask of outbound calls:** reads time out at
+  5 s and retry twice with exponential backoff and jitter; a per-service circuit breaker pauses
+  calls for 15 s after 3 failed polls; every request carries an `X-Request-ID` (the services log
+  it). Decisions are not retried: the agent answers 409 to a repeated decision, so a double click
+  cannot run an action twice. Approving asks for confirmation first, since it runs a reversible
+  cluster action. The agent base URL resolves like the API's (`config.json` `agentBaseUrl`,
+  a saved value, or `http://localhost:8001` on a local page).
+- **Honesty:** agent briefs show their planner (`Deterministic planner · no LLM` or `LLM planner
+  (Claude)`), and mitigation text is labelled an untested suggestion.
+- **Checked:** the existing browser suites (opening, modals, console, integration, XSS) pass on the
+  single file and on the hosted page under the Vercel CSP, at 1440 and 390 px. The new live suite
+  (mocked API and agent: rendering, HTML escaping, approve and task-done calls, retries, circuit
+  breaker, no-backend state) passed on `frontend/` and the hosted page. Against the running API and
+  agent, the view showed a real alert (failure probability 98.1%) and the agent's real incident
+  brief from `make demo`, labelled "Deterministic planner · no LLM".

@@ -152,3 +152,5 @@
 - [x] 14.3 Opening backend bridge uses the real `/healthz` and labels the other endpoints as proposed; sends nothing without a configured API — *done when* the browser suites pass hosted and standalone.
 - [x] 14.4 Root `vercel.json` + `.vercelignore` files and `npm run check:vercel` in CI — *done when* both configs agree and CI runs the exact Vercel build.
 - [ ] 14.5 Deploy to a real Vercel project and check the live headers — blocked: needs the owner's Vercel account.
+- [ ] 14.6 Standalone `frontend/` at the repo root (split build of the opening page: index.html, css/, js/, fonts/), generated from `web/opening/src` — *done when* CI rebuilds it with no diff and the browser suites pass on it.
+- [ ] 14.7 Console view 06 · Live TraceGuard reads the real API (`/predict`, `/history`, `/health`) and agent (`/incidents`, `/approvals`, `/tasks`) with timeouts, retries, a circuit breaker and operator actions — *done when* the mocked live suite passes on all builds and the view shows real data from the running services.

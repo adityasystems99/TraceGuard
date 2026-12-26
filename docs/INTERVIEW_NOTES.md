@@ -396,3 +396,13 @@ users ever seeing stale code after a deploy.
 builds, so changing them needs a redeploy. The Docker image instead reads `config.json` at
 runtime, so one image serves every environment; on Vercel the build *is* the deployment, so the
 build writes that file.
+
+**A circuit breaker in the browser.** When a service keeps failing, retrying every few seconds
+only adds load and fills the screen with errors. The live console view counts failed polls per
+service; after three it stops calling that service for 15 s and says so, then tries again. Reads
+are retried with exponential backoff plus random jitter, so many open pages do not retry in step.
+
+**Why decisions are not retried.** A read can be repeated safely; an approval runs a cluster
+action. If the answer to a POST is lost, retrying could run the action twice, so the page sends a
+decision once and relies on the server: the agent answers 409 to a second decision on the same
+approval, which makes the operation idempotent from the caller's side.

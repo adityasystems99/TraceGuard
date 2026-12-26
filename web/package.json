@@ -11,6 +11,7 @@
     "build": "node scripts/build-opening.mjs && tsc -b && vite build",
     "build:vercel": "npm run build && node scripts/write-static-config.mjs",
     "build:opening:standalone": "node scripts/build-opening.mjs --standalone ../opening/traceguard_opening.html",
+    "build:opening:split": "node scripts/build-opening.mjs --split ../frontend",
     "check:vercel": "node scripts/check-vercel-config.mjs",
     "lint": "eslint .",
     "test": "node --test \"scripts/*.test.mjs\"",

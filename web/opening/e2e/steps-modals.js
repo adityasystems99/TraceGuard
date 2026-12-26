@@ -102,11 +102,15 @@ module.exports = async (page, h, width) => {
 
   // ------------------------------------------------ work modal
   await ev(() => { window.__done = []; TG.bus.on('work:completed', (j) => window.__done.push(j)); });
-  // Default base: '' when the deployment's config.json names no API (hosted), localhost on file://.
+  // Default base: config.json apiBaseUrl when the deployment has one ('' = no API), else
+  // http://localhost:8000 on a local page (file:// or localhost without config.json), else ''.
   const url = await ev(() => document.getElementById('tgmWorkUrl').value);
-  const hosted = await ev(() => location.protocol !== 'file:');
-  assert(url === (hosted ? '' : 'http://localhost:8000'), 'default API base shown: ' + JSON.stringify(url));
-  if (hosted) {
+  const defaultBase = await ev(() => {
+    const local = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    return TG.api.configBase !== null ? TG.api.configBase : (local ? 'http://localhost:8000' : '');
+  });
+  assert(url === defaultBase, 'default API base shown: ' + JSON.stringify(url));
+  if (defaultBase === '') {
     // no backend: Ping sends nothing and says so
     await click('#tgmWorkPing');
     await waitFor(() => document.getElementById('tgmWorkHealth').textContent.includes('no backend'), 3000, 'no-backend ping');

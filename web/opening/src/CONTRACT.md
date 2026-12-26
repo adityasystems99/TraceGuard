@@ -3,7 +3,9 @@
 Built by `web/scripts/build-opening.mjs` from the parts in this folder (`web/opening/src/`):
 `npm run build` writes the hosted page to `web/public/opening/` (served at `/opening/`, external
 hashed assets, no inline scripts); `npm run build:opening:standalone` writes the single file
-`opening/traceguard_opening.html`. Order:
+`opening/traceguard_opening.html`; `npm run build:opening:split` writes the same page as separate files
+to `frontend/` at the repository root (index.html, css/, js/, fonts/). CI rebuilds both committed
+copies and fails if they differ from these parts. Order:
 
 ```
 01-head.html          (OWNER: lead)   <!doctype>, <head>, <!-- TG:ASSETS --> marker, shared base CSS
@@ -16,6 +18,7 @@ hashed assets, no inline scripts); `npm run build:opening:standalone` writes the
 <script> 20-opening.js  (OWNER: opening agent)
 <script> 35-modals.js   (OWNER: modals agent)
 <script> 45-console.js  (OWNER: console agent)
+<script> 47-live.js     (OWNER: lead)   console view 06 · Live TraceGuard: REAL API + agent data
 </body></html>
 ```
 
@@ -101,6 +104,13 @@ TG.api.buildBody(domains, clusterId) // canonical request JSON object
 TG.api.ping()         // Promise<{ok, status, ms, error}> GET healthUrl with 3 s AbortController timeout; sets TG.state.health, emits 'health:changed'
 TG.api.start(body, {timeoutMs}) // Promise<{ok, status, ms, json, error}> POST with AbortController timeout (default 8 s), Bearer token if set
 TG.api.simulate(body) // Promise resolving after ~900 ms to a realistic SIMULATED response object
+TG.api.checkBase(url) // '' when url is a usable http(s) base, else a message (shared by API and agent)
+TG.agent.base()       // incident agent base URL: window.TRACEGUARD_AGENT_URL > stored > /config.json agentBaseUrl > localhost:8001 on a local page > ''
+TG.agent.setBase(url) // '' when saved (empty = back to the default), else an error message
+TG.live               // registered by 47-live.js: { poll(), state() }. Reads /predict, /health, /history (API) and
+                      // /incidents, /approvals?status=pending, /tasks?status=open (agent); posts decisions.
+                      // Reads: 5 s timeout, 2 retries with exponential backoff + jitter, per-base circuit breaker
+                      // (3 failed polls -> 15 s pause). Writes: 10 s timeout, never retried (the agent returns 409 on a repeat).
 TG.toast(message, kind)  // kind: 'info'|'ok'|'warn'|'err'; non-blocking bottom-right banner (#tgToast)
 TG.modal.open(id) / close(id) / closeAll() / isOpen()  // generic modal shell behaviour:
                       // toggles .is-open on #id, aria-hidden, focus first focusable, Esc closes top modal,
@@ -109,8 +119,9 @@ TG.loop.suspend(reason) / resume(reason) / active()   // reasons: 'export','cons
                       // The opening agent's rAF loop must check TG.loop.active() every frame and skip
                       // WebGL/dandelion rendering + scroll work when false (keep rAF running cheaply or stop and
                       // restart on 'loop:resume'). Emits 'loop:suspend'/'loop:resume'.
-TG.consoleApp         // registered BY THE CONSOLE AGENT: { open(view), close(), isOpen() }.
-                      // view: 'overview'|'obs'|'pred'|'dist'|'inc'|'jobs'. Others call TG.openConsole(view)
+TG.consoleApp         // registered BY THE CONSOLE AGENT: { open(view), close(), isOpen(), view() }.
+                      // view: 'overview'|'obs'|'pred'|'dist'|'inc'|'jobs'|'live'. view() = current view, null when closed.
+                      // Others call TG.openConsole(view)
 TG.openConsole(view)  // core helper: closes all modals, calls TG.consoleApp.open(view) if registered
 TG.opening            // registered BY THE OPENING AGENT: { jumpToProgress(p), jumpToBox(i), replay(), playReel(), pauseReel() }
 ```
@@ -119,7 +130,8 @@ Events on TG.bus:
 `state:changed`, `jobs:changed` (payload jobs), `health:changed` (payload health),
 `work:completed` (payload job; emitted by the modals agent after a LIVE or SIMULATED run),
 `modal:open` / `modal:close` ({id}), `loop:suspend` / `loop:resume` ({reason}),
-`console:open` / `console:close` (console agent emits), `incident:changed` (console internal).
+`console:open` / `console:close` (console agent emits), `console:view` ({view}, on every view change),
+`live:changed` ({api, agent} connection states, emitted by 47-live.js), `incident:changed` (console internal).
 
 A BOOT job (mode 'BOOT', id 'job_boot0001') is added by core at load so history is never empty.
 
@@ -151,8 +163,12 @@ it, adds `tg-console-open` to <html>, calls `TG.loop.suspend('console')`/`resume
 
 ## Honesty rules (project rule: never invent numbers)
 
-- The console and any live-looking telemetry is a SIMULATION. Show a visible `SIMULATED` pill in the
-  console command bar and a caption "Simulated telemetry" on charts. No claim that it is live data.
+- Views 00-05 of the console are a SIMULATION. Show a visible `SIMULATED` pill in the console command
+  bar and a caption "Simulated telemetry" on charts. No claim that they are live data.
+- View 06 (Live TraceGuard, 47-live.js) shows ONLY data from the real API and agent; the command-bar pill
+  reads `Live data` there. An unreachable service leaves its panels empty with the reason; nothing is
+  filled in. Agent briefs show their planner: `Deterministic planner · no LLM` or `LLM planner (Claude)`,
+  never the LLM label for deterministic output. Mitigations are labelled as untested suggestions.
 - The opening finale impact strip uses ONLY these measured numbers (from RESULTS.md, Online Boutique
   in a kind cluster): `0.569` "Test AUPRC — call-graph Transformer (vs 0.349 static SLO rule)" (Observability),
   `60 s` "Median warning lead before an SLO incident (test, capped by the horizon)" (Predictive),
