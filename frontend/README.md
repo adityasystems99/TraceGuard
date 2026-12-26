@@ -35,7 +35,9 @@ Opened from disk or from localhost, the page calls the TraceGuard API at `http:/
 (`/incidents`, `/approvals`, `/tasks`). Start them with `make up` and `make agent`.
 Other URLs: set them in the page (Backend bridge, and the Agent field in Live TraceGuard), or
 define `window.TRACEGUARD_API_URL` / `window.TRACEGUARD_AGENT_URL` before `js/core.js` loads.
-A hosted copy reads `apiBaseUrl` and `agentBaseUrl` from `/config.json`.
+To configure a hosted copy with a file instead, add a `config.json` next to `index.html`
+(`{"apiBaseUrl": "https://…", "agentBaseUrl": "https://…"}`) and change the
+`<meta name="traceguard-config" content="">` tag in `index.html` to `content="config.json"`.
 
 Each service must allow the page's origin (CORS, `TG_CORS_ORIGINS`). Serve the folder as shown
 above rather than opening index.html from disk: a page from disk has the origin `null`, which a

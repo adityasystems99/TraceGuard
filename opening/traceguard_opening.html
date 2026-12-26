@@ -3713,10 +3713,15 @@ TG.api = {
     return '';
   },
   healthUrl: function () { var b = TG.api.base(); return b ? b + '/healthz' : ''; },
-  /** Same-origin /config.json (written by the deployment, as for the dashboard). Never throws. */
+  /** Same-origin /config.json (written by the deployment, as for the dashboard). Never throws.
+   *  <meta name="traceguard-config" content="..."> overrides the URL; an empty content skips the
+   *  fetch (the standalone frontend/ build has no config.json, so it would only log a 404). */
   loadConfig: function () {
     if (!/^https?:$/.test(location.protocol) || typeof fetch !== 'function') { return Promise.resolve(); }
-    return fetch('/config.json', { cache: 'no-store', credentials: 'same-origin' }).then(function (r) {
+    var meta = document.querySelector('meta[name="traceguard-config"]');
+    var configUrl = meta ? (meta.getAttribute('content') || '').trim() : '/config.json';
+    if (!configUrl) { return Promise.resolve(); }
+    return fetch(configUrl, { cache: 'no-store', credentials: 'same-origin' }).then(function (r) {
       var type = r.headers.get('content-type') || '';
       if (!r.ok || type.indexOf('json') < 0) { return; }
       return r.json().then(function (cfg) {
@@ -7791,15 +7796,21 @@ function loadDetail(id) {
   });
 }
 
+// One poll at a time. A request made while one is running (a saved URL, Refresh, an action) is
+// not dropped: it runs right after, so the change shows without waiting for the next tick.
 function poll() {
-  if (L.inFlight) { return Promise.resolve(); }
+  if (L.inFlight) { L.again = true; return L.current; }
   L.inFlight = true;
+  L.again = false;
   render();
-  return Promise.all([pollApi(), pollAgent()]).then(function () {
+  function done() {
     L.inFlight = false;
     render();
     TG.bus.emit('live:changed', { api: L.api.state, agent: L.agent.state });
-  }, function () { L.inFlight = false; render(); });
+    return L.again ? poll() : undefined;
+  }
+  L.current = Promise.all([pollApi(), pollAgent()]).then(done, done);
+  return L.current;
 }
 
 function start() {

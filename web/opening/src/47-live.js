@@ -186,15 +186,21 @@ function loadDetail(id) {
   });
 }
 
+// One poll at a time. A request made while one is running (a saved URL, Refresh, an action) is
+// not dropped: it runs right after, so the change shows without waiting for the next tick.
 function poll() {
-  if (L.inFlight) { return Promise.resolve(); }
+  if (L.inFlight) { L.again = true; return L.current; }
   L.inFlight = true;
+  L.again = false;
   render();
-  return Promise.all([pollApi(), pollAgent()]).then(function () {
+  function done() {
     L.inFlight = false;
     render();
     TG.bus.emit('live:changed', { api: L.api.state, agent: L.agent.state });
-  }, function () { L.inFlight = false; render(); });
+    return L.again ? poll() : undefined;
+  }
+  L.current = Promise.all([pollApi(), pollAgent()]).then(done, done);
+  return L.current;
 }
 
 function start() {

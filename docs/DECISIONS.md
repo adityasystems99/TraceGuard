@@ -502,9 +502,14 @@ one file, no extra container in Docker's 16 GB, and enough for one laptop.
   a saved value, or `http://localhost:8001` on a local page).
 - **Honesty:** agent briefs show their planner (`Deterministic planner · no LLM` or `LLM planner
   (Claude)`), and mitigation text is labelled an untested suggestion.
-- **Checked:** the existing browser suites (opening, modals, console, integration, XSS) pass on the
-  single file and on the hosted page under the Vercel CSP, at 1440 and 390 px. The new live suite
-  (mocked API and agent: rendering, HTML escaping, approve and task-done calls, retries, circuit
-  breaker, no-backend state) passed on `frontend/` and the hosted page. Against the running API and
-  agent, the view showed a real alert (failure probability 98.1%) and the agent's real incident
-  brief from `make demo`, labelled "Deterministic planner · no LLM".
+- **Checked:** the browser suites (opening, modals, console, integration, XSS) pass with 0 errors on
+  the single file, the hosted page under the Vercel CSP and `frontend/`, at 1440 and 390 px; the new
+  live suite (mocked API and agent: rendering, HTML escaping, approve and task-done calls, retries,
+  circuit breaker, no-backend state) passes on the hosted page and `frontend/`. Against the running
+  API and agent, `frontend/` showed real predictions for all 10 services and the agent's incidents;
+  during `make demo` the view showed a real alert (failure probability 98.1%) and the agent's brief,
+  labelled "Deterministic planner · no LLM". CI on `main` (8d3a018) rebuilt `frontend/` on Linux
+  with no difference.
+- **Follow-ups found by those checks:** `frontend/` no longer requests a `config.json` it does not
+  have (a `<meta name="traceguard-config" content="">` tag; a hosted copy can point it at a file),
+  and a poll requested while one is running now runs right after it, so a saved URL shows at once.

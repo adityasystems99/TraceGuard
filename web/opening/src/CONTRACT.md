@@ -105,6 +105,8 @@ TG.api.ping()         // Promise<{ok, status, ms, error}> GET healthUrl with 3 s
 TG.api.start(body, {timeoutMs}) // Promise<{ok, status, ms, json, error}> POST with AbortController timeout (default 8 s), Bearer token if set
 TG.api.simulate(body) // Promise resolving after ~900 ms to a realistic SIMULATED response object
 TG.api.checkBase(url) // '' when url is a usable http(s) base, else a message (shared by API and agent)
+TG.api.loadConfig()   // fetches /config.json (apiBaseUrl, agentBaseUrl); <meta name="traceguard-config" content="URL"> changes
+                      // the URL and content="" skips it (the frontend/ build ships no config.json)
 TG.agent.base()       // incident agent base URL: window.TRACEGUARD_AGENT_URL > stored > /config.json agentBaseUrl > localhost:8001 on a local page > ''
 TG.agent.setBase(url) // '' when saved (empty = back to the default), else an error message
 TG.live               // registered by 47-live.js: { poll(), state() }. Reads /predict, /health, /history (API) and

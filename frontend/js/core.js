@@ -226,10 +226,15 @@ TG.api = {
     return '';
   },
   healthUrl: function () { var b = TG.api.base(); return b ? b + '/healthz' : ''; },
-  /** Same-origin /config.json (written by the deployment, as for the dashboard). Never throws. */
+  /** Same-origin /config.json (written by the deployment, as for the dashboard). Never throws.
+   *  <meta name="traceguard-config" content="..."> overrides the URL; an empty content skips the
+   *  fetch (the standalone frontend/ build has no config.json, so it would only log a 404). */
   loadConfig: function () {
     if (!/^https?:$/.test(location.protocol) || typeof fetch !== 'function') { return Promise.resolve(); }
-    return fetch('/config.json', { cache: 'no-store', credentials: 'same-origin' }).then(function (r) {
+    var meta = document.querySelector('meta[name="traceguard-config"]');
+    var configUrl = meta ? (meta.getAttribute('content') || '').trim() : '/config.json';
+    if (!configUrl) { return Promise.resolve(); }
+    return fetch(configUrl, { cache: 'no-store', credentials: 'same-origin' }).then(function (r) {
       var type = r.headers.get('content-type') || '';
       if (!r.ok || type.indexOf('json') < 0) { return; }
       return r.json().then(function (cfg) {

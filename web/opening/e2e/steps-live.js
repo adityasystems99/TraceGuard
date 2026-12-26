@@ -194,5 +194,9 @@ module.exports = async (page, h, width) => {
     page.off('request', handler);
     page.off('dialog', onDialog);
     await page.setRequestInterception(false);
+    // Step 4 makes the mocked API answer 502 on purpose: drop that expected console entry.
+    const before = h.errors.length;
+    for (let i = h.errors.length - 1; i >= 0; i--) { if (/status of 502 \(Bad Gateway\)/.test(h.errors[i])) { h.errors.splice(i, 1); } }
+    ok(`filtered ${before - h.errors.length} expected 502 entries`);
   }
 };

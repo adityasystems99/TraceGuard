@@ -218,7 +218,9 @@ Opened from disk or from localhost, the page calls the TraceGuard API at \`http:
 (\`/incidents\`, \`/approvals\`, \`/tasks\`). Start them with \`make up\` and \`make agent\`.
 Other URLs: set them in the page (Backend bridge, and the Agent field in Live TraceGuard), or
 define \`window.TRACEGUARD_API_URL\` / \`window.TRACEGUARD_AGENT_URL\` before \`js/core.js\` loads.
-A hosted copy reads \`apiBaseUrl\` and \`agentBaseUrl\` from \`/config.json\`.
+To configure a hosted copy with a file instead, add a \`config.json\` next to \`index.html\`
+(\`{"apiBaseUrl": "https://…", "agentBaseUrl": "https://…"}\`) and change the
+\`<meta name="traceguard-config" content="">\` tag in \`index.html\` to \`content="config.json"\`.
 
 Each service must allow the page's origin (CORS, \`TG_CORS_ORIGINS\`). Serve the folder as shown
 above rather than opening index.html from disk: a page from disk has the origin \`null\`, which a
@@ -257,7 +259,9 @@ async function buildSplit(dir) {
     scripts.push(`<script src="js/${stem(p.name)}.js"></script>`);
   }
   copyFileSync(join(WEB, "public", "favicon.svg"), join(out, "favicon.svg"));
-  const assets = ['<link rel="icon" type="image/svg+xml" href="favicon.svg">',
+  // No config.json ships with this folder: tell core.js not to request one (see README).
+  const assets = ['<meta name="traceguard-config" content="">',
+    '<link rel="icon" type="image/svg+xml" href="favicon.svg">',
     ...cssLinks.map((n) => `<link rel="stylesheet" href="css/${n}.css">`)].join("\n");
   const html = page(headParts.html, assets, bodyHtml, scripts.join("\n"));
   if (/<style\b/i.test(html)) fail("split page must not contain <style> blocks");
